@@ -1,0 +1,116 @@
+# 80 · Text Editor, Grammar and Markdown
+
+> Scope: `feature/editor/`, `feature/grammar/`, `core/text/`, `core/markdown/`, `feature/markdown/`.
+> Routing and open policy are in `10`, shared models such as `FileItem` in `15`, and persistence of the `EditorPrefs` editor preferences in `52`.
+> Meta-rule: after changing source, update the byte sizes in this volume (`stat -c '%s %n' <path>`).
+
+## 80.1 Editor
+
+### `feature/editor/TextEditorScreen.kt` · 45948 B
+- Entry: assembled by `AppShell` for `Route.Editor(path)`, injected with the path, root switch, `EditorPrefs` and a write-back callback; the "Edit" action of the Markdown preview pushes the same route, and opening a `.md` file also carries a "Preview" callback.
+- Flow: after `vm.load`, every change of `loadSeq` hands `vm.takeText()` to `EditorController.setText` and then applies the line ending and any pending jump line; eight separate `LaunchedEffect`s for theme, language, word wrap, line numbers, whitespace, text size, `EditorPrefs` and read-only each affect only an already-mounted editor, falling back to `EmptyLanguage` when no grammar is selected.
+- Lifecycle and leaving: `LifecycleResumeEffect` checks for external changes on every return to the foreground; `DisposableEffect` hides the keyboard and `stash`es the current text back into the view model; back first closes the find bar, and with unsaved changes it opens a three-button dialog (save / discard / cancel).
+- Output: the top bar offers undo/redo, save (only when dirty and not read-only), a run button that appears only for runnable files, the find toggle and an overflow menu; the menu dispatches to go-to-line, color picking, process text, syntax, theme, text size, encoding, line endings, reload and hex; the status line joins the cursor position (with the first-line offset when paged), page number, encoding and BOM, line ending, grammar and read-only mark.
+
+### `feature/editor/TextEditorViewModel.kt` · 21657 B
+- Entry: owned from the moment the screen is created; `load(path, rootEnabled, charset, force)` is the only load entry, a repeat call on the same path merely increments `loadSeq` to replay the buffered text, and only a forced load re-reads the disk.
+- Flow: the IO thread runs `TextMateEngine.init` first, picks `LocalFileAccess` or `RootManager.access` by local writability and the root switch, and reads a 1 MB head sample; `shouldPage` enables paging above 1 MB, or above 128 KB when the longest line exceeds 32 KB, while binary XML and resource tables never page; pageable charsets index with `TextPager.index`, otherwise files above 20 MB are marked `tooLarge` and the rest are read whole. A whole read first tries `BinaryResources` to turn binary XML into editable text and `resources.arsc` into a read-only dump, and only on failure goes through `TextEncoding.decode` for charset, BOM and line ending; a paged open decodes just the first page and sums page line counts for the total.
+- Output: `EditorUiState` drives the whole UI; `save` performs line-ending conversion, an encodability check (setting `encodingProblem` on failure), `FileBackup.beforeSave`, the write, a new `stamp` and an `EditTracker` reset, while a paged save streams edited and transcoded pages into a cached temp file, replaces the file wholesale and rebuilds the index.
+- External change: `checkExternalChange` compares `lastModified` and length against `stamp` and sets `externallyModified` when they differ; `ignoreExternalChange` only records the current on-disk stamp as the new comparison stamp without re-reading content.
+
+### `feature/editor/EditorController.kt` · 9521 B
+- Entry: the screen `remember`s one instance, `CodeEditorView` calls `attach` in its factory and `detach` when the view is released.
+- Flow: `attach` subscribes to content changes (refreshing undo/redo and the line count, and calling `onEdited` except for whole-document sets), selection changes (line/column and match index) and search-result publication; search supports plain, regex and whole-word modes, compiles the regex itself first so it can report an error message, and delegates replace and replace-all to `EditorSearcher`.
+- Extra actions: symbol insertion (tabs go through `indentOrCommitTab`), reading the color under the cursor and rewriting it in place, taking a selection snapshot and replacing it only when the content still matches, and selecting a line/column range and scrolling it into view.
+- Output: `applyOptions` writes tab width, auto indent, bracket completion, sticky scroll, bracket highlight, current line, pinch zoom, indent guides, pinned line numbers and cursor animation into Sora in one pass; `setLineEnding`, `setTypeface` and `setShowWhitespace` sync the line separator, typeface and non-printable-character painting.
+
+### `feature/editor/TextMateEngine.kt` · 7621 B
+- Entry: preloaded by `StrataApp.onCreate` and by the first view-model load, and initialised by the grammar screen and theme changes; a lock plus `ready` guarantees a single initialisation.
+- Flow: after registering `AssetsFileResolver` it parses the three manifests under `textmate/` for languages, file types and themes, loads each `ThemeModel` and defaults to the first; it then runs `StgxRegistry.load` to compile every highlight-enabled STGX grammar into TextMate JSON, injects them into the grammar registry and records their scopes as loaded.
+- Flow (on demand): `language(scope)` expands include and embedded-language dependencies through `GrammarCatalog.closure`, loads only the grammars not loaded yet, syncs the current theme to the grammar registry, and finally calls `TextMateLanguage.create`.
+- Output: `catalog`, `themes`, `theme(id)`, `activateTheme`, `loadDynamicGrammar` (used when a plugin registers dynamic grammars) and `previewColorsFor`, which extracts keyword, string, comment and number colors from the current theme's `tokenColors` for the grammar screen's swatches.
+
+### `feature/editor/EditorColors.kt` · 4410 B
+- Entry: `TextEditorScreen` builds the color scheme when the theme or light/dark mode changes.
+- Flow: `EditorChrome.from` maps the M3 scheme onto background, gutter, current line, selection, cursor, block line, scrollbar, completion popup, match, delimiter and non-printable slots with per-purpose alpha; `StrataColorScheme` extends `TextMateColorScheme` and re-applies the chrome colors after `applyDefault`, so the TextMate theme and the app surfaces agree.
+- Output: the editor chrome for automatic theme mode; `autoThemeId` returns `light-plus` or `dark-plus` by mode, and `isDarkBackground` uses a weighted luminance test.
+
+### `feature/editor/CodeEditorView.kt` · 1294 B
+- Entry: the sole implementation of the editing surface in `TextEditorScreen`, hosting Sora through `AndroidView`.
+- Flow: the factory creates a `CodeEditor` with fixed LTR layout and text direction, a monospace typeface, current-line highlight, cursor animation, pinch zoom, sticky scroll, auto indent, bracket completion and matching-bracket highlight, then hands it to `controller.attach`; `onRelease` calls `detach` and `release()` to free the native resources.
+- Output: a native view tagged `strata-code-editor` for tests and UI lookups.
+
+## 80.2 Grammar
+
+### `feature/grammar/GrammarScreen.kt` · 30616 B
+- Entry: `Route.Grammar`, dispatched by `AppShell`, also reachable from the `.stgx` action sheet; incrementing `refreshKey` reloads `StgxRegistry`.
+- Flow: two segmented tabs, "Extensions / Built-in", each with its own search field and sort enum (imports by name, extension or source; built-ins by name or extension count); importing uses `rememberStrataPicker` to pick a file, copies it into `files/stgx_extensions`, then reloads and refreshes the list.
+- Cards and actions: `GrammarCardShell` unifies the icon, title, subtitle, extension badges and a four-color preview row; an imported card can be exported (`StgxParser.toJson` written into Downloads) or deleted (files matched by id are deleted, then a reload), while a built-in card can only export its `.tmLanguage.json`.
+- Output: files that failed to parse are folded into an error-tinted card showing the reason and offering per-file deletion; an empty list falls back to `ExpressiveEmptyState`, and loading shows `MorphLoader`.
+
+### `core/text/GrammarCatalog.kt` · 4612 B
+- Entry: `TextMateEngine.init` parses the language, file-type and theme manifests in assets.
+- Flow: a language entry records name, scope, grammar path, optional language configuration and embedded-language map; the file-type manifest supplies three tables — extensions, full filenames and name-to-scope — while `EditorLanguage` turns jsonc and a set of common language names into display labels.
+- Flow (lookup): `languageFor` matches the full filename first and then the extension; `closure` runs a marked depth-first walk that expands include dependencies and embedded languages into an ordered, de-duplicated load sequence.
+- Output: the display-name-sorted `languages` candidate list, `extensionsOf(scope)` reverse lookup, and `includedScopes`, which accepts both JSON and plist include spellings.
+
+### `core/text/StgxRegistry.kt` · 4764 B
+- Entry: `reload` from `StrataApp.onCreate`, `load` from `TextMateEngine.init`, and reloads triggered by the grammar screen and the plugin store after installs or removals.
+- Flow: it reads `assets/grammars/*.stgx` as built-ins, then `files/stgx_extensions/*.stgx` as imports; every package is validated by `StgxParser.parse` and compiled by `StgxCompiler` into a scope and TextMate JSON; on an id clash the user package replaces a built-in, and every other clash or parse failure lands in the failure list.
+- Output: the four query surfaces `allEntries`, `importedGrammars`, `builtInGrammars` and `failedEntries`, plus an extension-to-entry index that lets file lists obtain `iconForExtension`, `tintOfExtension`, `hueOfExtension` and the three-color `colorsOfExtension`.
+- Output (fault tolerance): a bad package never throws, it only records a `StgxFailure` and logs; `isLoaded` lets callers skip duplicate loads.
+
+### `core/text/StgxParser.kt` · 3932 B
+- Entry: `StgxRegistry` parses built-in and user packages; the grammar screen re-serializes on export.
+- Flow: JSON parsing rejects unknown keys, then validates that the id contains only letters, digits, `-` and `_`, that extensions are non-empty without dots, that rules are non-empty, that the hue is within 0–360 and that `iconTint` is one of 16 file kinds; a rule needs exactly one of `match` or `begin+end`, and child patterns are allowed only on begin/end rules and are validated recursively.
+- Output: `StgxGrammar` (icon foreground, background and dark background, id, name, extensions, icon spec, tint, hue, highlight switch, comment config, rule tree, optional scope) with `toJson` for export; `StgxCompiler.compile` turns the rule tree into a TextMate grammar of `name`/`scopeName`/`fileTypes`/`patterns`, defaulting the scope to `source.stgx.ext.<id>`.
+
+### `core/text/StgxIcons.kt` · 3011 B
+- Entry: file lists and grammar cards resolving an icon by extension or by spec string.
+- Flow: a built-in `ImageVector` table maps terminal, json, description, code, image, video, audio, pdf, font and apk aliases onto Material icons, with Python going through a drawable; any other spec is decoded as a bitmap only when it qualifies as base64 data.
+- Output: the three resolvers `vectorOf`, `drawableOf` and `bitmapOf` with `defaultVector` as the fallback; `*OfExtension` and `drawableOfFile` query `StgxRegistry` directly.
+
+### `core/text/StgxIconLoader.kt` · 1246 B
+- Entry: called by `StgxIcons.bitmapOf` for non-built-in specs.
+- Flow: it checks a 32-entry `LruCache` first; `isBase64Spec` accepts a `data:image/` prefix or a string longer than 64 characters made only of base64 characters; decoded output above 1 MB is dropped and failures are only logged.
+- Output: `ImageBitmap?`; both hits and failures are cached so a broken spec is not decoded repeatedly.
+
+## 80.3 Text and Markdown
+
+### `core/text/TextPager.kt` · 5594 B
+- Entry: called after `TextEditorViewModel.shouldPage` decides to page, and again for page reads and save reassembly.
+- Flow: the charset selects single-byte, UTF-8, UTF-16LE/BE or "newline only" mode, and 64 KB chunks are scanned in order; a page closes near 256 KB at a newline, and past 512 KB without a newline it force-cuts at a position that does not split a multi-byte sequence or surrogate pair; each page records its start, end, first line and line count.
+- Flow (I/O): `readPage` seeks and reads one whole page, `decode` decodes with replacement and re-encodes to detect losslessness, and `assemble` writes replacement content per page or copies untouched pages verbatim.
+- Output: `pageOfLine` maps a global line number to a page, and `pageable` sends charsets that cannot be paged back to a whole read.
+
+### `core/text/TextEncoding.kt` · 7718 B
+- Entry: every decode in the editor and Markdown reader, plus encoding and line-ending conversion on save.
+- Flow: `detect` checks the UTF-8/UTF-16 BOMs, then strictly validates UTF-8, then uses the ratio of high bytes and double-byte pairs to rule in or out windows-1252, and finally asks juniversalchardet (falling back to a strict GB2312 decode below 256 bytes).
+- Flow (saving): `encode` appends a BOM per charset, `canEncode` tests whether the target encoding can represent the text, and `convertLineEndings` unifies the line separator; `lineEnding` counts CRLF versus lone LF and CR and takes the majority.
+- Output: `choices` with 15 selectable encodings and a stable `labelOf`; `looksBinary` uses a BOM exception plus NUL bytes within 8 KB; `detectSample` offers a prefix-safe variant for head-only samples.
+
+### `core/text/EditTracker.kt` · 1403 B
+- Entry: called by the view model on load, on text change, on page turns and on save.
+- Flow: `reset` records the clean text of the current page, the on-disk format and the page number; `changed` only compares length and content to set the dirty flag; `leave` stores the page's edits when leaving it (removing them when clean), and `enter` restores them and the dirty flag.
+- Output: `dirty(format)` combines "current page edited", "other pages edited" and "format differs from disk"; `edits(current)` returns the edit map including the current page, which drives writing only edited pages on a paged save.
+
+### `core/markdown/MarkdownOutline.kt` · 1275 B
+- Entry: called by `MarkdownScreen` once the document parses, feeding the outline drawer.
+- Flow: it walks only the direct children of the document root, mapping ATX 1–6 and setext 1–2 to levels and skipping every other node; the title is the first non-blank line with leading and trailing `#` removed.
+- Output: a `MarkdownHeading(title, level, index)` list where `index` is the child index, used to scroll the list precisely.
+
+### `core/markdown/MarkdownLinks.kt` · 2909 B
+- Entry: link taps and image loads inside rendered Markdown.
+- Flow: empty strings and unknown schemes are unsupported, a leading `#` is an in-page anchor, and http, https and mailto go to an external app; `file:` and relative paths are joined to the document's folder, with the query string dropped, percent escapes decoded, `.` and `..` normalized, and a trailing fragment preserved.
+- Output: the four-state `MarkdownLink` (Web, LocalFile, Anchor, Unsupported); `imagePath` returns a path only for the local-file form so image rendering knows when to load.
+
+### `feature/markdown/MarkdownScreen.kt` · 17232 B
+- Entry: `Route.Markdown(path)` from the file openers, the editor's preview button, or another preview; parameters carry the root switch, an edit callback and a local-file open callback.
+- Flow: `vm.load` runs on entry and the result renders through mikepenz Markdown's `LazyColumn`, one item per node keyed by offset; typography maps the six M3 heading styles plus body and scales between 0.5× and 2.0×; code blocks and fences use the highlighted variants and task lists use `MarkdownCheckBox`.
+- Interaction: `LocalUriHandler` is replaced by a custom resolver — web links start an external Activity, local files are existence-checked first (a second check through `RootManager` under root mode) and handed to `onOpenLocal`, and anchors report that they are unsupported; back closes the outline drawer before leaving; the top bar offers outline, text size and edit.
+- Output: local images load through `LocalImages` and Coil while remote URLs show a broken-image placeholder; on failure the screen shows the error plus an "Open in editor" button instead of going blank.
+
+### `feature/markdown/MarkdownViewModel.kt` · 2594 B
+- Entry: obtained by `MarkdownScreen` under the fixed key `markdown`; a path change reloads.
+- Flow: on the IO thread it picks `FileAccess` by local readability or root, throws `TooLarge` above 8 MB, otherwise reads the file whole and runs `TextEncoding.decode`, then `parseMarkdown` on the Default dispatcher; before publishing it discards stale requests by comparing paths.
+- Output: `MarkdownUiState(path, loading, document, error)`; reloading the same path keeps the old document so a refresh does not flash blank.

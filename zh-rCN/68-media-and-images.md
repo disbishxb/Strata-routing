@@ -1,0 +1,98 @@
+# 68 · 媒体、图像与 NinePatch
+
+> 范围：`core/media/`、`core/image/`、`core/ninepatch/`、`feature/media/`、`feature/ninepatch/` 全部文件。
+> 打开策略与页面装配见 `10`，文件行图标见 `22`，APK 与分卷读取见 `40`，文件访问抽象见 `30`。
+> 元规则：改源码后同步本册字节数（`stat -c '%s %n' <path>`）。
+
+## 68.1 媒体基础
+
+### `core/media/ApkIcons.kt` · 1646 B
+- 入口：`AppIconLoader`、`BundleIconLoader` 与 Coil 的 `ApkIconFetcher` 调用 `ApkIcons.load`，为文件行与 APK 详情页取应用图标。
+- 流程：`getPackageArchiveInfo` 取出 `applicationInfo`，把 `sourceDir`/`publicSourceDir` 指回 APK 路径再 `loadIcon`，缩放到 192 px 的 ARGB_8888；`ApkIcon(path, modified)` 是 Coil 的 data 类型，`ApkIconKeyer` 用路径加修改时间做缓存键。
+- 产出：可直接解码的图标位图或 `null`；失败都收敛为 `null`，由调用方回退到按文件类型着色的占位图标。
+
+### `core/media/BundleIconLoader.kt` · 1347 B
+- 入口：`FileRow` 处理 APK 分卷套装时调用，传入已解析成可读路径的本地文件与修改时间。
+- 流程：先按 `path:modified` 查 50 项 `LruCache`；未命中则用 `SplitBundles.read` 找 base 分卷，把该分卷的 `base.apk` 条目解到 `cache/bundle_icon` 下的临时文件，交给 `ApkIcons.load`，随后删除临时文件。
+- 产出：套装对应的应用图标；缓存固定 50 项，随列表滚动自然淘汰。
+
+### `core/media/FontInfo.kt` · 4575 B
+- 入口：字体查看器加载字体时调用 `FontInfoReader.read`，接受文件或 `ByteArray`。
+- 流程：按大端读 sfnt 头——`ttcf` 取集合数与首个字体表偏移，`OTTO` 判为 OpenType (CFF)，`0x00010000` 或 `true` 判为 TrueType，其余抛“不是字体”；`tables` 解析表目录，`names` 扫 `name` 表，按 Windows 3/10、Unicode、Mac Roman 优先打分，同一 nameId 只留最高分；字形数取 `maxp` 字段。
+- 产出：`FontInfo`——格式、family/subfamily、全名、版本、PostScript 名、版权、设计者、字形数与集合内字体数；集合里首个字体是 CFF 时格式改报 OpenType Collection。
+
+### `core/media/ImageZoom.kt` · 3512 B
+- 入口：图片查看器算缩放上下限、双击目标与顶栏百分比时调用。
+- 流程：`fitScale` 取视口与内容宽高比的最小值，`baseScale` 取它与 1 的较小值（小图不放大），`maxScale` 取 8 与 fit 的 4 倍中的较大值；`doubleTapTarget` 在已放大时回到底图比例，否则在 fit 与 base×2.5 间取目标并夹到上限；`oriented` 用显示区比例判断画面是否被旋转 90°；`drawsDirectly` 读 32 字节文件头，仅 PNG/BMP/ICO 或非动图 WebP 且像素数不超过 1M 时允许整图解码。
+- 产出：一组纯函数与百分比文案，不持有状态。
+
+### `core/media/MediaFiles.kt` · 2477 B
+- 入口：所有把文件交给本进程解码的组件（Coil、`BitmapFactory`、ExoPlayer、`FontInfoReader`）先经它取可读路径。
+- 流程：`readable` 先试原路径；读不到就用 `FileAccess` 按 256 KB 块拷进 `cacheDir`，文件名是原名加路径哈希，已存在且非空即复用；`shareCopy` 面向分享，按路径哈希建子目录并保留原文件名，用列表给出的 `expectedSize` 校验副本。
+- 产出：本进程可读的 `File`；`Android/data`、`Android/obb` 下普通用户和 root 都读不到的文件由此可预览、可分享。
+
+### `core/media/MediaSiblings.kt` · 1217 B
+- 入口：图片、视频、音乐三个查看器打开文件时，用同目录兄弟文件组成翻页或播放列表。
+- 流程：`of` 取父目录，按 `showHidden` 过滤隐藏项，用 `FileKinds.of` 判定同类型且必须是普通文件，再用 `NaturalOrder` 排序；目录为空或当前文件不在结果里时把它补进去。
+- 产出：`MediaList(files, start)`，`start` 是当前文件下标，`current` 直接取该文件。
+
+## 68.2 查看器与播放
+
+### `feature/media/ImageViewerScreen.kt` · 15051 B
+- 入口：`AppShell` 在 `Opener.IMAGE_VIEWER` 下压入 `Route.Image(item)`，参数带条目、是否显示隐藏文件、返回与“打开方式”回调。
+- 流程：先用 IO 线程算同目录图片列表，`HorizontalPager` 以当前下标为初始页并预取相邻一页；每页经 `MediaFiles.readable` 取本地文件，`BitmapFactory` 只读边界拿宽高，再按 `ImageZoom.drawsDirectly` 决定直接解码成 `PixelPainter` 自绘还是交给 `ZoomableAsyncImage`；`ViewerZoom` 同时实现 `DynamicZoomSpec` 与双击监听，双击在底图比例与放大 2.5 倍间切换；未停稳页用 `snap` 重置缩放；点按切换上下浮层，浮层显示文件名、`n / 总数`、分辨率与当前百分比，底部是分享、打开方式、信息。
+- 产出：全屏黑底翻页查看器；缩放超过 3 倍时 `PixelPainter` 关闭过滤质量保证像素清晰；信息对话框给分辨率、大小、修改时间与路径；分享走 `IntentUtils`。
+
+### `feature/media/VideoPlayerScreen.kt` · 9823 B
+- 入口：`Opener.VIDEO_PLAYER` 压入 `Route.Video(item)`，`VideoPlayerViewModel` 随页面创建。
+- 流程：`open` 在首次或路径变化时取同目录视频列表，把每个文件映射成 `MediaItem`（Uri 指向可读副本），构建 `ExoPlayer`、`setMediaItems` 定位当前项、`prepare` 后自动播放；`onMediaItemTransition` 同步标题；界面用 media3 的 Compose `Player`，顶栏是返回、标题、倍速、循环与“铺满/适应”切换。
+- 流程：点画面切换控件，播放中控件 3.5 秒后自动隐藏并进入沉浸模式；`ON_STOP` 暂停，`onCleared` 释放播放器。
+- 产出：自带播放列表的视频页；`LightSystemBarIcons` 强制浅色系统栏图标，离开时恢复。
+
+### `feature/media/MusicPlayerSheet.kt` · 8923 B
+- 入口：`Opener.MUSIC_PLAYER` 不压路由，而是让 `AppShell` 打开 `OpenDialog.Music(item)` 底部弹层。
+- 流程：`rememberMediaController` 用 `SessionToken` 连到 `PlaybackService`，销毁时释放；控制器就绪且当前 `mediaId` 不是本条时，取同目录音频列表、映射成 `MediaItem`、`setMediaItems` 定位并 `play`；监听 `onMediaMetadataChanged` 更新标题与内嵌封面（`artworkData` 解码成位图）。
+- 产出：与应用外播放共用同一会话的面板——封面、标题、艺术家/专辑、进度与时间、随机/上一首/播放/下一首/循环、倍速，以及“停止”（`stop` 并 `clearMediaItems` 后关闭）。
+
+### `feature/media/PlaybackService.kt` · 2569 B
+- 入口：系统按 `MediaSessionService` 声明启动；音乐弹层的 `SessionToken` 连接它。
+- 流程：`onCreate` 建 `ExoPlayer`（`USAGE_MEDIA` 与音乐内容类型、`setHandleAudioBecomingNoisy` 处理拔耳机），再建 `MediaSession` 把 `sessionActivity` 指向 `MainActivity`（`SINGLE_TOP`）；`onConnect` 对本应用与被信任控制器放行全部命令，其他控制器去掉 `COMMAND_SET_MEDIA_ITEM`、`COMMAND_CHANGE_MEDIA_ITEMS`，不能改写队列。
+- 产出：后台音乐会话与通知/锁屏控制；`onTaskRemoved` 暂停并停止服务，`onDestroy` 释放播放器与会话。
+
+### `feature/media/SystemBars.kt` · 925 B
+- 入口：图片、视频等黑底界面进入时调用 `LightSystemBarIcons()`。
+- 流程：`DisposableEffect` 记下状态栏与导航栏的浅色标记并置为 `false`（图标转白），离开时按记录恢复。
+- 产出：深色全屏页上可见的系统栏图标，不改页面布局与留白。
+
+### `feature/media/FontViewerScreen.kt` · 7363 B
+- 入口：`Opener.FONT_VIEWER` 压入 `Route.Font(item)`；`AppShell` 只传条目与返回回调。
+- 流程：经 `MediaFiles.readable` 取本地路径，同一 IO 任务里 `FontInfoReader.read` 解析元数据并构造 `FontFamily(Font(local))` 直接加载字体；顶部卡列 family、样式、格式（集合时带数量）、字形数、版本、设计者与版权，下面可编辑示例文本，按 12/16/20/28/36/48/64 sp 七档预览，末尾用拉丁大小写、数字符号与波斯字母展示覆盖范围。
+- 产出：字体信息加实时排样预览；解析或加载失败时整页显示错误文案，标题回退到文件名。
+
+## 68.3 PNG 与 NinePatch
+
+### `core/image/PngChunks.kt` · 4397 B
+- 入口：NinePatch 编辑器的读取与保存都经它拆包和封装。
+- 流程：`read` 校验 8 字节签名后按“长度 + 类型 + 数据 + CRC”切片，遇 `IEND` 停止，越界即报截断；`encode` 以 8 位 RGBA 写 `IHDR`，把像素铺成每行前置 0 滤波字节的原始流，用 `BEST_COMPRESSION` 压成 `IDAT`，再接额外块与 `IEND`；`write` 逐块补 CRC32。
+- 流程：`hasNpTc` 与 `head` 提供不整读的流式探测——扫块先见 `IDAT`/`IEND` 即判无 `npTc`，`skipFully` 跳过块体。
+- 产出：块列表、可写盘的 PNG 字节与布尔判定；`int`/`be` 提供大端读写。
+
+### `core/ninepatch/NinePatch.kt` · 13150 B
+- 入口：编辑器加载、编辑与预览都以它作为唯一模型；`NinePatchViewModel` 负责构造与写盘。
+- 流程：模型存去框像素、横纵拉伸区间、内容内边距 `padding`、是否显式设置及可选 `layoutBounds`，构造校验区间成对、递增且在界内。`fromSource` 用左上角像素定“中性色”（透明或纯白），再扫四边：上/左只许黑，下/右许黑与红；黑段成为拉伸区间，底边/右边各只许一段黑当内边距，贴两端的红段解释为布局边界。`fromCompiled` 从 `npTc`/`npLb` 还原同一模型。`layout` 把横纵切成固定段与可拉伸段：目标不足时固定段按比例收缩、可拉伸段归零，否则把多余长度按比例分给可拉伸段。
+- 产出：可逐块绘制的 `Piece` 列表；`npTc` 写区间与区域颜色（区域一致才保留，透明记 0），`npLb` 写布局边界，`toSource` 画回带边框源图；`NinePatchException` 带出错坐标供界面定位。
+
+### `feature/ninepatch/NinePatchScreen.kt` · 21273 B
+- 入口：`AppShell` 在 `Opener.NINE_PATCH_EDITOR` 下压入 `Route.NinePatch(path)`，传入路径、是否启用 root 与返回回调。
+- 流程：`LaunchedEffect(path)` 触发加载，状态取自 `NinePatchViewModel`；标题显示文件名、形式（源图/已编译）与尺寸，操作有保存与菜单（存为另一种形式、清空拉伸、重置内容）；正文是“拉伸/内容”两段选择器、四条可拖动轨道（上/左为拉伸列/行，下/右为内容行/列）、棋盘格上叠像素图、拉伸带与内容框，下面是摘要与三种比例的预览。
+- 流程：轨道按下取整到像素格，拖动把连续区间交给 `setStretch`/`setContent`；内容轨道以按下点为一端（`anchored`），拉伸轨道画新段前先清覆盖；预览按 2.6×1、1×2.2、1.8×1.8 调用 `layout` 逐块绘制。
+- 产出：可编辑的 NinePatch 工作台；有未保存改动时返回先弹保存/放弃/取消，消息统一走 Snackbar。
+
+### `feature/ninepatch/NinePatchViewModel.kt` · 9484 B
+- 入口：`NinePatchScreen` 以固定 key 创建，页面进入时调用 `load`。
+- 流程：`load` 按可读/可写与 root 开关选 `FileAccess`（本地或 `RootManager`），整读字节后先 `PngChunks.read` 找 `npTc`：有就按“已编译”还原，没有则 `fromSource` 解析；解析失败时保留原始像素与像素坐标错误，界面可“从边框重来”或“整图重来”。
+- 流程：编辑统一走 `edit`——若内边距不再显式设置，就按拉伸区间回填默认内边距，并用结构比较维护 `dirty`；`save` 按当前形式编码，源图写加框像素，已编译写去框像素加 `npTc`/`npLb`，另存时生成 `.source.9.png`/`.compiled.9.png` 唯一边名并写回同一 `FileAccess`。
+- 产出：`NinePatchUiState` 驱动界面；保存成功清脏标记并发消息，失败只发消息，不丢改动。
+
+## 68.4 跨册说明
+`MediaFiles` 的可读副本同时服务文件行、分享与搜索（`22`、`30`）；`ApkIcons`/`BundleIconLoader` 只管图标，APK 与分卷识别在 `45`；查看器由 `10` 的 `Opener` 分发。

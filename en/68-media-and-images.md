@@ -1,0 +1,98 @@
+# 68 · Media, Images and NinePatch
+
+> Scope: all of `core/media/`, `core/image/`, `core/ninepatch/`, `feature/media/`, `feature/ninepatch/`.
+> Open policy and screen assembly are in `10`, file-row icons in `22`, APK and split reading in `40`, the file-access abstraction in `30`.
+> Meta-rule: after changing source, update the byte sizes in this volume (`stat -c '%s %n' <path>`).
+
+## 68.1 Media basics
+
+### `core/media/ApkIcons.kt` · 1646 B
+- Entry: `AppIconLoader`, `BundleIconLoader` and Coil's `ApkIconFetcher` call `ApkIcons.load` for an app icon in file rows and on the APK detail page.
+- Flow: `getPackageArchiveInfo` yields the `applicationInfo`; it points `sourceDir`/`publicSourceDir` back at the APK path, calls `loadIcon`, and scales the result to a 192 px ARGB_8888 bitmap. `ApkIcon(path, modified)` is the Coil data type and `ApkIconKeyer` keys the cache by path plus modification time.
+- Output: a decodable icon bitmap or `null`; every failure collapses to `null` so callers fall back to the file-kind placeholder.
+
+### `core/media/BundleIconLoader.kt` · 1347 B
+- Entry: `FileRow` calls it for split APK bundles, passing a local path already resolved as readable plus the modification time.
+- Flow: it checks a 50-entry `LruCache` by `path:modified`; on a miss it finds the base split with `SplitBundles.read`, extracts that split's `base.apk` entry into a temp file under `cache/bundle_icon`, hands it to `ApkIcons.load`, then deletes the temp file.
+- Output: the bundle's app icon; the cache holds 50 entries and evicts as the list scrolls.
+
+### `core/media/FontInfo.kt` · 4575 B
+- Entry: the font viewer calls `FontInfoReader.read` while loading a font, taking a file or a `ByteArray`.
+- Flow: it reads the big-endian sfnt header — `ttcf` gives the collection count and the offset of the first font table, `OTTO` means OpenType (CFF), `0x00010000` or `true` means TrueType, and anything else throws "not a font"; `tables` parses the table directory, `names` scans the `name` table scoring Windows 3/10, Unicode and Mac Roman records and keeping the best score per nameId; the glyph count comes from `maxp`.
+- Output: `FontInfo` — format, family/subfamily, full name, version, PostScript name, copyright, designer, glyph count and fonts in the collection; when the collection's first font is CFF the format is reported as OpenType Collection.
+
+### `core/media/ImageZoom.kt` · 3512 B
+- Entry: the image viewer calls it for zoom limits, the double-tap target and the top-bar percentage.
+- Flow: `fitScale` is the smaller viewport/content ratio, `baseScale` is that ratio capped at 1 (small images are not enlarged), and `maxScale` is the larger of 8 and 4× fit. `doubleTapTarget` returns to the base scale when already zoomed, otherwise picks a target between fit and base×2.5 clamped to the maximum; `oriented` uses the display aspect to tell whether the picture is rotated 90°; `drawsDirectly` reads a 32-byte header and allows a full decode only for PNG/BMP/ICO or a non-animated WebP under 1M pixels.
+- Output: a set of pure functions plus percentage text, holding no state.
+
+### `core/media/MediaFiles.kt` · 2477 B
+- Entry: every component that hands a file to an in-process decoder (Coil, `BitmapFactory`, ExoPlayer, `FontInfoReader`) first gets a readable path here.
+- Flow: `readable` tries the original path; when unreadable it copies the content through `FileAccess` into `cacheDir` in 256 KB chunks, naming the copy after the original plus a path hash and reusing an existing non-empty copy; `shareCopy` targets sharing, creating a hash subdirectory, keeping the original file name and validating the copy against the `expectedSize` from the listing.
+- Output: a `File` this process can read; files under `Android/data` or `Android/obb` that neither a normal user nor root can read become previewable and shareable.
+
+### `core/media/MediaSiblings.kt` · 1217 B
+- Entry: the image, video and music viewers call it to build a paging or playback list from sibling files.
+- Flow: `of` takes the parent directory, drops hidden entries unless `showHidden`, keeps files whose `FileKinds.of` kind matches and that are regular files, then sorts them with `NaturalOrder`; an empty directory or a missing current file gets the file appended.
+- Output: `MediaList(files, start)`, where `start` indexes the current file and `current` returns it directly.
+
+## 68.2 Viewers and playback
+
+### `feature/media/ImageViewerScreen.kt` · 15051 B
+- Entry: `AppShell` pushes `Route.Image(item)` for `Opener.IMAGE_VIEWER`, passing the item, the hidden-files flag and back / open-with callbacks.
+- Flow: an IO thread builds the sibling image list, and a `HorizontalPager` starts at the current index with one preloaded neighbour. Each page resolves a local file through `MediaFiles.readable`; `BitmapFactory` reads bounds only for the size, and `ImageZoom.drawsDirectly` decides between decoding the full bitmap into a self-drawn `PixelPainter` and handing the file to `ZoomableAsyncImage`. `ViewerZoom` implements both `DynamicZoomSpec` and the double-click listener, toggling between base scale and 2.5×; unsettled pages reset zoom with `snap`; a tap toggles the top and bottom overlays, which show name, `n / total`, resolution and the current percentage plus share, open-with and info buttons.
+- Output: a full-screen black pager; above 3× zoom `PixelPainter` turns filtering off to keep pixels crisp; the info dialog lists resolution, size, modified time and path; sharing goes through `IntentUtils`.
+
+### `feature/media/VideoPlayerScreen.kt` · 9823 B
+- Entry: `Opener.VIDEO_PLAYER` pushes `Route.Video(item)` and `VideoPlayerViewModel` is created with the page.
+- Flow: `open` builds the sibling video list on first open or path change, maps each file to a `MediaItem` (Uri pointing at the readable copy), builds an `ExoPlayer`, calls `setMediaItems` at the current item, prepares and plays; `onMediaItemTransition` updates the title. The UI is media3's Compose `Player`, with back, title, speed, repeat and a fill/fit toggle in the top bar.
+- Flow: tapping the picture toggles the controls, which auto-hide after 3.5 s of playback and switch to immersive mode; `ON_STOP` pauses and `onCleared` releases the player.
+- Output: a video page with its own playlist; `LightSystemBarIcons` forces light system-bar icons and restores them on exit.
+
+### `feature/media/MusicPlayerSheet.kt` · 8923 B
+- Entry: `Opener.MUSIC_PLAYER` does not push a route; `AppShell` opens the `OpenDialog.Music(item)` bottom sheet instead.
+- Flow: `rememberMediaController` connects to `PlaybackService` with a `SessionToken` and releases on dispose; once the controller exists and the current `mediaId` is not this file, it builds the sibling audio list, maps it to `MediaItem`s, calls `setMediaItems` at the current index and plays; a `Player.Listener` follows `onMediaMetadataChanged` to update the title and embedded artwork (decoded from `artworkData`).
+- Output: a control panel sharing the session with out-of-app playback — artwork, title, artist/album, progress and times, shuffle/previous/play/next/repeat, speed, and Stop (`stop`, `clearMediaItems`, then dismiss).
+
+### `feature/media/PlaybackService.kt` · 2569 B
+- Entry: the system starts it from the `MediaSessionService` declaration; the music sheet's `SessionToken` connects to it.
+- Flow: `onCreate` builds an `ExoPlayer` (`USAGE_MEDIA` with music content type, `setHandleAudioBecomingNoisy` for headphone unplug) and a `MediaSession` whose `sessionActivity` points at `MainActivity` (`SINGLE_TOP`); `onConnect` grants all commands to this app and trusted controllers, while others lose `COMMAND_SET_MEDIA_ITEM` and `COMMAND_CHANGE_MEDIA_ITEMS` and cannot rewrite the queue.
+- Output: a background music session with notification and lock-screen controls; `onTaskRemoved` pauses and stops the service, `onDestroy` releases player and session.
+
+### `feature/media/SystemBars.kt` · 925 B
+- Entry: dark full-screen pages such as the image and video viewers call `LightSystemBarIcons()`.
+- Flow: a `DisposableEffect` remembers the light status/navigation bar flags, sets both to `false` (white icons) and restores the recorded values on dispose.
+- Output: visible system-bar icons on dark pages without touching the page's own layout or insets.
+
+### `feature/media/FontViewerScreen.kt` · 7363 B
+- Entry: `Opener.FONT_VIEWER` pushes `Route.Font(item)`; `AppShell` passes only the item and the back callback.
+- Flow: `MediaFiles.readable` gives a local path, and one IO task runs `FontInfoReader.read` for the metadata and builds `FontFamily(Font(local))` to load the font. A top card lists family, style, format (with the count for collections), glyph count, version, designer and copyright; below it an editable sample is rendered at 12/16/20/28/36/48/64 sp, and Latin upper/lower case, digits and punctuation, and Persian letters follow to show coverage.
+- Output: font metadata plus a live type specimen; a parse or load failure replaces the page with the error text and falls back to the file name in the title.
+
+## 68.3 PNG and NinePatch
+
+### `core/image/PngChunks.kt` · 4397 B
+- Entry: the NinePatch editor reads through it and writes back through it.
+- Flow: `read` validates the 8-byte signature and slices "length + type + data + CRC" chunks, stopping at `IEND` and rejecting a length that overruns; `encode` writes an 8-bit RGBA `IHDR`, lays pixels out as rows prefixed with a zero filter byte, deflates them with `BEST_COMPRESSION` into `IDAT`, and appends the caller's extra chunks plus `IEND`; `write` recomputes each chunk's CRC32.
+- Flow: `hasNpTc` and `head` support streaming probes that avoid a full read — scanning stops as "no `npTc`" at `IDAT`/`IEND`, and `skipFully` skips chunk bodies.
+- Output: chunk lists, writable PNG bytes and a boolean verdict; `int`/`be` provide big-endian reads and writes.
+
+### `core/ninepatch/NinePatch.kt` · 13150 B
+- Entry: loading, editing and previewing all use it as the single model; `NinePatchViewModel` builds it and writes it out.
+- Flow: the model stores the pixels without their border, the horizontal/vertical stretch ranges, the content `padding`, whether that padding is explicit, and an optional `layoutBounds`; construction validates that ranges are paired, increasing and inside the image. `fromSource` derives the "neutral" colour from the top-left pixel (transparent or pure white) and scans the four edges: top/left allow only black, bottom/right allow black and red; black runs become stretch ranges, each of the bottom/right edges allows one black run as padding, and red runs touching either end become layout bounds. `fromCompiled` rebuilds the same model from `npTc`/`npLb`. `layout` splits both axes into fixed and stretchable segments: when the target is too small the fixed segments shrink proportionally and stretchable ones collapse, otherwise the extra length is distributed proportionally.
+- Output: a `Piece` list that can be drawn block by block; `npTc` writes the ranges and region colours (kept only when a region is uniform, transparent recorded as 0), `npLb` writes the layout bounds, and `toSource` paints the model back into a bordered source image; `NinePatchException` carries the failing pixel for the UI.
+
+### `feature/ninepatch/NinePatchScreen.kt` · 21273 B
+- Entry: `AppShell` pushes `Route.NinePatch(path)` for `Opener.NINE_PATCH_EDITOR`, passing the path, whether root is enabled and the back callback.
+- Flow: `LaunchedEffect(path)` triggers the load and state comes from `NinePatchViewModel`; the title shows the file name, form (source/compiled) and size, while the actions are Save and a menu (save as the other form, clear stretch, reset content). The body holds a Stretch/Content segmented control, four draggable rails (top/left for stretch columns/rows, bottom/right for content rows/columns) with tick marks, the pixels on a checkerboard with stretch bands and the content box, then a summary line and three previews.
+- Flow: a rail press snaps to a pixel cell, and dragging hands the continuous range to `setStretch`/`setContent`; content rails stay anchored at the press point, stretch rails clear the covered range before painting a new one; previews call `layout` at 2.6×1, 1×2.2 and 1.8×1.8 and draw each piece.
+- Output: an editable NinePatch workbench; going back with unsaved changes opens a save/discard/cancel dialog, and messages go through the Snackbar.
+
+### `feature/ninepatch/NinePatchViewModel.kt` · 9484 B
+- Entry: created with a fixed key by `NinePatchScreen`, which calls `load` on entry.
+- Flow: `load` picks a `FileAccess` from readability/writability and the root switch (local or `RootManager`), reads all bytes and looks for `npTc` via `PngChunks.read`: when present it rebuilds the compiled form, otherwise `fromSource` parses the source form; on failure it keeps the raw pixels and the pixel-coordinate error so the UI can offer "restart from the border" or "whole picture".
+- Flow: edits go through `edit`, which refills the default padding from the stretch ranges when padding is no longer explicit and tracks `dirty` by structural comparison; `save` encodes in the current form — the source form writes the bordered pixels, the compiled form writes the borderless pixels plus `npTc`/`npLb` — and saving as the other form produces a unique `.source.9.png`/`.compiled.9.png` sibling through the same `FileAccess`.
+- Output: `NinePatchUiState` drives the screen; a successful save clears the dirty flag and posts a message, a failure only posts a message and keeps the edits.
+
+## 68.4 Cross-volume note
+The readable copies from `MediaFiles` also serve file rows, sharing and search (`22`, `30`); `ApkIcons`/`BundleIconLoader` only draw icons, while APK and split recognition live in `45`; viewers are dispatched by `Opener` in `10`.

@@ -1,0 +1,92 @@
+# 22 · 浏览器组件与拖拽
+
+> 范围：`feature/explorer/components/` 与 `feature/explorer/dnd/` 全部文件。
+> 浏览器状态、动作与 ViewModel 见 `20`，外壳与弹层宿主见 `10`，共享模型（`FileItem`、`ActionLayout`、`DropSpot`）见 `15`。
+> 元规则：改源码后同步本册字节数（`stat -c '%s %n' <path>`）。
+
+## 22.1 行、栏与底栏
+
+### `feature/explorer/components/FileRow.kt` · 27219 B
+- 入口：`PaneColumn` 在列表模式逐项渲染 `FileRow`、在网格模式渲染 `FileTile`；两者只差布局，参数集一致，都由窗格提供条目、选中态与四个回调。
+- 状态：`selected` 来自窗格选区；`flashKey`/`flashPulses` 驱动定位后的闪烁；`showThumbnail` 在远程路径下被宿主关掉；`hasApkInDir` 决定 APK 用真实图标还是类型图标；`drop: DropLook` 与 `onDragStart` 由拖拽层注入，`DropLook.NONE` 表示不可放置。
+- 流程：按下经 `MutableInteractionSource` 收集，行缩放 0.96、块缩放 0.95；点击、长按、拖拽三种手势统一交给 `fileGestures`，同时提供无障碍 `onClick`/`onLongClick`；`rememberFlash` 按 200/280 ms 进出一共脉冲 `flashDurationMs` 时长；图标区 `Leading` 按“选中勾选→缩略图→APK 图标→STGX 语法图标→类型色板”依次降级，STGX 命中时改用其色板与自定义图标。
+- 细节：第二行由 `trailingInfo` 决定右端信息（软链标记、文件大小或留空），日期按 `ListPrefs` 的日期样式与 24 小时制格式化；名称受 `showExtensions`、`wrapNames` 与密度档位控制行数与字号。
+- 产出：`onClick`/`onLongClick`/`onIconClick` 三个回调；`PaneColumn` 把点击解释为“选择中则切换、否则打开”，长按打开条目菜单，图标点击始终切换选中。
+
+### `feature/explorer/components/PaneColumn.kt` · 32571 B
+- 入口：`ExplorerScreen` 为每个可见窗格各调一次，传入 `PaneState`、过滤后的 `visible`、活动态、根路径，以及 `onActivate`/`onUp`/`onOpen`/`onToggleSelect`/`onItemMenu`/`onJumpTo`/`onRefresh`。
+- 流程：外层 `Box` 挂 `dropSpot("pane:n")` 整窗格投递区与高亮描边，按下先 `onActivate`；`PathHeader` 显示标题、`/sdcard` 友好路径、root 与只读徽标、加载圈，长按跳转；列表体用 `AnimatedContent` 以路径为 key，前进/后退按方向横向滑入（RTL 取反），其余情况淡入淡出。
+- 列表：`FolderList` 用 `LazyColumn` 包在 `PullToRefreshBox` 里，首项是 `..` 的 `ParentRow`；滚动位置按目录记在 `scrollMemory`，进入新目录时按 `cameFrom` 预滚并闪一下来向条目；`reveal`/`revealSeq` 触发定位滚动加闪烁。`rememberDragLinks` 为每项生成 `DropLook`（目录给 `DropKind.FOLDER`）与 `start` 回调，后者按当前选中集决定拖动负载。
+- 网格与空态：`FolderGrid` 用 `LazyVerticalGrid(GridCells.Adaptive(92.dp))` 复刻同一套闪烁、滚动与拖拽逻辑，父目录项换成方形的 `ParentTile`；`EmptyFolder` 对受限的 `Android/data` 给出 `ExpressiveEmptyState` 加本应用私有目录入口（点击即打开），其余错误与空目录各用一套插画与色调。
+
+### `feature/explorer/components/ExplorerBottomBar.kt` · 17935 B
+- 入口：`ExplorerScreen` 的 `bottomBar`，把选区数、前进/后退可用性、剪贴板计数与是否移动、双窗格方向、远程/项目/保险库/回收站标记，以及 `browse`/`selection` 两套 `Zoned<Action>` 布局一起传入；回调集中为 `BottomBarActions`。
+- 流程：`FlexibleBottomAppBar` 内用 `AnimatedContent` 按 `selectionCount > 0` 在浏览态与选择态之间上下滑动切换；整条底栏还接住上滑手势，累计位移超过 48 dp 即打开书签。
+- 浏览态：按 `browse.zones[0]` 依次渲染按钮，粘贴按钮带角标且仅在剪贴板非空时出现，新建按钮弹 `ExpressiveMenu`；其余动作先过 `available(context)`；`zones[1]` 收进“更多”菜单并追加清空剪贴板与自定义工具栏。
+- 选择态与产出：`SelectionActions` 显示计数与全部取消，双窗格下复制/移动换成 `DirectionalAction`（角标箭头指出去向，RTL 取反）；组件只做枚举到回调的映射，不直接操作文件，菜单开合等局部状态留在内部。
+
+## 22.2 菜单、对话框与浮层
+
+### `feature/explorer/components/ItemActionSheet.kt` · 15206 B
+- 入口：长按条目后由 `ExplorerScreen` 以 `Dialog.ItemSheet` 打开，参数是条目、`ItemActions`、`smaliFolder` 与 `Zoned<SheetAction>` 布局。
+- 流程：先由条目属性合成 `SheetContext`（是否文件、是否本地、可编辑、可解包、APK、JAR、smali 目录、符号链接、保险库），再用 `available` 过滤两段布局；`SheetAction` 逐个映射为 `SheetEntry`（图标、文案、回调），已加密文件把加密切换为解密，非本地条目不给缩略图。
+- 产出：`ModalBottomSheet` 内是头部（图标或缩略图、名称、类型、大小、日期、可选调参按钮）、主操作横排、按 `SheetGroup` 分组的四列宫格，底部固定删除按钮；所有点击只回调 `ItemActions`，由 `ExplorerScreen` 转给 ViewModel 或打开器。
+
+### `feature/explorer/components/ExplorerDialogs.kt` · 12033 B
+- 入口：新建文件夹/文件、重命名、跳转路径、删除、排序这类基础输入与确认框；`InputDialog` 与 `ConfirmDialog` 也被书签、归档、文件选择器等模块复用。
+- 流程：`InputDialog` 自动聚焦并唤出键盘，`InputSelection` 决定初始选区（末尾、全选、只选主名，靠 `baseNameEnd` 找最后一个点），确认前裁掉首尾空白并拒绝空串；`ConfirmDialog` 是最小确认框。
+- 删除：`DeleteDialog` 用 `ExpressiveDialog`，勾选移入回收站时切到回收站插画与主色，取消勾选则换成永久删除的警示插画、错误色与额外警告，`onConfirm(toRecycleBin)` 带回最终选择。
+- 排序：`SortSheet` 是底部弹层，`SortBy` 四枚 chip、升降序、目录优先、显示隐藏；`thisFolderOnly` 非空时追加“仅此文件夹”开关与说明，`onChange` 直接回传新的 `SortOrder`。
+
+### `feature/explorer/components/ToolDialogs.kt` · 32961 B
+- 入口：压缩、解压口令、加密、建软链、拆分、合并等工具对话框，以及共享的 `PasswordField`。
+- 流程：`CreateArchiveDialog` 维护格式、压缩级别、密码、加密文件名、逐个压缩与分卷方式等本地状态，随 `ArchiveFormat` 的能力实时禁用不支持项并给出提示；确认前把分卷文本解析成字节、按格式补扩展名，产出 `ArchiveOptions` 与 `independent`。
+- 校验：`SplitDialog` 用 `FileSplitter.parseSize`、`partCount`、`partNames` 预估段数并预览首末文件名，任何不合法都落成一条错误提示且禁用确认；`MergeDialog` 用 `NaturalOrder` 排序、可上下移动，全为 PDF 时可在“拼接页面”和“拼接字节”之间切换并据此改写建议名，输出名再用 `FsUtil.uniqueName` 避开已有文件，与分片同名或已被占用都判为错误。
+- 口令与链接：`PasswordDialog`/`EncryptDialog` 复用 `PasswordField`（可见性切换、密码键盘、IME Done 直接提交），加密框要求两次输入一致并展示改名预览；`CreateLinkDialog` 单条目可改链接名与目标、多条只选父目录，产出 `LinkRequest` 列表。
+
+### `feature/explorer/components/TransferDialog.kt` · 6091 B
+- 入口：复制或移动前检测到同名冲突时由 `ExplorerScreen` 依据 `transferPrompt` 打开；改名冲突由同文件的 `RenameConflictDialog` 承担。
+- 流程：显示冲突数量与目标目录，多条时用等宽字体列出前六项；冲突策略三选一（保留两者、替换、跳过），默认保留两者，确认按钮文案随 `move` 在“移动”与“复制”之间切换。
+- 产出：`onConfirm(Conflict)` 交给 `vm.confirmTransfer`；`RenameConflictDialog` 同构地回传 `SWAP`/`DELETE`/`BACKUP`。两者都只收集选择，不执行文件操作。
+
+### `feature/explorer/components/ChecksumDialog.kt` · 6597 B
+- 入口：条目菜单的“校验和”，由 `ExplorerScreen` 以 `Dialog.Checksum(item)` 打开。
+- 流程：进入即在 IO 线程用 `Checksums.compute` 算出各算法摘要，未完成时显示进度圈与“计算中”；每行等宽显示并带复制按钮（走 `rememberTextClipboard`），底部校验框支持从剪贴板粘贴。
+- 产出：输入归一化（去空格、转小写）后与各行比对，命中行标主色并提示“匹配某算法”，否则提示不匹配；纯查看，不改动文件。
+
+### `feature/explorer/components/BatchRenameDialog.kt` · 13521 B
+- 入口：选区批量重命名，参数带条目、历史规则与一个挂起 `preview` 函数，用于把规则算成 `RenamePlan`。
+- 流程：以 `PreviewKey(规则, 编号顺序, 倒序)` 为键，停顿 120 ms 后调用 `preview`；表单含查找/替换（多条默认 `{P}_{1}{S}`）、变量 chip（`{P}` `{S}` `{1}` `{z1}` `{T}` `{E}`）、正则开关，以及仅在替换文本用到日期变量时出现的日期格式框；下面选择编号顺序与倒序。有历史规则时右上角可展开最近用过的规则并一键回填。
+- 产出：全屏 `Dialog` 加 `Scaffold`，正文上半是 `Summary`（改动数、未变数、冲突数，出错或冲突时转错误色），下半是逐条“原→新”预览（无效、重复、已存在标红）；右上“重命名”仅在预览为最新且 `plan.canApply` 时可点，`onApply(plan, rule)` 交给 ViewModel 执行。`DialogSystemBarIcons` 让对话框的系统栏图标随明暗反转。
+
+### `feature/explorer/components/BookmarksSheet.kt` · 12280 B
+- 入口：工具栏书签按钮，或底栏上滑；参数是 `List<Bookmark>` 与 `BookmarkActions`。
+- 流程：用 `Bookmarks.groups`/`inGroup` 按组分区，多组时插组头（默认组没有重命名与删除菜单）；每行点击打开，溢出菜单提供编辑、上移/下移（首末项隐藏）与删除；空列表显示 `ExpressiveEmptyState`，右上按钮把当前目录加为书签。
+- 产出：编辑用 `BookmarkEditDialog`（名称、路径、分组，`FlowRow` 提供已有分组 chip），删除与改分组名复用 `ConfirmDialog`、`InputDialog`；结果经 `onUpdate`/`onMove`/`onDelete`/`onRenameGroup`/`onDeleteGroup` 回到 ViewModel 持久化。
+
+### `feature/explorer/components/TaskOverlay.kt` · 1727 B
+- 入口：`ExplorerScreen`、回收站、应用、归档等页面在任务态非空时渲染，数据是 `TaskState`（标题、详情、进度、是否不确定）。
+- 流程：一个既不能取消也不能确认的 `AlertDialog`，标题为任务名，详情单行省略，进度用 `LinearWavyProgressIndicator`——不确定时走循环波浪，否则读 `fraction`。
+- 产出：纯只读进度浮层；任务的起始、完成与收起都在持有 `TaskState` 的 ViewModel 侧，宿主页面另按设置决定是否常亮屏幕。
+
+## 22.3 拖拽
+
+### `feature/explorer/dnd/FileDrag.kt` · 11034 B
+- 入口：`ExplorerScreen` 创建 `FileDragState` 并用 `LocalFileDrag` 下发；`PaneColumn`、`FileRow`/`FileTile` 通过 `dropSpot`/`dropAnchor` 注册放置区与吸附点，`dragHost` 挂在页面根 `Box`。
+- 状态：`DragSession` 记录窗格、参与条目、主条目、指针 id 与起点矩形；`FileDragState` 暴露 `session`/`ghost`/`pointer`/`hover`/`landing`/`gulp`，内部持有 `spots`、`anchors`、`scrollers` 三张表以及 `onDrop`/`onSpring` 钩子。
+- 流程：`begin` 记录起点并触发阈值震动；`move`/`retarget` 用 `DropRules.pick` 在命中区里取面积最小者（先目录行、后整窗格），目标变化才再震一次；`end` 有目标时生成 `Landing`（拖进目录时把 `gulp` 记到该 key）并回调 `onDrop`，无目标则回弹到起点；`spring` 由悬停计时器触发，转成 `onSpring` 的“切到该窗格并进入目录”。
+- 手势：`fileGestures` 用一个 `awaitEachGesture` 合成点击、长按、拖拽——超时即长按，长按后越过 touchSlop 且 `onDragStart` 返回真才转入拖拽，同时向交互源发 Press/Release/Cancel 保住涟漪；`dragHost` 在 Initial 阶段接管指针，拖拽期间吞掉后续事件，异常中断时 `cancel` 复位。
+
+### `feature/explorer/dnd/DragLayer.kt` · 12167 B
+- 入口：`ExplorerScreen` 在内容之后调用 `DragLayer(drag) { host.positionInRoot() }`，以 `zIndex(20)` 浮在整个浏览器之上；`ghost` 为空时不渲染。
+- 流程：落点按“已落地则用 `Landing` 点、悬停目录则向吸附点插值 38%、否则跟随指针”计算，用弹簧过渡（减少动态时 `snap`）；缩放随拖入目录降到 0.7、落地时 0.1 或 0.85，起拖时有一个轻微抬升，并按指针横向速度做 ±14° 倾斜、90 ms 后回正。
+- 卡片：`GhostCard` 显示主条目图标与一行提示（多选显示数量、悬停目录显示目录名、整窗格提示“移到这里”），多选叠两张扇形偏转底板并在右上角放 `Cookie7Sided` 计数徽标；`GhostIcon` 用 `MorphPainter` 在 `Cookie9Sided` 与 `SoftBurst` 之间循环变形并旋转，减少动态时静止。
+- 边缘滚动与收尾：指针进入某窗格上下 72 dp 且朝边缘方向越过 24 dp 时，按比例每帧最多滚 16 dp，滚动后重新 `retarget`；落地动画在 460 ms（进目录）或 380 ms 后清空 `ghost` 与 `landing`。
+
+### `feature/explorer/dnd/DropVisuals.kt` · 5060 B
+- 入口：`PaneColumn`、`FileRow`、`FileTile`、`ParentRow`/`ParentTile` 用 `DropLook` 描述自身是否为放置区、是否正被拖走、是否刚被吞入；`DropLook.NONE` 表示与拖拽无关。
+- 流程：`rememberDropAnimation` 把 `hovered` 转成 0→1 的悬停量（弹簧，减少动态时 `snap`），`gulp` 变化时把缩放弹到 1.34 再回弹，悬停且存在 `onSpringOpen` 时跑满 `SPRING_OPEN_MS` 的环形进度再回调打开；产出的 `DropAnimation` 携带悬停、环、吞入、旋转四个状态，供光晕与缩放在同一帧里组合。
+- 产出：`dropHaloBehind` 在组件背后画 `Circle→Cookie12Sided` 的变形光晕（按悬停量放大、0.28 透明度、慢速旋转），叠加环形进度弧，并按悬停与吞入量整体缩放；`DropHalo` 把光晕包在图标外，悬停过半时打上 `drop-target` 测试标签。
+
+## 22.4 组件协作说明
+三个 `dnd` 文件构成一条链：`FileDrag` 管会话与命中判定，`DragLayer` 管跟随指针的幽灵卡片与边缘滚动，`DropVisuals` 管放置区自身的光晕与吸附时序。`components` 只消费它们暴露的 `DropLook`、`FileDragState` 与回调，因此行、栏、网格三处拖拽表现一致；真正的文件移动由 `ExplorerScreen` 注入的 `onDrop` 交给 ViewModel 的 `dropInto` 执行，冲突再回到 `TransferDialog`。
