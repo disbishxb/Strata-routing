@@ -108,13 +108,13 @@
 - FTP view: `ShareFtpFile` refuses mkdir, delete, move and writes under read-only, skips by offset on reads, and lists through plain `File.listFiles`, so root/Shizuku folders list as well.
 - Output: the view tracks a per-session working directory and throws `FtpException` on escape.
 
-### `feature/share/ShareScreen.kt` · 14320 B
+### `feature/share/ShareScreen.kt` · 14436 B
 - Entry: `Route.Share` (the drawer's Wi-Fi sharing entry), taking the current pane folder and `privileged` (root, Shizuku or either granted).
 - Flow: it collects `ShareService.state` and refreshes the local IP every 3 seconds; the HTTP card configures folder, port (default 8080) and whether uploads are allowed, with a random six-digit code at start; the FTP card configures folder, port (default 2121), user (default `strata`, never `anonymous`), a random eight-character password, guest access and read-only; ports must fall in 1024–65535, and without privilege the folder has to exist and be readable.
 - Runtime: it shows the copyable address, user, password and shared folder; HTTP additionally offers a QR code containing `#code=` and a stop button.
 - Output: a `ShareRequest.Web` or `ShareRequest.Ftp`; errors come back through `status.error`.
 
-### `feature/share/ShareService.kt` · 11048 B
+### `feature/share/ShareService.kt` · 12044 B
 - Entry: `start(context, request)` parks the request in a static `pending` and calls `startForegroundService`; stopping goes through `stopFtp`/`stopWeb`/`stopAll`, and Intents are only sent while something runs.
 - Flow: `onStartCommand` calls `startForeground` first (`specialUse`, the notification lists the addresses and carries a stop action), then hands over to a single-thread executor; `start` reads the Wi-Fi or Ethernet IPv4 address, reports no Wi-Fi when absent, and picks a `FileAccess` for the folder — `LocalFileAccess` when readable locally, otherwise trying root and then Shizuku; it then stops the old server and starts the new one, recording address, folder, read-only and credentials in `ShareStatus`.
 - Lifecycle: while any server runs it holds a `PARTIAL_WAKE_LOCK` and refreshes the notification; once all stop it releases the lock and calls `stopSelf`.

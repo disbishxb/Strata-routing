@@ -376,8 +376,8 @@
 | `feature/plugin/PluginRunner.kt` | 11861 | 插件运行器 |
 | `feature/plugin/PluginSplash.kt` | 3844 | 插件启动画面 |
 | `feature/plugin/PluginsScreen.kt` | 15090 | 插件管理界面 |
-| `feature/share/ShareScreen.kt` | 14320 | 分享界面 |
-| `feature/share/ShareService.kt` | 11048 | 分享服务 |
+| `feature/share/ShareScreen.kt` | 14436 | 分享界面 |
+| `feature/share/ShareService.kt` | 12044 | 分享服务 |
 
 ## 17. 编辑器、语法与 Markdown（详见 `80`）
 | 路径 | 字节 | 职责 |

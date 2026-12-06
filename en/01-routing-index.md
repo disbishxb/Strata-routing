@@ -376,8 +376,8 @@
 | `feature/plugin/PluginRunner.kt` | 11861 | Plugin runner |
 | `feature/plugin/PluginSplash.kt` | 3844 | Plugin splash host |
 | `feature/plugin/PluginsScreen.kt` | 15090 | Plugin management screen |
-| `feature/share/ShareScreen.kt` | 14320 | Sharing screen |
-| `feature/share/ShareService.kt` | 11048 | Sharing service |
+| `feature/share/ShareScreen.kt` | 14436 | Sharing screen |
+| `feature/share/ShareService.kt` | 12044 | Sharing service |
 
 ## 17. Editor, Grammar and Markdown (see `80`)
 | Path | Bytes | Responsibility |
