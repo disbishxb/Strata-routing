@@ -53,7 +53,7 @@
 | `core/open/IncomingFiles.kt` | 2654 | External file Uri parsing |
 | `core/open/IncomingPaths.kt` | 3471 | External path parsing |
 | `core/open/OpenDefaults.kt` | 1129 | Extension default-open mapping |
-| `core/open/Opener.kt` | 4791 | Built-in opener enum and resolution |
+| `core/open/Opener.kt` | 4829 | Built-in opener enum and resolution |
 | `core/permission/StorageAccess.kt` | 2990 | Storage permission state and request |
 | `core/util/AppIconLoader.kt` | 2703 | App icon loading |
 | `core/util/DateTimeText.kt` | 818 | Date/time text |
@@ -72,7 +72,7 @@
 ## 3. Explorer (see `20`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 47470 | Explorer screen: layout, gestures, menus and dialogs |
+| `feature/explorer/ExplorerScreen.kt` | 47490 | Explorer screen: layout, gestures, menus and dialogs |
 | `feature/explorer/ExplorerState.kt` | 6827 | Explorer state and UI models |
 | `feature/explorer/ExplorerViewModel.kt` | 75274 | Dual panes, directory loading and operation queue |
 
@@ -88,7 +88,7 @@
 | `feature/explorer/components/ItemActionSheet.kt` | 15206 | Item action sheet |
 | `feature/explorer/components/PaneColumn.kt` | 32571 | Single pane: header, list/grid, empty state |
 | `feature/explorer/components/TaskOverlay.kt` | 1727 | Task progress overlay |
-| `feature/explorer/components/ToolDialogs.kt` | 32961 | Compress/extract/encrypt/link/split/merge dialogs |
+| `feature/explorer/components/ToolDialogs.kt` | 33007 | Compress/extract/encrypt/link/split/merge dialogs |
 | `feature/explorer/components/TransferDialog.kt` | 6091 | Copy/move and rename conflicts |
 | `feature/explorer/dnd/DragLayer.kt` | 12167 | Drag ghost layer and edge scrolling |
 | `feature/explorer/dnd/DropVisuals.kt` | 5060 | Drop halo and spring timing |
@@ -102,7 +102,6 @@
 | `core/checksum/Checksums.kt` | 2644 | Streaming checksums |
 | `core/compare/FileCompare.kt` | 4722 | File diffing |
 | `core/crypto/FileCipher.kt` | 10881 | File encryption/decryption (outside the vault) |
-| `core/documents/StrataDocumentsProvider.kt` | 8077 | System DocumentsProvider |
 | `core/export/FileListExport.kt` | 17152 | File-list export |
 | `core/props/AndroidIds.kt` | 3911 | Android id constants and names |
 | `core/props/DirectoryStats.kt` | 2570 | Directory size/count stats |
@@ -119,12 +118,13 @@
 | `feature/compare/CompareScreen.kt` | 12051 | Compare screen |
 | `feature/compare/CompareViewModel.kt` | 5113 | Compare state |
 | `feature/export/ExportListDialog.kt` | 16838 | Export-list dialog |
-| `feature/picker/PickerActivity.kt` | 5263 | Picker Activity |
+| `feature/picker/PickerActivity.kt` | 5339 | Picker Activity |
+| `feature/picker/PickerBridgeActivity.kt` | 2607 | Document-picker bridge and content-URI delivery |
 | `feature/picker/PickerContract.kt` | 3144 | Picker contract and launcher |
-| `feature/picker/PickerScreen.kt` | 23222 | Picker UI |
+| `feature/picker/PickerScreen.kt` | 23813 | Picker UI |
 | `feature/props/PropertiesSheet.kt` | 25057 | Properties sheet |
 | `feature/props/PropertiesViewModel.kt` | 6308 | Properties data |
-| `feature/search/SearchScreen.kt` | 13380 | Search screen |
+| `feature/search/SearchScreen.kt` | 13377 | Search screen |
 | `feature/search/SearchViewModel.kt` | 4384 | Search state |
 
 ## 6. Filesystem and Remote (see `30`)
@@ -152,10 +152,11 @@
 | `core/net/Whois.kt` | 1369 | WHOIS query |
 | `core/remote/CryptoProviders.kt` | 484 | BouncyCastle registration |
 | `core/remote/FtpFileSystem.kt` | 7008 | FTP/FTPS implementation |
+| `core/remote/LocalRemoteFileSystem.kt` | 4403 | Local-folder remote implementation |
 | `core/remote/RemoteConnectionRepository.kt` | 1316 | Remote connection persistence |
 | `core/remote/RemoteConnections.kt` | 1217 | Remote connection codec |
-| `core/remote/RemoteFileSystem.kt` | 1928 | Remote filesystem interface/factory |
-| `core/remote/RemoteModel.kt` | 2880 | Remote models and paths |
+| `core/remote/RemoteFileSystem.kt` | 2789 | Remote filesystem interface/factory |
+| `core/remote/RemoteModel.kt` | 2916 | Remote models and paths |
 | `core/remote/RemoteSessions.kt` | 3205 | Remote session management |
 | `core/remote/RemoteTransfers.kt` | 10729 | Remote transfers |
 | `core/remote/RemoteUri.kt` | 1594 | `remote://` URIs |
@@ -164,7 +165,7 @@
 | `core/remote/SmbFileSystem.kt` | 9830 | SMB implementation |
 | `core/remote/WebDavFileSystem.kt` | 12891 | WebDAV implementation |
 | `feature/remote/RemoteDialogs.kt` | 4101 | Remote connection dialogs |
-| `feature/remote/RemoteScreen.kt` | 30418 | Remote management screen |
+| `feature/remote/RemoteScreen.kt` | 30357 | Remote management screen |
 | `feature/remote/RemoteViewModel.kt` | 13198 | Remote state |
 
 ## 7. APK (see `40`)
@@ -189,7 +190,7 @@
 | `core/apk/SigningKeys.kt` | 1148 | Default signing-key cache |
 | `core/apk/SplitBundle.kt` | 5862 | split/APKS/XAPK parsing and selection |
 | `core/apk/install/ApkInstaller.kt` | 15754 | Install entry point and backends |
-| `core/apk/install/InstallBackend.kt` | 4039 | Install backend enum and policy |
+| `core/apk/install/InstallBackend.kt` | 4096 | Install backend enum and policy |
 | `core/apk/install/InstallResult.kt` | 4466 | Install result and failure mapping |
 | `core/apk/install/InstallResultReceiver.kt` | 2186 | Install result broadcast |
 | `core/apk/install/PmInstall.kt` | 2457 | pm install commands |
@@ -205,7 +206,7 @@
 |---|---:|---|
 | `core/build/BuildLog.kt` | 9806 | Build progress/log models and tracker |
 | `core/control/AppControlBridge.kt` | 10050 | App control (force-stop/suspend/component state) |
-| `core/dhizuku/DhizukuBridge.kt` | 4508 | Dhizuku init and calls |
+| `core/dhizuku/DhizukuBridge.kt` | 4886 | Dhizuku init and calls |
 | `core/res/ArscDocument.kt` | 8745 | ARSC document parse/write-back |
 | `core/res/AxmlCodec.kt` | 2605 | AXML codec |
 | `core/res/BinaryResources.kt` | 4360 | Binary resource table parsing |
@@ -228,8 +229,8 @@
 | `feature/settings/DrawerBoxPage.kt` | 6603 | Drawer-box page |
 | `feature/settings/SecurityPages.kt` | 13711 | Security/vault/language pages |
 | `feature/settings/SettingsComponents.kt` | 15609 | Shared settings components |
-| `feature/settings/SettingsPages.kt` | 55973 | Settings pages collection |
-| `feature/settings/SettingsScreen.kt` | 24891 | Settings home and dispatch |
+| `feature/settings/SettingsPages.kt` | 56140 | Settings pages collection |
+| `feature/settings/SettingsScreen.kt` | 24906 | Settings home and dispatch |
 | `feature/settings/StartLocationPage.kt` | 4505 | Start-location page |
 | `feature/settings/SupportPage.kt` | 9111 | Support and donation page |
 | `feature/settings/ToolbarPage.kt` | 19353 | Toolbar settings |
@@ -241,21 +242,21 @@
 | `core/data/BackupLocations.kt` | 892 | Backup locations |
 | `core/data/PasswordStore.kt` | 2038 | Password memory store |
 | `core/data/SettingsBackup.kt` | 3847 | Settings backup codec |
-| `core/data/SettingsRepository.kt` | 36544 | Settings I/O and DataStore |
+| `core/data/SettingsRepository.kt` | 37214 | Settings I/O and DataStore |
 | `core/data/StartFolders.kt` | 935 | Start-folder persistence |
 | `core/donate/Donation.kt` | 1052 | Donation wallet data |
 | `core/update/UpdateInstaller.kt` | 656 | Update package install |
 | `core/update/UpdateRepository.kt` | 6717 | GitHub Release check/download |
-| `feature/update/UpdatePage.kt` | 7877 | Update page |
-| `feature/update/UpdateViewModel.kt` | 4137 | Update state |
+| `feature/update/UpdatePage.kt` | 16916 | Update page |
+| `feature/update/UpdateViewModel.kt` | 4371 | Update state |
 
 ## 11. Archives (see `60`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `core/archive/ArchiveCreator.kt` | 18392 | Archive creation (format/level/password/split) |
-| `core/archive/ArchiveManager.kt` | 17303 | Extraction, creation and conflicts |
-| `core/archive/ArchiveReader.kt` | 9734 | Archive listing, reading and tree |
-| `core/archive/ArchiveVolumes.kt` | 1444 | Split-volume naming and detection |
+| `core/archive/ArchiveCreator.kt` | 18572 | Archive creation (format/level/password/split) |
+| `core/archive/ArchiveManager.kt` | 17321 | Extraction, creation and conflicts |
+| `core/archive/ArchiveReader.kt` | 9718 | Archive listing, reading and tree |
+| `core/archive/ArchiveVolumes.kt` | 2008 | Split-volume naming and detection |
 | `core/archive/RarArchive.kt` | 4723 | RAR native wrapper |
 | `core/archive/SevenZHeaderCrypto.kt` | 5261 | 7z header encryption |
 | `core/archive/SevenZKeys.kt` | 2566 | 7z key derivation and cache |
@@ -376,7 +377,7 @@
 | `feature/plugin/PluginRunner.kt` | 11861 | Plugin runner |
 | `feature/plugin/PluginSplash.kt` | 3844 | Plugin splash host |
 | `feature/plugin/PluginsScreen.kt` | 15090 | Plugin management screen |
-| `feature/share/ShareScreen.kt` | 14436 | Sharing screen |
+| `feature/share/ShareScreen.kt` | 14962 | Sharing screen |
 | `feature/share/ShareService.kt` | 12044 | Sharing service |
 
 ## 17. Editor, Grammar and Markdown (see `80`)
@@ -440,9 +441,9 @@
 | `app/build.gradle.kts` | 10776 | App build, signing and deps |
 | `app/proguard-rules.pro` | 3177 | R8 keep rules |
 | `app/proguard-minified-test.pro` | 373 | Minified test rules |
-| `app/src/main/AndroidManifest.xml` | 7684 | Manifest and components |
+| `app/src/main/AndroidManifest.xml` | 8745 | Manifest and components |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku file service |
 | `app/src/main/res/` | see A0 | Strings, colors, icons, art, sounds and XML |
 | `app/src/main/assets/` | see A0 | TextMate grammars (104) and licenses (22) |
 | `app/src/main/jniLibs/` | see A0 | Native and pdfium libs per ABI |
-| `.github/workflows/build.yml` | 3942 | CI build and signing |
+| `.github/workflows/build.yml` | 5012 | CI build and signing |

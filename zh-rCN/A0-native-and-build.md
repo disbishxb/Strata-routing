@@ -111,10 +111,10 @@
 
 ## A0.4 Manifest 与组件
 
-### `AndroidManifest.xml` · 7684 B
+### `AndroidManifest.xml` · 8745 B
 - 入口：安装与系统组件解析。
 - 流程：声明存储、媒体读取、安装/卸载包、查询全部应用、网络与 Wi-Fi 状态、前台服务（specialUse / mediaPlayback）、通知、振动、唤醒锁、Termux 命令、组件启用/强停/挂起应用、已安装应用等权限；`queries` 声明 Termux、插件文件意图与文本处理；`application` 使用 `StrataApp`，开启大堆、RTL、语言列表、返回回调与新式主题，并保留 legacy 外部存储开关。
-- 组件：`MainActivity` 承担 LAUNCHER 与 VIEW（file/content + 常见 MIME）；`PickerActivity` 不导出；`PlaybackService` 导出为媒体会话服务；`ShareService` 为 specialUse 前台服务并带用途说明；注册安装结果与 Termux 结果接收器；提供 Shizuku、插件分享、FileProvider、DocumentsProvider 四个 provider（各自权限与 authority）。
+- 组件：`MainActivity` 承担 LAUNCHER 与 VIEW（file/content + 常见 MIME）；`PickerActivity` 不导出；`PlaybackService` 导出为媒体会话服务；`ShareService` 为 specialUse 前台服务并带用途说明；注册安装结果与 Termux 结果接收器；提供 Shizuku、插件分享、FileProvider 三个 provider（各自权限与 authority）。
 - 产出：应用的权限面、入口点与对外暴露的组件集合。
 
 ### `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` · 179 B

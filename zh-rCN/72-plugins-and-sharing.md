@@ -108,10 +108,10 @@
 - FTP 视图：`ShareFtpFile` 只读时拒绝建目录、删除、移动与写入，读流按 offset 跳过，列表直接走 `File.listFiles`，故 root/Shizuku 目录也能列。
 - 产出：视图维护每会话工作目录，越界即抛 `FtpException`。
 
-### `feature/share/ShareScreen.kt` · 14436 B
+### `feature/share/ShareScreen.kt` · 14962 B
 - 入口：`Route.Share`（抽屉的 WiFi 分享入口），参数为当前窗格目录与 `privileged`（root、Shizuku 或已授权）。
-- 流程：订阅 `ShareService.state` 并每 3 秒刷新 IP；HTTP 卡配目录、端口（默认 8080）与是否允许上传，启动时随机 6 位口令；FTP 卡配目录、端口（默认 2121）、用户名（默认 `strata`、不许 `anonymous`）、随机 8 位密码、访客与只读开关；端口限 1024–65535，非特权时目录须存在可读。
-- 运行态：显示可复制的地址、用户名、口令与分享目录；HTTP 另给含 `#code=` 的二维码与停止按钮。
+- 流程：订阅 `ShareService.state` 并每 3 秒刷新 IP；HTTP 卡配目录、端口（默认 8080）与是否允许上传，网页口令默认随机生成、可在启动前修改；FTP 卡配目录、端口（默认 2121）、用户名（默认 `strata`、不许 `anonymous`）、随机 8 位密码、访客与只读开关；端口限 1024–65535，非特权时目录须存在可读。
+- 运行态：显示可复制的地址、用户名、口令与分享目录；HTTP 另给居中的二维码与停止按钮，FTP 地址单行显示。
 - 产出：发出 `ShareRequest.Web` 或 `ShareRequest.Ftp`；错误由服务写回 `status.error`。
 
 ### `feature/share/ShareService.kt` · 12044 B

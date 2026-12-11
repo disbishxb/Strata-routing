@@ -26,7 +26,7 @@
 
 ## 20.3 屏幕
 
-### `feature/explorer/ExplorerScreen.kt` · 47470 B
+### `feature/explorer/ExplorerScreen.kt` · 47490 B
 - 入口：`AppShell` 常驻装配，传入 ViewModel、打开/打开方式/比较/高级搜索/抽屉回调与可选的全局 Snackbar；屏幕内部再取 `TermuxViewModel` 的会话，用 `produceState` 随活动目录探测 Termux 工程、随单选目录探测是否含 smali，并单独推导 SFTP 连接供“在此打开 SSH”；工程探测只对本地目录执行，远程一律为空。`appSnackbar` 在文件页为空、在其他页面由外壳提供，避免提示被覆盖层遮住。
 - 流程（骨架）：`Scaffold` 顶栏在搜索态换成 `FilterBar`，否则是 `TopAppBar`——抽屉按钮、`ExplorerTitle`（标题加文件夹/文件计数）、过滤、高级搜索、溢出菜单；溢出菜单提供双窗格刷新、跳转路径、排序（全局或仅本文件夹、按名称/大小/时间/类型、升降序、文件夹优先）、显示隐藏、root 下系统挂载点的读写切换与“在此打开 SSH”。底栏 `ExplorerBottomBar` 按选择数、历史可前后、双窗格、剪贴板、远程/保险库/工程/smali 等条件渲染动作集，动作全部回传 `BottomBarActions`；双窗格时左右各一列，否则只渲染活动窗格，任一窗格加载都显示顶部进度条。`FilterBar` 使用强制 LTR 的单行输入框，关闭按钮退出过滤；`ExplorerTitle` 的文件夹/文件计数取自同一份可见列表；浏览与选择两类底栏动作随选择数切换，由设置中的动作配置决定，并可由 `onCustomize` 跳到定制页。
 - 流程（手势与返回）：根 `Box` 挂 `dragHost` 与 `DragLayer`，`FileDragState` 的 `onDrop` 调 `dropInto`，`onSpring`（悬停停留）切活动窗格并打开目标目录；`BackHandler` 仅在抽屉关闭时启用，依次处理“清选择 → 退出搜索 → 上一级 → 退出应用”，开启双击退出时以 2 秒窗口加提示确认。拖拽会话可跨窗格，落点由 `DropSpot` 描述的目标目录决定。三个 `LaunchedEffect` 把 `message` 转成 Snackbar、把 `undo` 转成带“撤销”的 Snackbar（按用户选择 `undoMove` 或丢弃）、把 `incoming` 转成带“保存到下载”的 Snackbar。

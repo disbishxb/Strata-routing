@@ -38,7 +38,7 @@
 - 删除：`DeleteDialog` 用 `ExpressiveDialog`，勾选移入回收站时切到回收站插画与主色，取消勾选则换成永久删除的警示插画、错误色与额外警告，`onConfirm(toRecycleBin)` 带回最终选择。
 - 排序：`SortSheet` 是底部弹层，`SortBy` 四枚 chip、升降序、目录优先、显示隐藏；`thisFolderOnly` 非空时追加“仅此文件夹”开关与说明，`onChange` 直接回传新的 `SortOrder`。
 
-### `feature/explorer/components/ToolDialogs.kt` · 32961 B
+### `feature/explorer/components/ToolDialogs.kt` · 33007 B
 - 入口：压缩、解压口令、加密、建软链、拆分、合并等工具对话框，以及共享的 `PasswordField`。
 - 流程：`CreateArchiveDialog` 维护格式、压缩级别、密码、加密文件名、逐个压缩与分卷方式等本地状态，随 `ArchiveFormat` 的能力实时禁用不支持项并给出提示；确认前把分卷文本解析成字节、按格式补扩展名，产出 `ArchiveOptions` 与 `independent`。
 - 校验：`SplitDialog` 用 `FileSplitter.parseSize`、`partCount`、`partNames` 预估段数并预览首末文件名，任何不合法都落成一条错误提示且禁用确认；`MergeDialog` 用 `NaturalOrder` 排序、可上下移动，全为 PDF 时可在“拼接页面”和“拼接字节”之间切换并据此改写建议名，输出名再用 `FsUtil.uniqueName` 避开已有文件，与分片同名或已被占用都判为错误。

@@ -111,10 +111,10 @@
 
 ## A0.4 Manifest and components
 
-### `AndroidManifest.xml` · 7684 B
+### `AndroidManifest.xml` · 8745 B
 - Entry: install-time and system component resolution.
 - Flow: declares storage, media-read, package install/uninstall, query-all-packages, network and Wi-Fi state, foreground services (specialUse / mediaPlayback), notifications, vibrate, wake lock, Termux command, component enable/force-stop/suspend-app and installed-app permissions; `queries` lists Termux, plugin file intents and text processing; `application` uses `StrataApp`, enables the large heap, RTL, the locale list, back callbacks and the modern theme, and keeps the legacy external-storage flag.
-- Components: `MainActivity` handles LAUNCHER and VIEW (file/content plus common MIME types); `PickerActivity` is not exported; `PlaybackService` is exported as a media session service; `ShareService` is an exported specialUse foreground service with a purpose property; the install-result and Termux-result receivers are registered; four providers are declared — Shizuku, plugin share, FileProvider and DocumentsProvider — each with its own permission and authority.
+- Components: `MainActivity` handles LAUNCHER and VIEW (file/content plus common MIME types); `PickerActivity` is not exported; `PlaybackService` is exported as a media session service; `ShareService` is an exported specialUse foreground service with a purpose property; the install-result and Termux-result receivers are registered; three providers are declared — Shizuku, plugin share and FileProvider — each with its own permission and authority.
 - Output: the app's permission surface, entry points and exposed components.
 
 ### `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` · 179 B

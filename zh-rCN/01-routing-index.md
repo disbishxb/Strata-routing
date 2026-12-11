@@ -53,7 +53,7 @@
 | `core/open/IncomingFiles.kt` | 2654 | 外部文件 Uri 解析 |
 | `core/open/IncomingPaths.kt` | 3471 | 外部路径解析 |
 | `core/open/OpenDefaults.kt` | 1129 | 扩展名默认打开映射 |
-| `core/open/Opener.kt` | 4791 | 内置打开器枚举与解析 |
+| `core/open/Opener.kt` | 4829 | 内置打开器枚举与解析 |
 | `core/permission/StorageAccess.kt` | 2990 | 存储权限状态与请求 |
 | `core/util/AppIconLoader.kt` | 2703 | 应用图标加载 |
 | `core/util/DateTimeText.kt` | 818 | 日期时间文本 |
@@ -72,7 +72,7 @@
 ## 3. 文件浏览器（详见 `20`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 47470 | 浏览器主屏：布局、手势、菜单与弹层装配 |
+| `feature/explorer/ExplorerScreen.kt` | 47490 | 浏览器主屏：布局、手势、菜单与弹层装配 |
 | `feature/explorer/ExplorerState.kt` | 6827 | 浏览器状态与 UI 模型 |
 | `feature/explorer/ExplorerViewModel.kt` | 75274 | 双窗格、目录加载与文件操作队列 |
 
@@ -88,7 +88,7 @@
 | `feature/explorer/components/ItemActionSheet.kt` | 15206 | 条目动作面板 |
 | `feature/explorer/components/PaneColumn.kt` | 32571 | 单窗格：路径头、列表/网格、空态 |
 | `feature/explorer/components/TaskOverlay.kt` | 1727 | 任务进度浮层 |
-| `feature/explorer/components/ToolDialogs.kt` | 32961 | 压缩/解压/加密/链接/拆分/合并对话框 |
+| `feature/explorer/components/ToolDialogs.kt` | 33007 | 压缩/解压/加密/链接/拆分/合并对话框 |
 | `feature/explorer/components/TransferDialog.kt` | 6091 | 复制移动冲突与改名冲突 |
 | `feature/explorer/dnd/DragLayer.kt` | 12167 | 拖影层与边缘滚动 |
 | `feature/explorer/dnd/DropVisuals.kt` | 5060 | 放置区光晕与吸附时序 |
@@ -102,7 +102,6 @@
 | `core/checksum/Checksums.kt` | 2644 | 流式校验和 |
 | `core/compare/FileCompare.kt` | 4722 | 文件差异比较 |
 | `core/crypto/FileCipher.kt` | 10881 | 文件加解密（保险库外） |
-| `core/documents/StrataDocumentsProvider.kt` | 8077 | 系统 DocumentsProvider |
 | `core/export/FileListExport.kt` | 17152 | 文件列表导出 |
 | `core/props/AndroidIds.kt` | 3911 | Android 资源 ID 常量 |
 | `core/props/DirectoryStats.kt` | 2570 | 目录大小与数量统计 |
@@ -119,12 +118,13 @@
 | `feature/compare/CompareScreen.kt` | 12051 | 比较界面 |
 | `feature/compare/CompareViewModel.kt` | 5113 | 比较状态 |
 | `feature/export/ExportListDialog.kt` | 16838 | 列表导出对话框 |
-| `feature/picker/PickerActivity.kt` | 5263 | 选取器 Activity |
+| `feature/picker/PickerActivity.kt` | 5339 | 选取器 Activity |
+| `feature/picker/PickerBridgeActivity.kt` | 2607 | 文档选择器桥接与内容 URI 返回 |
 | `feature/picker/PickerContract.kt` | 3144 | 选取器契约与 Launcher |
-| `feature/picker/PickerScreen.kt` | 23222 | 选取器 UI |
+| `feature/picker/PickerScreen.kt` | 23813 | 选取器 UI |
 | `feature/props/PropertiesSheet.kt` | 25057 | 属性面板 |
 | `feature/props/PropertiesViewModel.kt` | 6308 | 属性数据 |
-| `feature/search/SearchScreen.kt` | 13380 | 搜索界面 |
+| `feature/search/SearchScreen.kt` | 13377 | 搜索界面 |
 | `feature/search/SearchViewModel.kt` | 4384 | 搜索状态 |
 
 ## 6. 文件系统与远程（详见 `30`）
@@ -152,10 +152,11 @@
 | `core/net/Whois.kt` | 1369 | WHOIS 查询 |
 | `core/remote/CryptoProviders.kt` | 484 | BouncyCastle 注册 |
 | `core/remote/FtpFileSystem.kt` | 7008 | FTP/FTPS 实现 |
+| `core/remote/LocalRemoteFileSystem.kt` | 4403 | 本地文件夹远程实现 |
 | `core/remote/RemoteConnectionRepository.kt` | 1316 | 远程连接持久化 |
 | `core/remote/RemoteConnections.kt` | 1217 | 远程连接编解码 |
-| `core/remote/RemoteFileSystem.kt` | 1928 | 远程文件系统接口/工厂 |
-| `core/remote/RemoteModel.kt` | 2880 | 远程模型与路径 |
+| `core/remote/RemoteFileSystem.kt` | 2789 | 远程文件系统接口/工厂 |
+| `core/remote/RemoteModel.kt` | 2916 | 远程模型与路径 |
 | `core/remote/RemoteSessions.kt` | 3205 | 远程会话管理 |
 | `core/remote/RemoteTransfers.kt` | 10729 | 远程传输 |
 | `core/remote/RemoteUri.kt` | 1594 | `remote://` URI |
@@ -164,7 +165,7 @@
 | `core/remote/SmbFileSystem.kt` | 9830 | SMB 实现 |
 | `core/remote/WebDavFileSystem.kt` | 12891 | WebDAV 实现 |
 | `feature/remote/RemoteDialogs.kt` | 4101 | 远程连接对话框 |
-| `feature/remote/RemoteScreen.kt` | 30418 | 远程管理界面 |
+| `feature/remote/RemoteScreen.kt` | 30357 | 远程管理界面 |
 | `feature/remote/RemoteViewModel.kt` | 13198 | 远程状态 |
 
 ## 7. APK（详见 `40`）
@@ -189,7 +190,7 @@
 | `core/apk/SigningKeys.kt` | 1148 | 默认签名密钥缓存 |
 | `core/apk/SplitBundle.kt` | 5862 | split/APKS/XAPK 解析与选择 |
 | `core/apk/install/ApkInstaller.kt` | 15754 | 安装总入口与各后端 |
-| `core/apk/install/InstallBackend.kt` | 4039 | 安装后端枚举与策略 |
+| `core/apk/install/InstallBackend.kt` | 4096 | 安装后端枚举与策略 |
 | `core/apk/install/InstallResult.kt` | 4466 | 安装结果与失败映射 |
 | `core/apk/install/InstallResultReceiver.kt` | 2186 | 安装结果广播 |
 | `core/apk/install/PmInstall.kt` | 2457 | pm 安装命令 |
@@ -205,7 +206,7 @@
 |---|---:|---|
 | `core/build/BuildLog.kt` | 9806 | 构建进度/日志模型与 tracker |
 | `core/control/AppControlBridge.kt` | 10050 | 应用控制（强停/挂起/组件状态） |
-| `core/dhizuku/DhizukuBridge.kt` | 4508 | Dhizuku 初始化与调用 |
+| `core/dhizuku/DhizukuBridge.kt` | 4886 | Dhizuku 初始化与调用 |
 | `core/res/ArscDocument.kt` | 8745 | ARSC 文档解析与写回 |
 | `core/res/AxmlCodec.kt` | 2605 | AXML 编解码 |
 | `core/res/BinaryResources.kt` | 4360 | 二进制资源表解析 |
@@ -228,8 +229,8 @@
 | `feature/settings/DrawerBoxPage.kt` | 6603 | 抽屉盒设置页 |
 | `feature/settings/SecurityPages.kt` | 13711 | 安全/保险库/语言设置页 |
 | `feature/settings/SettingsComponents.kt` | 15609 | 设置通用组件 |
-| `feature/settings/SettingsPages.kt` | 55973 | 各设置页集合 |
-| `feature/settings/SettingsScreen.kt` | 24891 | 设置首页与页面分发 |
+| `feature/settings/SettingsPages.kt` | 56140 | 各设置页集合 |
+| `feature/settings/SettingsScreen.kt` | 24906 | 设置首页与页面分发 |
 | `feature/settings/StartLocationPage.kt` | 4505 | 启动位置设置 |
 | `feature/settings/SupportPage.kt` | 9111 | 支持与捐赠页 |
 | `feature/settings/ToolbarPage.kt` | 19353 | 工具栏设置 |
@@ -241,21 +242,21 @@
 | `core/data/BackupLocations.kt` | 892 | 备份存放位置 |
 | `core/data/PasswordStore.kt` | 2038 | 密码记忆存储 |
 | `core/data/SettingsBackup.kt` | 3847 | 设置备份编解码 |
-| `core/data/SettingsRepository.kt` | 36544 | 设置读写与 DataStore |
+| `core/data/SettingsRepository.kt` | 37214 | 设置读写与 DataStore |
 | `core/data/StartFolders.kt` | 935 | 启动目录持久化 |
 | `core/donate/Donation.kt` | 1052 | 捐赠钱包数据 |
 | `core/update/UpdateInstaller.kt` | 656 | 更新包安装 |
 | `core/update/UpdateRepository.kt` | 6717 | GitHub Release 检查与下载 |
-| `feature/update/UpdatePage.kt` | 7877 | 更新页 |
-| `feature/update/UpdateViewModel.kt` | 4137 | 更新状态 |
+| `feature/update/UpdatePage.kt` | 16916 | 更新页 |
+| `feature/update/UpdateViewModel.kt` | 4371 | 更新状态 |
 
 ## 11. 归档（详见 `60`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `core/archive/ArchiveCreator.kt` | 18392 | 创建归档（格式/级别/密码/分卷） |
-| `core/archive/ArchiveManager.kt` | 17303 | 解压、创建与冲突处理 |
-| `core/archive/ArchiveReader.kt` | 9734 | 归档列表、读取与树 |
-| `core/archive/ArchiveVolumes.kt` | 1444 | 分卷命名与识别 |
+| `core/archive/ArchiveCreator.kt` | 18572 | 创建归档（格式/级别/密码/分卷） |
+| `core/archive/ArchiveManager.kt` | 17321 | 解压、创建与冲突处理 |
+| `core/archive/ArchiveReader.kt` | 9718 | 归档列表、读取与树 |
+| `core/archive/ArchiveVolumes.kt` | 2008 | 分卷命名与识别 |
 | `core/archive/RarArchive.kt` | 4723 | RAR 的 native 封装 |
 | `core/archive/SevenZHeaderCrypto.kt` | 5261 | 7z 头加密 |
 | `core/archive/SevenZKeys.kt` | 2566 | 7z 密钥派生与缓存 |
@@ -376,7 +377,7 @@
 | `feature/plugin/PluginRunner.kt` | 11861 | 插件运行器 |
 | `feature/plugin/PluginSplash.kt` | 3844 | 插件启动画面 |
 | `feature/plugin/PluginsScreen.kt` | 15090 | 插件管理界面 |
-| `feature/share/ShareScreen.kt` | 14436 | 分享界面 |
+| `feature/share/ShareScreen.kt` | 14962 | 分享界面 |
 | `feature/share/ShareService.kt` | 12044 | 分享服务 |
 
 ## 17. 编辑器、语法与 Markdown（详见 `80`）
@@ -440,9 +441,9 @@
 | `app/build.gradle.kts` | 10776 | 应用构建、签名与依赖 |
 | `app/proguard-rules.pro` | 3177 | R8 保留规则 |
 | `app/proguard-minified-test.pro` | 373 | 混淆测试规则 |
-| `app/src/main/AndroidManifest.xml` | 7684 | Manifest 与组件声明 |
+| `app/src/main/AndroidManifest.xml` | 8745 | Manifest 与组件声明 |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku 文件服务接口 |
 | `app/src/main/res/` | 见 A0 | 文案、颜色、图标、插画、音效与 XML |
 | `app/src/main/assets/` | 见 A0 | TextMate 语法（104）与许可证（22） |
 | `app/src/main/jniLibs/` | 见 A0 | 每 ABI 的 native 与 pdfium 库 |
-| `.github/workflows/build.yml` | 3942 | CI 构建与签名 |
+| `.github/workflows/build.yml` | 5012 | CI 构建与签名 |

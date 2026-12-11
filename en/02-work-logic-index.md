@@ -27,7 +27,7 @@
 | Two-pane state, directory loading, operation queue, tasks and clipboard | `20` · `ExplorerViewModel.kt`, `ExplorerState.kt` |
 | File rows, panes, bottom bar, action sheet, dialogs | `22` · `components/` |
 | Drag state, drag layer and drop visuals | `22` · `dnd/` |
-| File picker (result delivery, save, overwrite confirmation) | `25` · `PickerContract.kt`, `PickerActivity.kt`, `PickerScreen.kt` |
+| File picker (result delivery, save, overwrite confirmation) | `25` · `PickerContract.kt`, `PickerActivity.kt`, `PickerBridgeActivity.kt`, `PickerScreen.kt` |
 | Search (query, traversal, opening results) | `25` · `SearchQuery.kt`, `SearchEngine.kt`, `SearchScreen.kt`, `SearchViewModel.kt` |
 | File comparison | `25` · `FileCompare.kt`, `CompareScreen.kt`, `CompareViewModel.kt` |
 | File-list export | `25` · `FileListExport.kt`, `ExportListDialog.kt` |
@@ -37,7 +37,6 @@
 | File encrypt/decrypt | `25` · `FileCipher.kt`; `22` · `EncryptDialog` |
 | Bookmarks | `25` · `Bookmarks.kt`, `BookmarkRepository.kt` |
 | Checksums | `25` · `Checksums.kt`; `22` · `ChecksumDialog.kt` |
-| System "Documents" entry | `25` · `StrataDocumentsProvider.kt` |
 
 ## 3. Filesystem, remote and network
 | Topic | Where |

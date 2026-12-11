@@ -61,6 +61,11 @@
 - Flow: connect sets a 15 s timeout and UTF-8, and a failed login raises an auth error; after FTPS login it sends `PBSZ 0`/`PROT P`, then switches to passive mode and binary transfer.
 - Output: `list`/`stat`/`mkdir`/`delete`/`rename`; uploads and downloads report running totals through `onBytes` from counting wrappers.
 
+### `core/remote/LocalRemoteFileSystem.kt` · 4403 B
+- Entry: `RemoteFileSystems.create` returns it for a `SAF` connection whose host is an absolute path (or an old Strata tree URI); the remote screen's "add local folder" stores that path.
+- Flow: the host is the root, `resolve` normalizes a path and rejects escapes from the root, and list, upload, mkdir, delete and rename all map to `File`.
+- Output: the full local-folder implementation; access to restricted folders matches ordinary local access.
+
 ### `core/remote/RemoteConnectionRepository.kt` · 1316 B
 - Entry: `ExplorerViewModel` and `RemoteViewModel` each create one, so the drawer and the remote screen list storages from it.
 - Flow and output: the DataStore (`strata_remotes`) holds one `connections` key and `edit` does the read-modify-write inside a transaction. The output is `Flow<List<RemoteConnection>>` plus save and remove.
@@ -69,12 +74,12 @@
 - Entry: the repository's save path and the remote screen's editing actions.
 - Flow and output: `upsert` mints a UUID for a blank id, clears the password when saving is off, and replaces or appends by id. The output is the new list, the JSON text and `find` by id.
 
-### `core/remote/RemoteFileSystem.kt` · 1928 B
+### `core/remote/RemoteFileSystem.kt` · 2789 B
 - Entry: the default factory of `RemoteSessions` and `RemoteViewModel` both get an implementation from `RemoteFileSystems.create`.
-- Flow: the interface covers connect/list/stat/streams/mutations plus `newlyTrustedHostKey`; the factory dispatches by protocol to FTP, SFTP, SMB, WebDAV, SAF and the vault.
+- Flow: the interface covers connect/list/stat/streams/mutations plus `newlyTrustedHostKey`; the factory dispatches by protocol to FTP, SFTP, SMB, WebDAV, SAF and the vault; a SAF host that is an absolute path or an old local tree URI goes to `LocalRemoteFileSystem`, otherwise to `SafFileSystem`.
 - Output: one interface and four exceptions — auth failure, connect failure, password needed and host-key change.
 
-### `core/remote/RemoteModel.kt` · 2880 B
+### `core/remote/RemoteModel.kt` · 2916 B
 - Entry: connection editing, storage lists and every protocol implementation share these models.
 - Flow and output: `RemoteProtocol` supplies the default ports (21/22/445/80/443) and `displayAddress` renders `ftp://user@host:port`. The output is `RemoteEntry` plus the `RemotePaths` helpers.
 
@@ -93,7 +98,7 @@
 - Flow and output: `of` validates the id and joins a normalized path, and `parse` takes the first segment as the id. The output is the `isRemote` check and the `name:/path` display text.
 
 ### `core/remote/SafFileSystem.kt` · 8988 B
-- Entry: `RemoteFileSystems.create` returns it for `SAF`; `appContext` is injected by `StrataApp.onCreate`.
+- Entry: `RemoteFileSystems.create` returns it for a non-local `SAF`; `appContext` is injected by `StrataApp.onCreate`.
 - Flow: the tree Uri is the root, `connect` queries the root document to prove access and caches path-to-document-id; an upload overwrites an existing file, and a cross-folder rename moves first.
 - Output: the full implementation plus the statics `termuxHome`, `label` (document name first) and `release` (drops the grant when a storage is deleted).
 
@@ -118,7 +123,7 @@
 - Entry: `RemoteScreen` shows these two dialogs when a password is missing or the host key changed.
 - Flow and output: the password prompt is a plain dialog, while the fingerprint prompt is an expressive dialog with error tone and a sound that lists old and new fingerprints in monospace LTR. Confirming returns the password or trusts the new key.
 
-### `feature/remote/RemoteScreen.kt` · 30418 B
+### `feature/remote/RemoteScreen.kt` · 30357 B
 - Entry: created by `AppShell` for `Route.Remote`, reached from the drawer's network entry, with back, open-local-file, locate and the current local folder.
 - Flow: without a session it lists connections (tap to connect, SFTP into a terminal, edit, delete); with one it shows breadcrumbs and entries, where a folder navigates and a file downloads to the cache before opening externally.
 - Sheets and lifecycle: the editor switches default port and hints per protocol; returning to the foreground calls `checkModified` and offers upload or discard; the `onLocate` parameter is currently unused.

@@ -38,7 +38,7 @@
 - Delete: `DeleteDialog` is an `ExpressiveDialog`; ticking "move to recycle bin" switches to the bin illustration and primary tone, unticking swaps in a permanent-delete illustration, error tone and an extra warning, and `onConfirm(toRecycleBin)` reports the final choice.
 - Sort: `SortSheet` is a bottom sheet with the four `SortBy` chips, ascending/descending, folders-first and show-hidden; when `thisFolderOnly` is not null it appends a "this folder only" switch with an explanatory line, and `onChange` returns the new `SortOrder` directly.
 
-### `feature/explorer/components/ToolDialogs.kt` · 32961 B
+### `feature/explorer/components/ToolDialogs.kt` · 33007 B
 - Entry: the tool dialogs for compressing, extraction and decryption passwords, encrypting, creating links, splitting and merging, plus the shared `PasswordField`.
 - Flow: `CreateArchiveDialog` keeps format, level, password, name encryption, per-item compression and split mode as local state, disabling unsupported options per `ArchiveFormat` and explaining why; on confirm it parses the split text into bytes, appends the format's extension and emits `ArchiveOptions` with `independent`.
 - Validation: `SplitDialog` predicts the part count with `FileSplitter.parseSize`, `partCount` and `partNames` and previews the first and last names, turning any problem into one error line and a disabled confirm; `MergeDialog` sorts by `NaturalOrder` with moving up/down, offers "join pages" versus "join bytes" when everything is PDF and rewrites the suggested name accordingly, then avoids existing names through `FsUtil.uniqueName`, flagging a name that equals a part or is already taken.

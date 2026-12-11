@@ -20,7 +20,7 @@
 | `15-models-and-utils.md` | `core/model`、`core/util`、`core/i18n`、`core/permission`、`core/open` 与打开方式弹窗、颜色编解码与取色器、双色调 |
 | `20-explorer-screen.md` | `ExplorerScreen`、`ExplorerViewModel`、`ExplorerState` |
 | `22-explorer-components.md` | 浏览器的行/栏/底栏/对话框/书签/拖拽等组件 |
-| `25-browser-tools.md` | 选取器、搜索、比较、导出、属性、批量重命名、文件分割、加密文件、书签存储、校验和、DocumentsProvider |
+| `25-browser-tools.md` | 选取器、搜索、比较、导出、属性、批量重命名、文件分割、加密文件、书签存储、校验和 |
 | `30-filesystem-and-remote.md` | `core/fs`、`core/remote`、远程屏、网络工具 |
 | `40-apk.md` | `core/apk`（解析、签名、密钥库、克隆、安装后端）与 APK 相关 UI |
 | `45-apps-keys-resources.md` | 应用管理、签名密钥、设备控制（Dhizuku/应用控制）、ARSC/AXML 资源编辑、构建日志 |

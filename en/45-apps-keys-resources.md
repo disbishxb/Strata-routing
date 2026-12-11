@@ -31,9 +31,9 @@
 - Flow: `capabilities` grants ROOT all four, SHIZUKU stop/disable/suspend, DHIZUKU hide/suspend and PRIVILEGED stop/disable; writes land on `am force-stop`, `pm enable`/`disable-user --user 0`, `pm hide`/`unhide` and `pm suspend`/`unsuspend`, with PRIVILEGED using `setApplicationEnabledSetting` and a reflective `forceStopPackage`.
 - Output: `hiddenPackages` diffs `pm list packages` against `-u` (DHIZUKU queries the DPM per package with `isApplicationHidden`) and `suspendedPackages` reads `isPackageSuspended`; `autoLiftLimit` walks backends in per-operation priority order, re-checks with `isStillRestricted` after 300 ms, and returns the last error.
 
-### `core/dhizuku/DhizukuBridge.kt` · 4508 B
+### `core/dhizuku/DhizukuBridge.kt` · 4886 B
 - Entry: `StrataApp.onCreate` calls `init`; UI observes `state` for READY and `AppControlBridge` uses `isReady`.
-- Flow: `init` caches the application context; below SDK 26 it marks UNAVAILABLE, otherwise `Dhizuku.init` followed by `refresh` toggles between READY and NEEDS_PERMISSION; `ensurePermission` suspends on the `requestPermission` callback via `suspendCancellableCoroutine`; `ensurePackageDelegation` requires version ≥ 5 and requests `DELEGATION_PACKAGE_ACCESS`.
+- Flow: `init` caches the application context; below SDK 26 it marks UNAVAILABLE, otherwise `Dhizuku.init` followed by `refresh` toggles among READY, NEEDS_PERMISSION and DENIED, and a denial stays until cleared; `ensurePermission` suspends on the `requestPermission` callback via `suspendCancellableCoroutine`; `ensurePackageDelegation` requires version ≥ 5 and requests `DELEGATION_PACKAGE_ACCESS`.
 - Output: `setApplicationHidden`/`setPackagesSuspended` execute through the `DevicePolicyManager` and return an error string, `isApplicationHidden`/`isSuspended` read state back, and every call is wrapped in `runCatching` so nothing throws.
 
 ## 45.3 Signing keys UI

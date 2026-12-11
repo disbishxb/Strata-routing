@@ -31,9 +31,9 @@
 - 流程：`capabilities` 给 ROOT 全四项、SHIZUKU 停止/禁用/挂起、DHIZUKU 隐藏/挂起、PRIVILEGED 停止/禁用；写入分别落到 `am force-stop`、`pm enable`/`disable-user --user 0`、`pm hide`/`unhide`、`pm suspend`/`unsuspend`，PRIVILEGED 走 `setApplicationEnabledSetting` 与反射 `forceStopPackage`。
 - 产出：`hiddenPackages` 用 `pm list packages` 与 `-u` 差集（DHIZUKU 走 DPM 逐个 `isApplicationHidden`），`suspendedPackages` 读 `isPackageSuspended`；`autoLiftLimit` 按操作优先级轮试后端，300 ms 后 `isStillRestricted` 复核，失败返回最后一条错误。
 
-### `core/dhizuku/DhizukuBridge.kt` · 4508 B
+### `core/dhizuku/DhizukuBridge.kt` · 4886 B
 - 入口：`StrataApp.onCreate` 调 `init`；界面订阅 `state` 判断 READY，`AppControlBridge` 用 `isReady`。
-- 流程：`init` 缓存 application context，SDK < 26 直接标 UNAVAILABLE，否则 `Dhizuku.init` 后由 `refresh` 在 READY/NEEDS_PERMISSION 间切换；`ensurePermission` 用 `suspendCancellableCoroutine` 等 `requestPermission` 回调；`ensurePackageDelegation` 要求版本 ≥ 5 并申请 `DELEGATION_PACKAGE_ACCESS`。
+- 流程：`init` 缓存 application context，SDK < 26 直接标 UNAVAILABLE，否则 `Dhizuku.init` 后由 `refresh` 在 READY/NEEDS_PERMISSION/DENIED 间切换，拒绝后保留 DENIED 直到清除；`ensurePermission` 用 `suspendCancellableCoroutine` 等 `requestPermission` 回调；`ensurePackageDelegation` 要求版本 ≥ 5 并申请 `DELEGATION_PACKAGE_ACCESS`。
 - 产出：`setApplicationHidden`/`setPackagesSuspended` 经 `DevicePolicyManager` 执行并返回错误串，`isApplicationHidden`/`isSuspended` 供读回；调用都包 `runCatching`，失败不抛。
 
 ## 45.3 签名密钥界面

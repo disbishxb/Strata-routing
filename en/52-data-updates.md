@@ -6,7 +6,7 @@
 
 ## 52.1 Settings model and repository
 
-### `core/data/SettingsRepository.kt` · 36544 B
+### `core/data/SettingsRepository.kt` · 37214 B
 - Entry: `MainActivity` creates the repository and collects the `settings` flow; `AppShell`, the view models, the settings pages and the `PickerActivity` picker all receive the same instance.
 - Storage: a single Preferences DataStore (`strata_settings`). `Keys` declares every key with `string/boolean/int/floatPreferencesKey` and registers them in the four lists `BOOLEANS`, `INTS`, `FLOATS` and `STRINGS`, so a backup can look a key up by name and type; `PRIVATE` (plugin pins, last folders, reading spots, app lock and its delays, and more) decides which keys are never exported, and `HISTORY` adds rename history, recent colors and reader marks on top of `PRIVATE` to decide what a reset keeps.
 - Flow (read): `read` maps Preferences key by key into `StrataSettings`, and every missing key falls back — sort by name ascending, folders first, hidden files shown, dual pane on, trash by default, verify before install on, APK name `{A}_{V}`, editor 14 sp / 4 spaces, control backend AUTO; appearance is `SYSTEM`, dynamic color on, `TONAL_SPOT`, standard contrast, text 1f, rounded corners, rounded icons, haptics on and sounds off; list is list view, thumbnails and APK icons on, date and size shown, 24-hour clock, binary units, Persian calendar on; security is secure screen off, app lock off, lock immediately, vault after one minute.
@@ -47,15 +47,15 @@
 - Flow: turns the file into a content Uri through `${packageName}.fileprovider` and hands it to the system installer with `ACTION_VIEW`, the APK MIME type, a read-permission flag and a new-task flag.
 - Output: a `Boolean` for whether the installer could be launched; the actual confirmation belongs to the system, and failure returns false silently.
 
-### `feature/update/UpdateViewModel.kt` · 4137 B
-- Entry: obtained by `UpdatePage` through `viewModel()`, with `check` triggered on first composition.
+### `feature/update/UpdateViewModel.kt` · 4371 B
+- Entry: obtained by `UpdatePage` through `viewModel()`, with `check` triggered on first composition according to the automatic-check setting.
 - Flow (check): it returns immediately while a check or download is running; otherwise it cancels the previous job and resets the state (clearing release, upToDate, noRelease, both error fields and the install file). On success `isNewer` decides, keeping the release only for a newer version and marking up-to-date otherwise; `NoReleaseException` maps to the no-release state and other errors store `message` or the exception class name.
-- Flow (download): `download` picks the asset with `Build.SUPPORTED_ABIS`, reporting `update_no_apk` when there is none; the file goes to `cacheDir/updates`, progress lands in `progress`, and success sets `installFile`.
+- Flow (download): `download` picks the asset with `Build.SUPPORTED_ABIS`, reporting `update_no_apk` when there is none; the file goes to `cacheDir/updates`, progress lands in `progress`, and success sets `installFile`; `claimAutoDownload` limits automatic download of a version to once per page lifetime.
 - Output: `UpdateUiState` (checking, release, upToDate, noRelease, checkError, downloading, progress, installFile, downloadError) drives the page; `consumeInstall` clears the install file so the installer is not launched twice, and `installFailed` swaps in the install-failure message.
 
-### `feature/update/UpdatePage.kt` · 7877 B
+### `feature/update/UpdatePage.kt` · 16916 B
 - Entry: the `SettingsPage.UPDATE` route with a back callback.
-- Flow: inside `SettingsPageScaffold` it first shows the current version name and code, then a card that switches on the state — a spinner while checking; retry and open-releases after a failed check; the release page when there is no release; a check mark when up to date; for a new version the tag, publication date (first 10 characters), release notes and download error, a linear progress bar with a percentage while downloading, and download/open-releases buttons otherwise; a check button before anything starts.
+- Flow: inside `SettingsPageScaffold` it first shows the current version name and code, then a card that switches on the state — a spinner while checking; retry and open-releases after a failed check; the release page when there is no release; a check mark when up to date; for a new version the tag, publication date (first 10 characters), release notes and download error, a linear progress bar with a percentage while downloading, and download/open-releases buttons otherwise; a check button before anything starts; the "Update settings" group toggles automatic check and download.
 - Flow (install): `LaunchedEffect(installFile)` calls `UpdateInstaller.install`, then `consumeInstall` on success or `installFailed` on failure.
 - Output: a page that only reads state and sends commands; `openReleases` opens `releasesUrl` with `ACTION_VIEW` and ignores failures.
 

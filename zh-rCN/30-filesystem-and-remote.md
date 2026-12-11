@@ -61,6 +61,11 @@
 - 流程：连接设 15 秒超时与 UTF-8，登录失败抛认证异常；FTPS 登录后发 `PBSZ 0`/`PROT P`，再进被动模式与二进制。
 - 产出：`list`/`stat`/`mkdir`/`delete`/`rename`；上传下载用计数包装把累计字节交给 `onBytes`。
 
+### `core/remote/LocalRemoteFileSystem.kt` · 4403 B
+- 入口：`RemoteFileSystems.create` 遇到 `SAF` 连接且 host 是绝对路径（或旧版 Strata 文档树 URI）时返回它；远程页的「添加本地文件夹」写入绝对路径。
+- 流程：以 host 为根，`resolve` 规范化并校验路径不能逃出根；列表目录优先，上传、建目录、删除与改名都映射到 `File`。
+- 产出：本地文件夹完整实现；读取受限目录的能力仍与普通本地访问一致。
+
 ### `core/remote/RemoteConnectionRepository.kt` · 1316 B
 - 入口：`ExplorerViewModel` 与 `RemoteViewModel` 各建一个实例，抽屉与远程页据此列存储。
 - 流程与产出：DataStore（`strata_remotes`）存一个 `connections` 键，`edit` 在事务里读-改-写；产出 `Flow<List<RemoteConnection>>` 与保存、删除入口。
@@ -69,12 +74,12 @@
 - 入口：连接仓库的保存路径与远程页的编辑动作。
 - 流程与产出：`upsert` 给空 id 生成 UUID，关掉保存密码时先清空密码，按 id 替换或追加；产出新列表、JSON 文本与按 id 的 `find`。
 
-### `core/remote/RemoteFileSystem.kt` · 1928 B
+### `core/remote/RemoteFileSystem.kt` · 2789 B
 - 入口：`RemoteSessions` 的默认工厂与 `RemoteViewModel` 都经 `RemoteFileSystems.create` 拿实现。
-- 流程：接口约定 connect/list/stat/流/增删改与 `newlyTrustedHostKey`；工厂按协议分派到 FTP、SFTP、SMB、WebDAV、SAF 与保险库。
+- 流程：接口约定 connect/list/stat/流/增删改与 `newlyTrustedHostKey`；工厂按协议分派到 FTP、SFTP、SMB、WebDAV、SAF 与保险库；SAF 的 host 是绝对路径或旧版本地文档树 URI 时交给 `LocalRemoteFileSystem`，否则交给 `SafFileSystem`。
 - 产出：统一接口与四类异常：认证失败、连接失败、需要密码、主机指纹变化。
 
-### `core/remote/RemoteModel.kt` · 2880 B
+### `core/remote/RemoteModel.kt` · 2916 B
 - 入口：连接编辑、存储列表与全部协议实现共用这些模型。
 - 流程与产出：`RemoteProtocol` 给默认端口（21/22/445/80/443），`displayAddress` 拼成 `ftp://用户@主机:端口`；产出 `RemoteEntry` 与 `RemotePaths`。
 
@@ -93,7 +98,7 @@
 - 流程与产出：`of` 校验 id 后拼归一化路径，`parse` 取第一段为 id；产出 `isRemote` 判定与 `display` 的 `名称:/路径` 文本。
 
 ### `core/remote/SafFileSystem.kt` · 8988 B
-- 入口：`RemoteFileSystems.create` 对 `SAF` 返回它，`appContext` 由 `StrataApp.onCreate` 注入。
+- 入口：`RemoteFileSystems.create` 对非本地路径的 `SAF` 返回它，`appContext` 由 `StrataApp.onCreate` 注入。
 - 流程：以 tree Uri 为根，`connect` 查根文档验证授权并缓存“路径到 document id”；上传已存在就覆盖，跨目录改名先移动。
 - 产出：完整实现；静态工具 `termuxHome`、`label`（文档名优先）、`release`（删存储时释放授权）。
 
@@ -118,7 +123,7 @@
 - 入口：`RemoteScreen` 在缺密码或主机指纹变化时弹这两个对话框。
 - 流程与产出：密码框是普通对话框；指纹框用表现力对话框，错误色调加提示音，等宽 LTR 列出新旧指纹；确认后回传密码或信任。
 
-### `feature/remote/RemoteScreen.kt` · 30418 B
+### `feature/remote/RemoteScreen.kt` · 30357 B
 - 入口：`AppShell` 在 `Route.Remote` 创建，由抽屉网络入口进入，传入返回、打开文件、定位与当前本地目录。
 - 流程：无会话时列连接（点击连接、SFTP 进终端、编辑删除）；有会话时是面包屑加条目，点目录进入、点文件下到 cache 再外部打开。
 - 弹层与生命周期：编辑器按协议切默认端口与占位提示；回前台调 `checkModified` 弹上传或放弃；`onLocate` 参数未被使用。

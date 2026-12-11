@@ -27,7 +27,7 @@
 | 双窗格状态、目录加载、操作队列、任务与剪贴板 | `20` · `ExplorerViewModel.kt`、`ExplorerState.kt` |
 | 文件行、单栏、底栏、动作面板、各类对话框 | `22` · `components/` |
 | 拖拽状态、拖影与落点 | `22` · `dnd/` |
-| 文件选取器（返回结果、保存、覆盖确认） | `25` · `PickerContract.kt`、`PickerActivity.kt`、`PickerScreen.kt` |
+| 文件选取器（返回结果、保存、覆盖确认） | `25` · `PickerContract.kt`、`PickerActivity.kt`、`PickerBridgeActivity.kt`、`PickerScreen.kt` |
 | 搜索（查询、遍历、结果打开） | `25` · `SearchQuery.kt`、`SearchEngine.kt`、`SearchScreen.kt`、`SearchViewModel.kt` |
 | 文件比较 | `25` · `FileCompare.kt`、`CompareScreen.kt`、`CompareViewModel.kt` |
 | 文件列表导出 | `25` · `FileListExport.kt`、`ExportListDialog.kt` |
@@ -37,7 +37,6 @@
 | 文件加密/解密 | `25` · `FileCipher.kt`；`22` · `EncryptDialog` |
 | 书签 | `25` · `Bookmarks.kt`、`BookmarkRepository.kt` |
 | 校验和 | `25` · `Checksums.kt`；`22` · `ChecksumDialog.kt` |
-| 系统“文档”入口 | `25` · `StrataDocumentsProvider.kt` |
 
 ## 3. 文件系统、远程与网络
 | 主题 | 去哪 |

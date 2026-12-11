@@ -114,7 +114,7 @@
 
 ## 15.4 打开方式
 
-### `core/open/Opener.kt` · 4791 B
+### `core/open/Opener.kt` · 4829 B
 - 入口：文件列表决定内置打开器、插件后端解析打开器名、`OpenWithDialog` 列候选。
 - 流程：`builtIn` 优先按扩展名判定（`apk`/`.apk.1`、分卷、`dex`、`arsc`、归档、字体、Markdown、PDF、`.9.png`、密钥），其余借 `FileKinds` 落到编辑器、图片、音乐或视频；`resolve` 先查默认项再退回内置；`candidates` 给出内置在前的去重全集。
 - 产出：`OpenTarget.BuiltIn` 或 `OpenTarget.App(packageName, activity)`，可编解码为 `builtin:`/`app:`；`NO_EXTENSION`（`*`）作无扩展名键；`OpenAs` 把“作为文本／图片／音频／视频／任意”映射成 MIME。

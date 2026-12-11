@@ -11,14 +11,19 @@
 - Flow: `StrataPickerLauncher`'s `open`/`openMultiple`/`directory`/`save` assemble a `PickerMode`, MIME and start path, then launch `PickerActivity`; `PickerResult.from` parses the mode and paths on return.
 - Output: `PickerResult(mode, paths, uris)`; an invalid mode or empty paths-and-uris means cancellation, and `uri` is the first Uri.
 
-### `feature/picker/PickerActivity.kt` · 5263 B
-- Entry: a non-exported Activity in the manifest, started only through that contract; `attachBaseContext` first applies the app language and plugin text context.
-- Flow: it reads `EXTRA_MODE`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`, takes the first settings frame with a 500 ms timeout, provides density and settings inside `StrataTheme`, and mounts a `PickerScreen` driven by the shared `ExplorerViewModel`; without a start path it falls back to the external-storage root, then to `filesDir`.
+### `feature/picker/PickerBridgeActivity.kt` · 2607 B
+- Entry: other apps launch it through an `ACTION_GET_CONTENT` or `ACTION_OPEN_DOCUMENT` chooser; only those actions are accepted, and `EXTRA_ALLOW_MULTIPLE` selects one or many files.
+- Flow: it forwards the request to the internal `PickerActivity` in FILE/FILES mode with the MIME filter, then turns `PickerResult` into content URIs; multiple URIs go into `ClipData`, and only URIs are returned, never file paths.
+- Output: `RESULT_OK` with one or more read-granted `content://` URIs (open-document requests also carry the persistable flag); cancel or failure returns `RESULT_CANCELED`.
+
+### `feature/picker/PickerActivity.kt` · 5339 B
+- Entry: a non-exported Activity in the manifest, started through that contract or by `PickerBridgeActivity`; `attachBaseContext` first applies the app language and plugin text context.
+- Flow: it reads `EXTRA_MODE`/`EXTRA_MIME`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`, takes the first settings frame with a 500 ms timeout, provides density and settings inside `StrataTheme`, and mounts a `PickerScreen` driven by the shared `ExplorerViewModel`; without a start path it falls back to the external-storage root, then to `filesDir`.
 - Output: `finishWith` drops blank entries and returns `EXTRA_PATHS`; outside directory mode it also builds `EXTRA_URIS` through `FileProvider`, with read/write grants and `ClipData`.
 
-### `feature/picker/PickerScreen.kt` · 23222 B
-- Entry: `PickerActivity`'s `setContent`, with the mode, start path, suggested name and cancel/pick callbacks.
-- Flow: it reuses the explorer's visible-item filtering, sorting, bookmarks, creation and back/forward history, and points both panes at the start folder (remote paths kept verbatim). Tapping a file branches by mode: single-file returns it, multi-select toggles it, directory and save modes ignore it.
+### `feature/picker/PickerScreen.kt` · 23813 B
+- Entry: `PickerActivity`'s `setContent`, with the mode, start path, suggested name, MIME filter and cancel/pick callbacks.
+- Flow: it reuses the explorer's visible-item filtering, sorting, bookmarks, creation and back/forward history, hides files that do not match the requested MIME (including `type/*`), and points both panes at the start folder (remote paths kept verbatim). Tapping a file branches by mode: single-file returns it, multi-select toggles it, directory and save modes ignore it.
 - Flow: the bottom primary button follows the mode — `FILES` shows the selected count and list, `DIRECTORY` returns the current folder, `SAVE` opens `SaveFileDialog`, which rejects blank names, `.`, `..` and separators, asks before overwriting an existing file, and refuses remote folders.
 - Output: `onPicked(paths)`; save mode creates the empty file with `createNewFile()` before returning its absolute path.
 
@@ -39,9 +44,9 @@
 - Flow: the `setXxx` setters update `SearchUiState`; `start` cancels the previous job, clears results and collects engine events, accumulating hits and republishing the list only at the first 20 or every 20 after.
 - Output: the `StateFlow<SearchUiState>` driving the screen; `stop` and `onCleared` both cancel the job.
 
-### `feature/search/SearchScreen.kt` · 13380 B
+### `feature/search/SearchScreen.kt` · 13377 B
 - Entry: `AppShell`'s `Route.Search`, given the root, the open-item callback and the two data functions.
-- Flow: the query card holds the name field, CONTAINS/GLOB/REGEX segmented buttons, the EXACT/PLAIN dropdown, the content field and four filter chips, plus ALL/FILES/DIRS; the status bar shows Stop and the scanned count while running, and Search with the result summary when idle.
+- Flow: the query card holds the name field, Contains/Other buttons on the left, wildcard and regex buttons on the right (Other holds exact and plain match), the content field and four filter chips, plus ALL/FILES/DIRS; the status bar shows Stop and the scanned count while running, and Search with the result summary when idle.
 - Output: results keyed by path, showing name, parent path and the first content hit; the open callback sends folders to `locate` and files to `openFile`, and an empty run shows `ExpressiveEmptyState`.
 
 ## 25.3 Compare
@@ -167,12 +172,6 @@
 - Entry: the item action "checksum", where `ChecksumDialog` calls `compute`.
 - Flow: it opens a seekable read channel through `FileAccess`, reads 1 MiB into one direct buffer and feeds that same block to CRC32, MD5, SHA-1 and SHA-256 so each byte is read once; any exception yields null.
 - Output: `Result`, whose `rows()` gives four algorithm-to-digest rows, CRC32 padded to eight hex digits and the rest lowercase.
-
-### `core/documents/StrataDocumentsProvider.kt` · 8077 B
-- Entry: the system storage framework, through the `${applicationId}.documents` authority in the manifest.
-- Flow: the root is external storage; `queryRoots` reports capacity and the create flag, `queryChildDocuments` lists directories first then names ascending, and `querySearchDocuments` walks for name matches while skipping hidden folders (at most 80).
-- Flow: create, delete and rename all validate names and collisions, and `fileFor` confines access to the root using canonical paths.
-- Output: `MatrixCursor` document rows, `ParcelFileDescriptor` streams, and MIME plus writable/deletable/renamable flags.
 
 ## 25.10 Cross-reference note
 The dialogs and list shells live outside this volume: `ExplorerScreen`'s `Dialog` enum hosts the properties, export and checksum sheets, while `ToolDialogs` and `BookmarksSheet` belong to the explorer volume. This volume describes the algorithms and state only. All I/O goes through `FileAccess`, so root, Shizuku and remote differences are handled uniformly in `20`.

@@ -103,7 +103,7 @@
 
 ## 40.4 Install backends
 
-### `core/apk/install/InstallBackend.kt` · 4039 B
+### `core/apk/install/InstallBackend.kt` · 4096 B
 - Entry: `InstallAccess.probe()` runs before every install; `policyOf(settings)` folds the three privileged-install switches and `installPriority` into a policy.
 - Flow: `InstallPolicy.resolve` walks the enabled backends in priority order and returns the first `available` one, falling back to `Session`; `PRIVILEGED_BACKENDS` sets the default order root → Shizuku → Dhizuku.
 - Flow: `probe` reads `RootManager.isGranted`, `ShizukuManager.isReady` and `DhizukuBridge.isReady` and attaches a reason to every unavailable entry.

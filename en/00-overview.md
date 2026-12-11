@@ -20,7 +20,7 @@
 | `15-models-and-utils.md` | `core/model`, `core/util`, `core/i18n`, `core/permission`, `core/open` and the open-with dialog, color codec/picker, duotone |
 | `20-explorer-screen.md` | `ExplorerScreen`, `ExplorerViewModel`, `ExplorerState` |
 | `22-explorer-components.md` | Explorer rows/panes/bottom bar/dialogs/bookmarks/drag-and-drop components |
-| `25-browser-tools.md` | Picker, search, compare, export, properties, batch rename, file split, file cipher, bookmark store, checksums, DocumentsProvider |
+| `25-browser-tools.md` | Picker, search, compare, export, properties, batch rename, file split, file cipher, bookmark store, checksums |
 | `30-filesystem-and-remote.md` | `core/fs`, `core/remote`, remote screen, network tools |
 | `40-apk.md` | `core/apk` (parsing, signing, keystores, cloning, install backends) and APK UI |
 | `45-apps-keys-resources.md` | App management, signing keys, device control (Dhizuku/app control), ARSC/AXML resource editing, build log |

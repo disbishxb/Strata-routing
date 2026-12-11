@@ -6,7 +6,7 @@
 
 ## 52.1 设置模型与仓库
 
-### `core/data/SettingsRepository.kt` · 36544 B
+### `core/data/SettingsRepository.kt` · 37214 B
 - 入口：`MainActivity` 创建并收集 `settings` 流，`AppShell`、各 ViewModel、设置页与选择器 `PickerActivity` 拿到的是同一个仓库实例。
 - 存储：只有一份 Preferences DataStore（`strata_settings`）。`Keys` 用 `string/boolean/int/floatPreferencesKey` 定义全部键名，再登记进 `BOOLEANS`、`INTS`、`FLOATS`、`STRINGS` 四张清单，供备份按名反查类型；`PRIVATE`（插件固定、上次目录、阅读位置、应用锁与锁定延迟等）决定哪些键不导出，`HISTORY` 在 `PRIVATE` 基础上再加重命名历史、最近颜色、阅读书签，决定重置时保留哪些键。
 - 流程（读）：`read` 把 Preferences 逐键映射成 `StrataSettings`，缺失一律走兜底——排序按名称升序、目录优先、显示隐藏项、双窗格开启、回收站默认开启、安装前验签开、APK 命名 `{A}_{V}`、编辑器 14sp/4 空格、控制后端 AUTO；外观为 `SYSTEM`、动态色开、`TONAL_SPOT`、标准对比、文本 1f、圆角、圆角图标、触感开而音效关；列表为列表视图、缩略图与 APK 图标开、显示日期与大小、24 小时制、二进制单位、波斯历开；安全为空屏保护关、应用锁关、锁定立即、保险库 1 分钟。
@@ -47,15 +47,15 @@
 - 流程：用 `${packageName}.fileprovider` 把文件换成 content Uri，套 `ACTION_VIEW`、APK 的 MIME、读权限与新任务标志，交给系统安装器。
 - 产出：`Boolean` 表示能否唤起安装界面；真正的安装确认由系统完成，失败静默返回 false。
 
-### `feature/update/UpdateViewModel.kt` · 4137 B
-- 入口：`UpdatePage` 用 `viewModel()` 取得，页面首次组合时调 `check`。
+### `feature/update/UpdateViewModel.kt` · 4371 B
+- 入口：`UpdatePage` 用 `viewModel()` 取得，页面首次组合时按“自动检查”设置决定是否调 `check`。
 - 流程（检查）：检查或下载进行中直接返回，否则取消旧任务并重置状态（清空 release、upToDate、noRelease、两类错误与安装文件）；成功后用 `isNewer` 判定，只有更新版本才保留 release，否则标已最新；`NoReleaseException` 单独映射为无发布，其余错误存 `message` 或异常类名。
-- 流程（下载）：`download` 以 `Build.SUPPORTED_ABIS` 选资产，没有 APK 直接给 `update_no_apk`；文件落在 `cacheDir/updates`，进度写入 `progress`，成功后置 `installFile`。
+- 流程（下载）：`download` 以 `Build.SUPPORTED_ABIS` 选资产，没有 APK 直接给 `update_no_apk`；文件落在 `cacheDir/updates`，进度写入 `progress`，成功后置 `installFile`；`claimAutoDownload` 保证同一版本在一次页面生命周期内只自动下载一次。
 - 产出：`UpdateUiState`（checking、release、upToDate、noRelease、checkError、downloading、progress、installFile、downloadError）驱动页面；`consumeInstall` 清掉安装文件避免重复唤起，`installFailed` 换成安装失败文案。
 
-### `feature/update/UpdatePage.kt` · 7877 B
+### `feature/update/UpdatePage.kt` · 16916 B
 - 入口：设置页的 `SettingsPage.UPDATE` 路由，带返回回调。
-- 流程：`SettingsPageScaffold` 内先显示当前版本名与版本号，再用一张卡片按状态切换——检查中转圈；检查失败给重试与打开发布页；无发布给发布页入口；已最新显示勾与文案；有新版显示 tag、发布日期（截前 10 位）、更新说明、下载错误，下载中显示线性进度与百分比，否则给下载与发布页按钮；未开始时给检查按钮。
+- 流程：`SettingsPageScaffold` 内先显示当前版本名与版本号，再用一张卡片按状态切换——检查中转圈；检查失败给重试与打开发布页；无发布给发布页入口；已最新显示勾与文案；有新版显示 tag、发布日期（截前 10 位）、更新说明、下载错误，下载中显示线性进度与百分比，否则给下载与发布页按钮；未开始时给检查按钮；底部“更新设置”可开关自动检查与自动下载。
 - 流程（安装）：`LaunchedEffect(installFile)` 调 `UpdateInstaller.install`，成功即 `consumeInstall`，失败调 `installFailed`。
 - 产出：只读状态、只发命令的页面；`openReleases` 用 `ACTION_VIEW` 打开 `releasesUrl`，失败静默忽略。
 

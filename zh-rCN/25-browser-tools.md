@@ -11,14 +11,19 @@
 - 流程：`StrataPickerLauncher` 的 `open`/`openMultiple`/`directory`/`save` 组装 `PickerMode`、MIME 与起始路径后启动 `PickerActivity`；返回时 `PickerResult.from` 解析模式与路径。
 - 产出：`PickerResult(mode, paths, uris)`；模式非法或路径与 Uri 皆空视为取消，`uri` 取首个 Uri。
 
-### `feature/picker/PickerActivity.kt` · 5263 B
-- 入口：清单里非导出的 Activity，只由上述契约启动；`attachBaseContext` 先套应用语言与插件文本上下文。
-- 流程：读 `EXTRA_MODE`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`，用 500 ms 超时取首帧设置，在 `StrataTheme` 内提供密度与设置并挂载复用 `ExplorerViewModel` 的 `PickerScreen`；无起始路径时退回外部存储根，再退回 `filesDir`。
+### `feature/picker/PickerBridgeActivity.kt` · 2607 B
+- 入口：其他应用通过 `ACTION_GET_CONTENT` 或 `ACTION_OPEN_DOCUMENT` 选择器启动；只接受这两个 action，按 `EXTRA_ALLOW_MULTIPLE` 决定单选或多选。
+- 流程：把请求转成内部 `PickerActivity` 的 FILE/FILES 模式并带上 MIME，取回 `PickerResult` 的内容 URI；多选时把 URI 全放进 `ClipData`，结果只保留 URI，不暴露文件路径。
+- 产出：`RESULT_OK` 加一个或一组带读权限的 `content://` URI（打开文档另带可持久化标志）；取消或异常返回 `RESULT_CANCELED`。
+
+### `feature/picker/PickerActivity.kt` · 5339 B
+- 入口：清单里非导出的 Activity，由内部契约或 `PickerBridgeActivity` 启动；`attachBaseContext` 先套应用语言与插件文本上下文。
+- 流程：读 `EXTRA_MODE`/`EXTRA_MIME`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`，用 500 ms 超时取首帧设置，在 `StrataTheme` 内提供密度与设置并挂载复用 `ExplorerViewModel` 的 `PickerScreen`；无起始路径时退回外部存储根，再退回 `filesDir`。
 - 产出：`finishWith` 过滤空串回传 `EXTRA_PATHS`；非目录模式再用 `FileProvider` 生成 `EXTRA_URIS`，附带读写授权与 `ClipData`。
 
-### `feature/picker/PickerScreen.kt` · 23222 B
-- 入口：`PickerActivity` 的 `setContent`，参数为模式、起始路径、建议名与取消/选中回调。
-- 流程：沿用浏览器的可见项过滤、排序、书签、新建与前进后退；进入时把左右窗格都定位到起始目录（远端路径原样保留）。点击文件按模式分流：单文件直接回传、多选切换选中、目录与保存模式忽略。
+### `feature/picker/PickerScreen.kt` · 23813 B
+- 入口：`PickerActivity` 的 `setContent`，参数为模式、起始路径、建议名、MIME 过滤与取消/选中回调。
+- 流程：沿用浏览器的可见项过滤、排序、书签、新建与前进后退，并按请求的 MIME（支持 `type/*`）隐藏不匹配文件；进入时把左右窗格都定位到起始目录（远端路径原样保留）。点击文件按模式分流：单文件直接回传、多选切换选中、目录与保存模式忽略。
 - 流程：底栏主按钮随模式变化——`FILES` 给选中数与列表、`DIRECTORY` 回传当前目录、`SAVE` 打开 `SaveFileDialog`，后者校验空名、`.`、`..` 与分隔符，已存在时先确认覆盖，远端目录直接报错。
 - 产出：`onPicked(paths)`；保存模式会先 `createNewFile()` 建好空文件再返回绝对路径。
 
@@ -39,9 +44,9 @@
 - 流程：`setXxx` 系列更新 `SearchUiState`；`start` 取消旧任务、清空结果并收集引擎事件，命中先累积、每 20 条或前 20 条才刷新列表。
 - 产出：`StateFlow<SearchUiState>`；`stop` 与 `onCleared` 都取消任务。
 
-### `feature/search/SearchScreen.kt` · 13380 B
+### `feature/search/SearchScreen.kt` · 13377 B
 - 入口：`AppShell` 的 `Route.Search`，传入根目录、打开条目回调与两个数据函数。
-- 流程：查询卡给出名称输入、CONTAINS/GLOB/REGEX 分段按钮、EXACT/PLAIN 下拉、正文输入与四个过滤片，再加 ALL/FILES/DIRS；状态条运行时给「停止」与扫描计数，空闲时给「搜索」与结果汇总。
+- 流程：查询卡给出名称输入、左侧“包含/其他”按钮、右侧通配符与正则按钮（其他下拉含完全匹配与纯文本）、正文输入与四个过滤片，再加 ALL/FILES/DIRS；状态条运行时给「停止」与扫描计数，空闲时给「搜索」与结果汇总。
 - 产出：结果以路径为 key，显示名称、父路径与首条正文命中；打开回调把目录交 `locate`、文件交 `openFile`，空结果用 `ExpressiveEmptyState`。
 
 ## 25.3 比较
@@ -167,12 +172,6 @@
 - 入口：条目动作的「校验和」，`ChecksumDialog` 调用 `compute`。
 - 流程：经 `FileAccess` 打开寻址读通道，一次读 1 MiB 直接缓冲，同一块依次喂给 CRC32、MD5、SHA-1、SHA-256，避免每个算法各读一遍；异常返回 null。
 - 产出：`Result`，`rows()` 给出四行「算法—摘要」，CRC32 补足 8 位十六进制、其余小写。
-
-### `core/documents/StrataDocumentsProvider.kt` · 8077 B
-- 入口：系统存储框架经清单里的 `${applicationId}.documents` 授权访问。
-- 流程：根固定为外部存储；`queryRoots` 报容量与可创建标志，`queryChildDocuments` 按目录优先、名称升序列出，`querySearchDocuments` 递归找名字命中并跳过隐藏目录（最多 80 条）。
-- 流程：创建/删除/重命名都做名字与冲突校验，`fileFor` 用规范路径把访问限制在根内。
-- 产出：`MatrixCursor` 文档行、`ParcelFileDescriptor` 打开流，以及 MIME 与可写/可删/可改名标志。
 
 ## 25.10 交叉说明
 对话框与列表壳不在本册：`ExplorerScreen` 的 `Dialog` 枚举持有属性、导出与校验和弹层，`ToolDialogs`、`BookmarksSheet` 属浏览器册。所有读写都经 `FileAccess`，root、Shizuku 与远端的差异由 `20` 统一处理。

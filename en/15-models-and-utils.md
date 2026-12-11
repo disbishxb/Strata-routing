@@ -114,7 +114,7 @@
 
 ## 15.4 Opening files
 
-### `core/open/Opener.kt` · 4791 B
+### `core/open/Opener.kt` · 4829 B
 - Entry: the file list picks a built-in opener, plugin backends resolve opener names, and `OpenWithDialog` lists candidates.
 - Flow: `builtIn` checks extensions first (`apk`/`.apk.1`, split bundles, `dex`, `arsc`, archives, fonts, Markdown, PDF, `.9.png`, keys) and otherwise uses `FileKinds` to reach the editor, image, music or video opener; `resolve` consults the extension default before the built-in; `candidates` returns the deduplicated set with built-ins first.
 - Output: `OpenTarget.BuiltIn` or `OpenTarget.App(packageName, activity)`, encodable as `builtin:`/`app:` strings; `NO_EXTENSION` (`*`) keys the no-extension case and `OpenAs` maps text/image/audio/video/any to a MIME type.

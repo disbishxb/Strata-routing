@@ -103,7 +103,7 @@
 
 ## 40.4 安装后端
 
-### `core/apk/install/InstallBackend.kt` · 4039 B
+### `core/apk/install/InstallBackend.kt` · 4096 B
 - 入口：`InstallAccess.probe()` 每次安装前探测，`policyOf(settings)` 把三项特权开关与 `installPriority` 合成策略。
 - 流程：`InstallPolicy.resolve` 按优先级遍历启用项，命中首个 `available` 后端，全不可用回落 `Session`；`PRIVILEGED_BACKENDS` 给默认序 root→Shizuku→Dhizuku。
 - 流程：`probe` 读 `RootManager.isGranted`、`ShizukuManager.isReady`、`DhizukuBridge.isReady`，为不可用项注明原因。

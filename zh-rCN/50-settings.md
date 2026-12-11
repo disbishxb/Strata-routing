@@ -6,7 +6,7 @@
 
 ## 50.1 设置首页与页面分发
 
-### `feature/settings/SettingsScreen.kt` · 24891 B
+### `feature/settings/SettingsScreen.kt` · 24906 B
 - 入口：`AppShell.Screen()` 在 `Route.Settings` 与 `Route.Customize(tab)` 时调用，参数带首屏设置、`SettingsRepository`、root 状态、当前活动目录、返回与打开保险库回调；定制路由另传 `startPage`/`startTab`，直接落到工具栏页的对应标签。
 - 流程：`rememberSaveable` 持有当前页，两个 `AnimatedVisibility` 在首页与子页之间淡入淡出；直接进入时返回键交回外层，否则先清空当前页；一个 `when` 把 `SettingsPage` 枚举（18 项，各带标题、图标与 `Tint.PRIMARY`/`SECONDARY`/`TERTIARY`/`NEUTRAL` 色调）映射到具体页面，并注入 `SettingsActions`、起始标签页、回收站、保险库与 root 回调。
 - 流程：首页搜索框非空时列出命中页（同时滤掉插件用 `isSettingsPageHidden` 隐藏的页），为空时先放 `SupportCard` 再按 `settings_home_look`、`settings_home_files`、`settings_home_system` 三组列入口；每行摘要由 `summary()` 按设置拼成，如主题 + 种子 + 文字比例、视图 + 密度、底栏与快捷按钮数、左右窗格起始位置。
@@ -14,7 +14,7 @@
 
 ## 50.2 通用页面
 
-### `feature/settings/SettingsPages.kt` · 55973 B
+### `feature/settings/SettingsPages.kt` · 56140 B
 - 入口：`SettingsScreen` 的 `when` 逐页分发；每页接收设置快照、`SettingsActions` 与返回回调，只做取值与呈现，副标题与分组标题都取自资源。
 - 流程：列表页顶部复用 `ThemePreview`，布局组设 `ViewMode`、`UiDensity`（走 `setUiDensity`）与文件名换行，文件组管隐藏文件、扩展名、文件夹优先、`SortBy` 与降序，其后是缩略图/APK 图标组与日期、大小、`DateStyle`、`SizeUnits`、24 小时制组；行为页给启动位置入口（跳 `StartLocationPage`）、双窗格、双击返回退出、点图标即选中与任务期间常亮。
 - 流程：操作页设 `ConflictChoice`（ASK/KEEP_BOTH/OVERWRITE/SKIP，对话框里带 `photo (1).jpg` 式示例）、保留修改时间、默认进回收站、自动清理天数（0 为从不）、打开回收站链接，以及备份开关与时间戳；阅读器只设 `ReaderTheme`、阅读常亮，并把“忘记阅读位置”做成一次性动作，触发后原地换成已完成的说明；编辑器主题从 `assets/textmate/themes.json` 解析且首项为跟随应用，清单只在进页时读一次、解析失败就退化为只有跟随应用，字号滑杆外还有行号、固定行号、当前行、括号、缩进参考与空白符，输入组管 `EditorPrefs.TAB_WIDTHS`、自动缩进、自动闭合、换行与符号栏，滚动组管粘性滚动、双指缩放、光标动画与常亮，字号与 Tab 宽度都按整数提交。
