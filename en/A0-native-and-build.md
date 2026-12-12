@@ -143,7 +143,7 @@
 
 ## A0.6 CI build
 
-### `.github/workflows/build.yml` · 3942 B
+### `.github/workflows/build.yml` · 5308 B
 - Entry: pushes to main, `v*` tags, pull requests or manual dispatch.
-- Flow: checks out, installs JDK 17, Gradle caching, Rust with three Android targets and cargo-ndk; runs `fetch-pdfium.sh` and `build.sh`; builds and uploads a debug APK for non-tag branches; for non-PR events it restores the keystore from secrets and writes `keystore.properties`, verifies the tag matches `strata.versionName`, builds release APKs for four ABIs, generates a SHA-256 list and uploads them; tag builds create a draft release; finally it deletes the signing files.
-- Output: debug and signed release artifacts, checksums and a draft release.
+- Flow: checks out, installs JDK 17, Gradle caching, Rust with three Android targets and cargo-ndk; runs `fetch-pdfium.sh` and `build.sh`; builds and uploads a debug APK for non-tag branches; for non-PR events it restores the keystore from secrets and writes `keystore.properties`, verifies the tag matches `strata.versionName`, then builds both the `release` and `legacy29` variants with four ABIs each for 8 APKs, generates a SHA-256 list and uploads them; tag builds create or update the published release directly, overwriting assets and notes when one already exists and never creating a draft; finally it deletes the signing files.
+- Output: debug and signed release artifacts, checksums and a published release.

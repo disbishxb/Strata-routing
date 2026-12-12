@@ -446,4 +446,4 @@
 | `app/src/main/res/` | see A0 | Strings, colors, icons, art, sounds and XML |
 | `app/src/main/assets/` | see A0 | TextMate grammars (104) and licenses (22) |
 | `app/src/main/jniLibs/` | see A0 | Native and pdfium libs per ABI |
-| `.github/workflows/build.yml` | 5012 | CI build and signing |
+| `.github/workflows/build.yml` | 5308 | CI build and signing |

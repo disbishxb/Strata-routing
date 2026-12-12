@@ -446,4 +446,4 @@
 | `app/src/main/res/` | 见 A0 | 文案、颜色、图标、插画、音效与 XML |
 | `app/src/main/assets/` | 见 A0 | TextMate 语法（104）与许可证（22） |
 | `app/src/main/jniLibs/` | 见 A0 | 每 ABI 的 native 与 pdfium 库 |
-| `.github/workflows/build.yml` | 5012 | CI 构建与签名 |
+| `.github/workflows/build.yml` | 5308 | CI 构建与签名 |

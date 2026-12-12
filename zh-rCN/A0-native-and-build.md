@@ -143,7 +143,7 @@
 
 ## A0.6 CI 构建
 
-### `.github/workflows/build.yml` · 3942 B
+### `.github/workflows/build.yml` · 5308 B
 - 入口：push 到 main、打 `v*` 标签、PR 或手动触发。
-- 流程：检出代码，装 JDK 17、Gradle 缓存、Rust 与三个 Android target、cargo-ndk；执行 `fetch-pdfium.sh` 与 `build.sh`；非标签分支构建 debug APK 并上传；非 PR 事件用 secrets 还原 keystore 并生成 `keystore.properties`，校验标签与 `strata.versionName` 一致后构建四个 ABI 的 release APK、生成 SHA-256 清单并上传；标签构建创建草稿 Release；最后删除签名文件。
-- 产出：debug 与签名 release 产物、校验和与草稿发布。
+- 流程：检出代码，装 JDK 17、Gradle 缓存、Rust 与三个 Android target、cargo-ndk；执行 `fetch-pdfium.sh` 与 `build.sh`；非标签分支构建 debug APK 并上传；非 PR 事件用 secrets 还原 keystore 并生成 `keystore.properties`，校验标签与 `strata.versionName` 一致后同时构建 `release` 与 `legacy29` 两个变体、每个变体各四个 ABI，共 8 个 APK，生成 SHA-256 清单并上传；标签构建直接创建或更新正式 Release（同名已存在时覆盖附件并改正文，不建草稿）；最后删除签名文件。
+- 产出：debug 与签名 release 产物、校验和与正式发布。
