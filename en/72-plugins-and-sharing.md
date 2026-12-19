@@ -1,0 +1,144 @@
+# 72 · Plugins and LAN Sharing
+
+> Scope: `core/plugin/`, `plugin/api/`, `feature/plugin/`, `core/share/`, `feature/share/`.
+> How plugins' overrides are consumed by the drawer, settings pages and theme is covered in `10`; `pluginPins` in `52`; `FileItem` in `15` and remote storages in `30`.
+> Meta-rule: after changing source, update the byte sizes in this volume (`stat -c '%s %n' <path>`).
+
+## 72.1 Plugin core
+
+The installable `.strp` plugin package layer lives in `core/plugin/`; the external-APK file protocol remains for separate apps and code-plugin API types live in `plugin/api/`.
+
+### `core/plugin/PluginManifest.kt` · 8322 B
+- Entry: `PluginManifest.parse`, `PluginJson.strings/ui/actions` and the manifest/UI/action/operation models.
+- Flow: validates id, name, version, api, optional entry/minApp and every `preUninstall` operation (`delete`/`broadcast`/`start`); normalizes text keys to resource names and checks colors, limits, shortcut targets and open-handler types; unknown JSON fields are ignored.
+- Output: serialized models consumed by the store, runtime and UI.
+
+### `core/plugin/PluginSignature.kt` · 5239 B
+- Entry: `PluginSignature.verify(root)` during preview/install and `digest(root)` for signing helpers.
+- Flow: hashes every file except `signature.json` into sorted `<sha256>  <path>\n` lines; verifies the Ed25519 signature with BouncyCastle; classifies the key as the embedded official key or third-party; returns unsigned when the file is absent.
+- Output: `PluginSigner(kind/publicKey/fingerprint)`; the app only embeds the official public key and no secret.
+
+### `core/plugin/PluginStore.kt` · 17522 B
+- Entry: `preview`, `install`, `uninstall`, `setEnabled`, `list`, `find` and `grammarsOwnedBy`.
+- Flow: extracts ZIPs with path/entry/size limits, locates the manifest at the root or a single top-level folder, reads manifests/configs and verifies the signature before install; pins the signer on replace and rejects a key change; writes `.plugin-meta`, injects the plugin id into bundled `.stgx` files copied to `stgx_extensions`, and removes owned grammars on disable/uninstall; uninstall calls the code hook and declared operations first, then deletes the plugin and plugin-data folders.
+- Output: `InstalledPlugin` lists/previews and plugin mutations; failures surface as `PluginException(PluginError)`.
+
+### `core/plugin/PluginRuntime.kt` · 17369 B
+- Entry: `reload` at app start and after plugin changes; UI reads appearance, splash, texts, menus, open handlers, archive suffixes, screens and file openers; `runUninstallHook` invokes code cleanup.
+- Flow: merges enabled plugins in install order (newer wins), loads `classes.jar` through `DexClassLoader` with the app API parent class loader, caches instances by install token, catches load/open/uninstall exceptions; exposes a shared event flow and a Compose-observed revision.
+- Output: an immutable snapshot and the code-plugin contribution registry; the `PluginHost` implementation collects text/accent/screen/menu/opener registrations.
+
+### `core/plugin/PluginContext.kt` · 2071 B
+- Entry: `PluginContext`/`PluginResources` wrap activity/application base contexts when text overrides or code plugins exist.
+- Flow: overrides `getString`/`getText`/quantity lookups by resource entry name against the runtime text map; format failures fall back to the unformatted replacement; plural overrides format with the quantity.
+- Output: a resource context carrying runtime text overrides.
+
+### `core/plugin/PluginActions.kt` · 5044 B
+- Entry: `PluginActionExecutor.open` for `actions.open` handlers and `runUninstallOperations`.
+- Flow: supports builtin openers, content-URI intents and plugin screens; uninstall operations safely resolve `delete` inside `filesDir`, send broadcasts or start activities with extras; failures are collected.
+- Output: a handled Boolean plus the file argument bundle and operation failure strings.
+
+### `plugin/api/PluginApi.kt` · 1555 B
+- Entry: public types compiled by code plugins (`StrataPlugin`, `PluginHost`, `PluginScreen`, `PluginFileOpener`, `PluginMenuEntry`, `PluginFile`).
+- Flow: the host exposes registration, text/accent overrides, screen navigation, message events and `dataDir`/`pluginDir`; `onLoad` runs after loading and `onUninstall` before deletion.
+- Output: the stable plugin ABI; the `pluginApiJar` task packages only this package into `strata-plugin-api.jar`.
+
+### `core/plugin/PluginFiles.kt` · 1327 B
+- Entry: plugin result landing (`save`) and capped copying of external data (`copyCapped`).
+- Flow: `copyCapped` accumulates through a 64 KiB buffer and throws `IOException` past the cap; `save` writes back over the original when replacing, otherwise uses `FsUtil.uniqueSibling` to produce a non-clashing sibling name.
+- Output: the target `File`; reads and writes go through the passed `FileAccess`, so root/Shizuku folders work too.
+
+### `core/plugin/PluginPins.kt` · 1518 B
+- Entry: the `SettingsRepository.pluginPins` flow and `pinPlugin` writes; `PluginRunViewModel.choose` reads it to judge trust.
+- Flow: an immutable package-name → signer-digest map whose `trust` has three states — `NEW` when unrecorded, `TRUSTED` when the current or a past signer matches, otherwise `CHANGED`.
+- Output: a persistable pin table and the trust verdict.
+
+### `core/plugin/PluginProtocol.kt` · 3698 B
+- Entry: `Plugins.discover` reads the manifest meta, `PluginRunViewModel.start` builds the Intent, and `interpret` parses the reply.
+- Flow: the contract fixes the FILE action, the API/extensions/description meta and the API/file-name/result extras (API is 1); extension lists are de-dotted and lowercased, with an empty list or `*` meaning everything; `interpret` maps a failed reply to cancel, and text (≤512 KiB) or a `content` Uri to a result, where the Uri must use the `content` scheme and not an authority owned by this app.
+- Output: `PluginOutcome` (cancel/message/text/content/refusal) plus `PluginInfo`; refusal reasons are already localized.
+
+### `core/plugin/PluginShare.kt` · 2175 B
+- Entry: `PluginRunViewModel` stages a file before handing it to an external plugin and receives results back.
+- Flow: `stage` copies into a uuid folder under cache and obtains a grantable Uri through `PluginShareProvider` (authority `<package>.pluginshare`); `receive` copies a returned Uri into a result folder, refusing anything beyond 1 GiB.
+- Output: a `StagedFile` and the landed result file; `release` and `cleanUp` revoke the grant and delete the folders.
+
+### `core/plugin/Plugins.kt` · 4742 B
+- Entry: `discover` finds activities that can handle the file; `textApps` lists `ACTION_PROCESS_TEXT` apps for the editor.
+- Flow: it queries by MIME, drops non-exported activities and this package, reads signers (past signers included on API 28+, concatenated after SHA-256), then reads extensions, API and description, deduplicates and sorts by label.
+- Output: a `PluginInfo` list; `reply` turns the result Intent into a `PluginReply` and `ownsAuthority` decides whether a returned Uri belongs to this app.
+
+## 72.2 Plugin UI
+
+### `feature/plugin/PluginRunViewModel.kt` · 7508 B
+- Entry: `begin(item, open)` receives the file and a re-readable input stream; `PluginRunner` collects the `step` and `launch` flows.
+- Flow: it first emits `Choose` with an empty list, discovers plugins on an IO thread and filters by extension; `choose` reads `pluginPins` to judge trust, runs straight on `TRUSTED` and otherwise enters `Confirm` (with the old digest for `CHANGED`); `start` stages the file after cleanup settles and builds the `ACTION_FILE` Intent (explicit component, API and file-name extras, read grant) for Compose to launch.
+- Result: cancel returns to `Idle`, a refusal to `Failed`, a bare message to `Said`; text or a content Uri (≤1 GiB) lands as a temp file and moves to `Ready` with a 4 KiB preview.
+- Output: the step machine and a one-shot launch Intent; `handOff` releases the result, `onCleared` frees the staged copy.
+
+### `feature/plugin/PluginRunner.kt` · 11861 B
+- Entry: takes the `PluginRunViewModel` and `onSave(ready, replace)`, registers a `StartActivityForResult` launcher and reports launch exceptions back to the view model.
+- Flow: `Choose` is a bottom sheet (loading / no match / list); `Confirm` shows the package name and signer digest (forced LTR monospace), with a red warning and the previously trusted digest on `CHANGED`; `Running` cannot be dismissed; `Said` is read-only and copyable.
+- Output: `Ready` shows the message, file name and size, an optional preview, and offers "replace original" (confirmed twice) and "save as new", handing both to `onSave`.
+
+### `feature/plugin/PluginPackageSheet.kt` · 11195 B
+- Entry: opened from the `.strp` action menu in the file list or from the Plugins screen picker.
+- Flow: previews the package on IO, shows signer kind/fingerprint, capabilities, uninstall step count and a signer-change warning; disables install when the signer differs; install/replace runs `PluginStore.install` and reports localized errors.
+- Output: an installation sheet that refreshes the manager and recreates the activity when text overrides changed.
+
+### `feature/plugin/PluginScreenHost.kt` · 2383 B
+- Entry: `Route.PluginScreen(pluginId, screenId, title, args)` pushed by menus, open handlers or code events.
+- Flow: resolves the registered screen from the runtime snapshot, hosts its Android View through `AndroidView`, shows a missing-screen message when the plugin is disabled, and handles back.
+- Output: an in-app host for plugin-provided screens.
+
+### `feature/plugin/PluginSplash.kt` · 4274 B
+- Entry: composed as an overlay in `MainActivity` content.
+- Flow: reads the runtime splash spec, starts an optional `MediaPlayer`, waits for the clamped duration, fades out, and draws optional background/logo images and title/subtitle text.
+- Output: a transient launch overlay that follows plugin changes.
+
+### `feature/plugin/PluginsScreen.kt` · 17389 B
+- Entry: opened from the drawer tool or `Route.Plugins`; the top-bar add button opens the file picker.
+- Flow: lists installed packages with signer badge, capability chips, enable switch, details dialog and uninstall confirmation; uninstall shows declared steps and the code cleanup note; it refreshes after changes and recreates the activity when text overrides changed.
+- Output: plugin management UI and runtime refresh for text overrides.
+
+## 72.3 LAN sharing
+
+### `core/share/LanFtpServer.kt` · 3461 B
+- Entry: `ShareService` assembles an `FtpShareConfig` (folder, port, user, password, anonymous, read-only, bind address) and calls `start()`.
+- Flow: it requires a non-blank user that is not `anonymous` and a non-empty password; the listener binds the address and idle timeout, a `SessionFilter` admits LAN peers only, data connections disable active mode and check the passive IP (default `50000-50100`); the connection config allows anonymous login and delays 1 s after three failures; the file system wraps `ShareFs` with the read-only flag, and the account carries a concurrency limit plus write permission.
+- Output: the actual listening port; `stop` shuts the server down and `isRunning` reports liveness.
+
+### `core/share/LanGuards.kt` · 1955 B
+- Entry: HTTP path and upload-name cleanup, login throttling, and plugin-protocol result-name cleanup.
+- Flow: `safeChildName` rejects empty, `.`, `..`, names over 255 characters and any containing a separator or NUL, while `uploadName` takes the last path segment first; `isIpLiteralHost` accepts only IPv4 literals, `localhost` and bracketed IPv6, blocking DNS rebinding; `isLanPeer` admits loopback, link-local, site-local, 100.64/10 and fc00::/7.
+- Output: `LoginThrottle` bans per IP with exponential backoff (capped at five minutes) and clears on success.
+
+### `core/share/LanHttpServer.kt` · 13842 B
+- Update: downloads write directly to the Ktor ByteWriteChannel with 1 MiB chunks; uploads read the multipart channel directly into the target FileAccess write channel (or discard on a name clash) instead of adapting through an InputStream.
+- Entry: `ShareService` builds it from a `ShareFs`, a password, `page()` (the packaged `strata-web/index.html`) and a cache folder; `start(host, port)` runs Ktor CIO.
+- Flow: an interceptor decides first — a non-LAN peer gets 403, a non-literal `Host` 421, a write lacking `X-Strata` or with a mismatched Origin 403, any `/api/*` other than login without a session 401, a write under read-only 403 — and adds the security headers; `/api/login` compares the password in constant time, counts failures for throttling and issues a random `sid` as an HttpOnly cookie kept in an in-memory session set.
+- Interface: `/api/info`, `/api/list` (folders first), `/api/download` (ETag, single Range and 206, 1 MiB copy buffer), `/api/upload` (multipart streamed directly into the target through the `FileAccess`, 1 MiB copy buffer, 409 on a clash) plus `mkdir`/`rename`/`delete`.
+- Output: `stop` uses a 500 ms grace and a 3 s timeout and clears sessions.
+
+### `core/share/ShareFs.kt` · 6645 B
+- Update: FTP input/output remain wrapped in 256 KiB buffered streams for large transfers.
+- Entry: shared by FTP and HTTP; `ShareService` builds it per folder.
+- Flow: `resolveVirtual` walks segments, retreats on `..` and returns null when escaping, then joins through `access.child` and confirms the canonical prefix is still inside the root; `virtualPath` maps back.
+- FTP view: `ShareFtpFile` refuses mkdir, delete, move and writes under read-only, wraps input/output in 256 KiB buffered streams (the FTP copy loop itself uses 4 KiB reads), skips by offset on reads, and lists through plain `File.listFiles`, so root/Shizuku folders list as well.
+- Output: the view tracks a per-session working directory and throws `FtpException` on escape.
+
+### `feature/share/ShareScreen.kt` · 14962 B
+- Entry: `Route.Share` (the drawer's Wi-Fi sharing entry), taking the current pane folder and `privileged` (root, Shizuku or either granted).
+- Flow: it collects `ShareService.state` and refreshes the local IP every 3 seconds; the HTTP card configures folder, port (default 8080) and whether uploads are allowed, with a web password that is random by default and editable before start; the FTP card configures folder, port (default 2121), user (default `strata`, never `anonymous`), a random eight-character password, guest access and read-only; ports must fall in 1024–65535, and without privilege the folder has to exist and be readable.
+- Runtime: it shows the copyable address, user, password and shared folder; HTTP additionally offers a centered QR code and a stop button, and the FTP address stays on one line.
+- Output: a `ShareRequest.Web` or `ShareRequest.Ftp`; errors come back through `status.error`.
+
+### `feature/share/ShareService.kt` · 12044 B
+- Entry: `start(context, request)` parks the request in a static `pending` and calls `startForegroundService`; stopping goes through `stopFtp`/`stopWeb`/`stopAll`, and Intents are only sent while something runs.
+- Flow: `onStartCommand` calls `startForeground` first (`specialUse`, the notification lists the addresses and carries a stop action), then hands over to a single-thread executor; `start` reads the Wi-Fi or Ethernet IPv4 address, reports no Wi-Fi when absent, and picks a `FileAccess` for the folder — `LocalFileAccess` when readable locally, otherwise trying root and then Shizuku; it then stops the old server and starts the new one, recording address, folder, read-only and credentials in `ShareStatus`.
+- Lifecycle: while any server runs it holds a `PARTIAL_WAKE_LOCK` and refreshes the notification; once all stop it releases the lock and calls `stopSelf`.
+- Output: bind or in-use failures map to "port taken"; `state` is a global `StateFlow`.
+
+## 72.4 Limits
+
+The external APK plugin protocol (`PluginProtocol`, `PluginPins`, `PluginShare`, `Plugins`, `PluginRunner`, `PluginRunViewModel`) remains for separate apps and is not mounted in `AppShell`; installable `.strp` packages are handled by the store/runtime UI above. Plugin code runs in-process only when the package carries `classes.dex` or `classes.jar` plus an `entry`; ProGuard keeps the API package. The app holds only the official public key. The LAN service still admits LAN peers only.
