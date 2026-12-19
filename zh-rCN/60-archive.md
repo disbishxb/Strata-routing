@@ -17,7 +17,7 @@
 - 流程：以 `^(.+)\.(\d{3})$` 抽出基名与序号；`baseName` 只在基名本身是可读归档名时才算分卷，`anyBaseName` 不做这个限制，因此用户自己的 `notes.001` 仍按普通文件对待；`partName` 负责 001 递增命名。
 - 产出：分卷基名、卷号与 `isSplitMember` 判定——首卷看下一卷是否存在，后续卷看首卷是否存在，因此最后一卷也能进入合并预览；该判定还决定 `FileKind.ARCHIVE` 与后续分卷是否隐藏。
 
-### `core/archive/DshzArchive.kt` · 7609 B
+### `core/archive/DshzArchive.kt` · 7662 B
 - 入口：`ArchiveReader.list`、`ArchiveManager.extract`、`ArchiveCreator` 以及归档页的修复动作调用此桥接层；容器格式由 vendored 的纯 Java 库 `io.github.disbishxb.dshz`（位于 `app/src/main/java`）负责。
 - 流程：`Archive.open` 读取单卷、`.dshz.NNN` 分卷组或无卷头的流模式文件，用 xxh3 校验 footer 与中央目录，从流头派生 Argon2id 密钥并用 XChaCha20-Poly1305 解密帧。任一分卷不可读时把整个分卷组暂存到同一临时目录，兼顾 root 受限文件与同级分卷发现；缺密码或密码错误映射为 `PasswordRequiredException` / `WrongPasswordException`。
 - 流程：创建时把所选文件树镜像到临时目录，以选定的 zstd/store 方法、密码、分卷大小与可选的恢复记录百分比 / 恢复卷数量调用 `Dshz.create`，再经目标 `FileAccess` 逐个发布产物，受限目录由 root 写入。

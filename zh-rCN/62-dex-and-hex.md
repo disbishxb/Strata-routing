@@ -133,7 +133,7 @@
 - 流程：不可读的数据库经 root 或 Shizuku 访问复制到 `cacheDir/db-editor` 并以只读打开；选中表后加载列与 200 行；`runSql` 执行 SQL 编辑框内容；`updateRow`/`deleteRow` 后重新加载当前表。
 - 产出：含表列表、当前表、结果网格、SQL 模式、只读标志与临时消息的 `DbUiState`。
 
-### `feature/db/DbEditorScreen.kt` · 13951 B
+### `feature/db/DbEditorScreen.kt` · 13943 B
 - 更新：DB 文件使用 `FileKind.DB` 数据库图标；编辑界面不变，仅在没有可写特权路径时标记只读。
 - 入口：`AppShell` 的 `Route.Db`；`OpenResolver` 将 `.db`、`.sqlite`、`.sqlite3`、`.db3` 文件交给它。
 - 流程：顶栏切换 SQL 模式与刷新；表列表使用 Expressive `ListItem` 行；结果网格为等宽字体表格并支持逐行横向滚动；点击含 rowid 的行打开编辑对话框并可删除；SQL 模式提供多行编辑、执行与结果网格。

@@ -29,7 +29,7 @@
 
 ## 25.2 Search
 
-### `core/search/SearchQuery.kt` · 1368 B
+### `core/search/SearchQuery.kt` · 1367 B
 - Entry: `SearchViewModel.start` translates the screen state into a query.
 - Flow: fields cover the root, the five `NameMatchMode` values, case sensitivity, subdirectories and max depth, hidden entries, files-only/dirs-only, size and date filters, the content term and its regex flag, excluded paths, and the result and per-file hit limits.
 - Output: `SearchQuery`, plus `ContentHit`, `SearchResult` and `SearchEvent.Progress`/`Found`/`Finished`.
@@ -44,9 +44,9 @@
 - Flow: the `setXxx` setters update `SearchUiState`; `start` cancels the previous job, clears results and collects engine events, accumulating hits and republishing the list only at the first 20 or every 20 after.
 - Output: the `StateFlow<SearchUiState>` driving the screen; `stop` and `onCleared` both cancel the job.
 
-### `feature/search/SearchScreen.kt` · 13377 B
+### `feature/search/SearchScreen.kt` · 13401 B
 - Entry: `AppShell`'s `Route.Search`, given the root, the open-item callback and the two data functions.
-- Flow: the query card holds the name field, Contains/Other buttons on the left, wildcard and regex buttons on the right (Other holds exact and plain match), the content field and four filter chips, plus ALL/FILES/DIRS; the status bar shows Stop and the scanned count while running, and Search with the result summary when idle.
+- Flow: the query card holds the name field, the segmented name-match buttons (Contains/Glob/Regex), the Other dropdown (Exact/Plain) at the left of the second row, the content field and four filter chips (hidden files default to shown), plus ALL/FILES/DIRS; the status bar shows Stop and the scanned count while running, and Search with the result summary when idle.
 - Output: results keyed by path, showing name, parent path and the first content hit; the open callback sends folders to `locate` and files to `openFile`, and an empty run shows `ExpressiveEmptyState`.
 
 ## 25.3 Compare

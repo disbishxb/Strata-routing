@@ -73,7 +73,7 @@
 ## 3. Explorer (see `20`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 56206 | Explorer screen: layout, gestures, menus and dialogs |
+| `feature/explorer/ExplorerScreen.kt` | 52236 | Explorer screen: layout, gestures, menus and dialogs |
 | `feature/explorer/ExplorerState.kt` | 7404 | Explorer state and UI models |
 | `feature/explorer/ExplorerViewModel.kt` | 83404 | Dual panes, directory loading and operation queue |
 
@@ -117,7 +117,7 @@
 | `core/rename/BatchRename.kt` | 10449 | Batch-rename plan and apply |
 | `core/rename/ExifDate.kt` | 650 | EXIF date reading |
 | `core/search/SearchEngine.kt` | 6204 | Directory-walk search |
-| `core/search/SearchQuery.kt` | 1368 | Search query parsing |
+| `core/search/SearchQuery.kt` | 1367 | Search query parsing |
 | `core/tools/FileSplitter.kt` | 7979 | File split/merge |
 | `feature/compare/CompareScreen.kt` | 12051 | Compare screen |
 | `feature/compare/CompareViewModel.kt` | 5113 | Compare state |
@@ -128,7 +128,7 @@
 | `feature/picker/PickerScreen.kt` | 25757 | Picker UI |
 | `feature/props/PropertiesSheet.kt` | 25057 | Properties sheet |
 | `feature/props/PropertiesViewModel.kt` | 6308 | Properties data |
-| `feature/search/SearchScreen.kt` | 13377 | Search screen |
+| `feature/search/SearchScreen.kt` | 13401 | Search screen |
 | `feature/search/SearchViewModel.kt` | 4384 | Search state |
 
 ## 6. Filesystem and Remote (see `30`)
@@ -261,7 +261,7 @@
 |---|---:|---|
 | `core/archive/ArchiveCreator.kt` | 19687 | Archive creation (format/level/password/split) |
 | `io/github/disbishxb/dshz/` | 133812 | Vendored pure-Java DSHZ container: headers, frames, volumes, Reed–Solomon recovery |
-| `core/archive/DshzArchive.kt` | 7609 | DSHZ reader/writer (zstd blocks, xxh3 checksums, central directory) |
+| `core/archive/DshzArchive.kt` | 7662 | DSHZ reader/writer (zstd blocks, xxh3 checksums, central directory) |
 | `core/archive/ArchiveManager.kt` | 18135 | Extraction, creation and conflicts |
 | `core/archive/ArchiveReader.kt` | 10184 | Archive listing, reading and tree |
 | `core/archive/ArchiveVolumes.kt` | 2008 | Split-volume naming and detection |
@@ -276,7 +276,7 @@
 | Path | Bytes | Responsibility |
 |---|---:|---|
 | `core/db/DatabaseEditor.kt` | 4287 | SQLite table/row query and edit |
-| `feature/db/DbEditorScreen.kt` | 13951 | Database editor screen |
+| `feature/db/DbEditorScreen.kt` | 13943 | Database editor screen |
 | `feature/db/DbViewModel.kt` | 8485 | Database editor state |
 | `core/dex/DexConvert.kt` | 10197 | smali/jar to dex |
 | `core/dex/DexIndex.kt` | 4437 | DEX class/method index |

@@ -133,7 +133,7 @@
 - Flow: an unreadable database is copied through root or Shizuku access into `cacheDir/db-editor` and opened read-only; table selection loads columns and 200 rows; `runSql` executes the SQL editor text; `updateRow`/`deleteRow` then reload the current table.
 - Output: `DbUiState` with tables, current table, result grid, SQL mode, read-only flag and transient messages.
 
-### `feature/db/DbEditorScreen.kt` · 13951 B
+### `feature/db/DbEditorScreen.kt` · 13943 B
 - Update: DB files use the `FileKind.DB` database icon; the editor UI is unchanged and reports read-only only when no writable privileged path exists.
 - Entry: `Route.Db` from `AppShell`; `OpenResolver` sends `.db`, `.sqlite`, `.sqlite3` and `.db3` files to it.
 - Flow: the top bar toggles SQL mode and refreshes; the table list uses Expressive `ListItem` rows; the result grid is a monospace table with horizontal row scrolling; tapping a row with a rowid opens an edit dialog and a delete action; SQL mode offers a multiline editor plus execute and result grid.

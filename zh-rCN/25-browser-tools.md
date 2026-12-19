@@ -29,7 +29,7 @@
 
 ## 25.2 搜索
 
-### `core/search/SearchQuery.kt` · 1368 B
+### `core/search/SearchQuery.kt` · 1367 B
 - 入口：`SearchViewModel.start` 把界面状态翻译成查询。
 - 流程：字段覆盖根目录、`NameMatchMode` 五种名称模式、大小写、子目录与最大深度、隐藏项、只文件/只目录、大小与日期过滤、正文关键词及正则开关、排除路径、结果与每文件命中上限。
 - 产出：`SearchQuery`，以及 `ContentHit`、`SearchResult` 与 `SearchEvent.Progress`/`Found`/`Finished`。
@@ -44,9 +44,9 @@
 - 流程：`setXxx` 系列更新 `SearchUiState`；`start` 取消旧任务、清空结果并收集引擎事件，命中先累积、每 20 条或前 20 条才刷新列表。
 - 产出：`StateFlow<SearchUiState>`；`stop` 与 `onCleared` 都取消任务。
 
-### `feature/search/SearchScreen.kt` · 13377 B
+### `feature/search/SearchScreen.kt` · 13401 B
 - 入口：`AppShell` 的 `Route.Search`，传入根目录、打开条目回调与两个数据函数。
-- 流程：查询卡给出名称输入、左侧“包含/其他”按钮、右侧通配符与正则按钮（其他下拉含完全匹配与纯文本）、正文输入与四个过滤片，再加 ALL/FILES/DIRS；状态条运行时给「停止」与扫描计数，空闲时给「搜索」与结果汇总。
+- 流程：查询卡给出名称输入、名称匹配分段按钮（包含/通配符/正则）、第二行左侧的“其他”下拉（完全匹配/纯文本）、正文输入与四个过滤片（其中隐藏文件默认开启），再加 ALL/FILES/DIRS；状态条运行时给「停止」与扫描计数，空闲时给「搜索」与结果汇总。
 - 产出：结果以路径为 key，显示名称、父路径与首条正文命中；打开回调把目录交 `locate`、文件交 `openFile`，空结果用 `ExpressiveEmptyState`。
 
 ## 25.3 比较

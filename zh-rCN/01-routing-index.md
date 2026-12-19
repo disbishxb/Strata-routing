@@ -73,7 +73,7 @@
 ## 3. 文件浏览器（详见 `20`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 56206 | 浏览器主屏：布局、手势、菜单与弹层装配 |
+| `feature/explorer/ExplorerScreen.kt` | 52236 | 浏览器主屏：布局、手势、菜单与弹层装配 |
 | `feature/explorer/ExplorerState.kt` | 7404 | 浏览器状态与 UI 模型 |
 | `feature/explorer/ExplorerViewModel.kt` | 83404 | 双窗格、目录加载与文件操作队列 |
 
@@ -117,7 +117,7 @@
 | `core/rename/BatchRename.kt` | 10449 | 批量重命名计划与执行 |
 | `core/rename/ExifDate.kt` | 650 | EXIF 日期读取 |
 | `core/search/SearchEngine.kt` | 6204 | 目录遍历搜索 |
-| `core/search/SearchQuery.kt` | 1368 | 搜索查询解析 |
+| `core/search/SearchQuery.kt` | 1367 | 搜索查询解析 |
 | `core/tools/FileSplitter.kt` | 7979 | 文件分割/合并 |
 | `feature/compare/CompareScreen.kt` | 12051 | 比较界面 |
 | `feature/compare/CompareViewModel.kt` | 5113 | 比较状态 |
@@ -128,7 +128,7 @@
 | `feature/picker/PickerScreen.kt` | 25757 | 选取器 UI |
 | `feature/props/PropertiesSheet.kt` | 25057 | 属性面板 |
 | `feature/props/PropertiesViewModel.kt` | 6308 | 属性数据 |
-| `feature/search/SearchScreen.kt` | 13377 | 搜索界面 |
+| `feature/search/SearchScreen.kt` | 13401 | 搜索界面 |
 | `feature/search/SearchViewModel.kt` | 4384 | 搜索状态 |
 
 ## 6. 文件系统与远程（详见 `30`）
@@ -261,7 +261,7 @@
 |---|---:|---|
 | `core/archive/ArchiveCreator.kt` | 19687 | 创建归档（格式/级别/密码/分卷） |
 | `io/github/disbishxb/dshz/` | 133812 | vendored 纯 Java DSHZ 容器：头、帧、分卷、Reed–Solomon 恢复 |
-| `core/archive/DshzArchive.kt` | 7609 | DSHZ 读写（zstd 块、xxh3 校验、中央目录） |
+| `core/archive/DshzArchive.kt` | 7662 | DSHZ 读写（zstd 块、xxh3 校验、中央目录） |
 | `core/archive/ArchiveManager.kt` | 18135 | 解压、创建与冲突处理 |
 | `core/archive/ArchiveReader.kt` | 10184 | 归档列表、读取与树 |
 | `core/archive/ArchiveVolumes.kt` | 2008 | 分卷命名与识别 |
@@ -276,7 +276,7 @@
 | 路径 | 字节 | 职责 |
 |---|---:|---|
 | `core/db/DatabaseEditor.kt` | 4287 | SQLite 表/行查询与编辑 |
-| `feature/db/DbEditorScreen.kt` | 13951 | 数据库编辑界面 |
+| `feature/db/DbEditorScreen.kt` | 13943 | 数据库编辑界面 |
 | `feature/db/DbViewModel.kt` | 8485 | 数据库编辑状态 |
 | `core/dex/DexConvert.kt` | 10197 | smali/jar 转 dex |
 | `core/dex/DexIndex.kt` | 4437 | DEX 类/方法索引 |

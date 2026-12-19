@@ -17,7 +17,7 @@
 - Flow: `^(.+)\.(\d{3})$` yields base name and part number; `baseName` counts as a volume only when the base is itself a readable archive name, while `anyBaseName` skips that check, so a user-created `notes.001` stays an ordinary file; `partName` produces the zero-padded 001 sequence.
 - Output: the volume base name, part number and an `isSplitMember` answer — the first part looks for the next one and later parts look for the first one, so the last part can also open the merged preview; the same check drives `FileKind.ARCHIVE` and whether later parts are hidden.
 
-### `core/archive/DshzArchive.kt` · 7609 B
+### `core/archive/DshzArchive.kt` · 7662 B
 - Entry: `ArchiveReader.list`, `ArchiveManager.extract`, `ArchiveCreator` and the archive screen's repair action call this bridge; the container format itself is owned by the vendored pure-Java `io.github.disbishxb.dshz` library under `app/src/main/java`.
 - Flow: `Archive.open` reads a single volume, a `.dshz.NNN` volume set or a headerless stream, validates the footer and central directory with xxh3, derives the Argon2id key from the stream header, and decrypts frames with XChaCha20-Poly1305. The whole volume set is staged into one temporary directory when any part is unreadable, so root-only archives and sibling discovery still work. Missing or wrong passwords become `PasswordRequiredException` / `WrongPasswordException`.
 - Flow: creation mirrors the selected tree into a temporary directory, calls `Dshz.create` with the chosen zstd/store method, password, split size and the optional recovery record percentage / recovery volume count, then publishes every product through the target `FileAccess`, so restricted destinations are written through root.
