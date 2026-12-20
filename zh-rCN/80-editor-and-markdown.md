@@ -45,16 +45,16 @@
 - 流程：对 `assets/mtsx/*.mtsx` 走两趟：第一趟用 `MtsxParser`/`MtsxCompiler` 解析并建立标题、后缀两张查找表，第二趟用 `MtsxTextMate.grammar` 翻译每个语法，并借助查找表把 `childrenSyntax` 里的名称（`.js`、`PHP-Code` 等）解析成真实作用域，供内嵌语法使用；隐藏或无后缀的定义只注册、不进选择器，坏文件跳过而不抛出。
 - 产出：`all()` 的 TextMate 语法项、`scopeFor`/`titleFor`/`extensions` 查询，以及按当前主题合并全部语法样式的 `styledScopes(dark)`。
 
-### `core/text/mtsx/MtsxGrammar.kt` · 28416 B
+### `core/text/mtsx/MtsxGrammar.kt` · 32005 B
 - 更新：带继承的样式项（`child > parent, @B`）保留父样式名与标志位；块级起止模式会解析 `include` 引用，Java/PCRE 内联标志会转换为 Oniguruma 标志，块保留 `childrenStyle`，带保护的 `mustMatchEnd` 内联规则要求同一行闭合（并提供行尾回退），避免未配对的强调吞掉后续文档；主题也补上标签、属性和属性键的内置样式。
 - 入口：由 `MtsxCatalog` 每个资源构建一次，文件的每一行都复用它。
-- 流程：`MtsxCompiler.compile` 读取 `name`、`hide`、`ignoreCase`、`styles` 组与 `defines`/`contains` 规则树；`indexDefines` 建立名称到正则的表（重算四轮，好让前向 `include()` 引用收敛），`readDefines`/`readRules` 带环深限制地展开 `include` 与 `{include: "x"}`，`childrenSyntax` 随规则保留供内嵌语法使用，`patternOf` 用 `java.util.regex.Pattern` 编译每条规则（非法正则丢弃而不抛出）。
+- 流程：`MtsxCompiler.compile` 读取 `name`、`hide`、`ignoreCase`、`styles` 组与 `defines`/`contains` 规则树；`indexDefines` 建立名称到正则的表（重算四轮，好让前向 `include()` 引用收敛），`readDefines`/`readRules` 带环深限制地展开 `include` 与 `{include: "x"}`，`childrenSyntax` 随规则保留供内嵌语法使用，`patternOf` 先用 `compilePattern` 规范化规则（把 Java 专有的 `\p{java...}` 字符属性与 `\uXXXX` 转义改写成 Oniguruma 兼容形式），再用 `java.util.regex.Pattern` 校验（非法正则丢弃而不抛出）。
 - 产出：`MtsxRule`（match/start/end 模式、样式、组样式、`fail`、`childrenStyle`、`childrenSyntax`、`lineBackground`）、`root` 规则、后缀表、给主题用的 `stylesOf`，以及带明暗两套颜色与 `@B`/`@I`/`@U`/`@S` 装饰的 `MtsxStyleTable`。
 
-### `core/text/mtsx/MtsxTextMate.kt` · 6697 B
+### `core/text/mtsx/MtsxTextMate.kt` · 7442 B
 - 更新：为解析后的 MT 样式生成的主题 tokenColors 同时带前景/背景与 fontStyle，使加粗、斜体与下划线落到编辑器 span 上；无法解析的嵌入语法会被跳过而不是生成缺失作用域；Markdown 资源还从 URL 字符集中排除 `)` 并使用显式围栏结束模式。
 - 入口：`MtsxCatalog.ensureLoaded` 翻译全部语法，`TextMateEngine.themeWithMtsx` 取颜色。
-- 流程：规则转成 TextMate JSON——`match` 规则保留 `name` 与 `captures`，块规则保留 `begin`/`end` 及 `beginCaptures`/`endCaptures`、嵌套 `patterns`，`childrenSyntax` 追加一条内嵌语法的 `include`；每个 MT 样式映射到 `mtsx.<id>.<style>` 作用域，`themeTokenColors` 再把样式表转成带 `foreground`、`background` 与 `fontStyle`（`bold`、`italic`、`underline`、`strikethrough`）的 `tokenColors`。
+- 流程：规则转成 TextMate JSON——`match` 规则保留 `name` 与 `captures`，块规则保留 `begin`/`end` 及 `beginCaptures`/`endCaptures`、嵌套 `patterns`，`childrenSyntax` 追加一条内嵌语法的 `include`；每个 MT 样式映射到 `mtsx.<id>.<style>` 作用域，`themeTokenColors` 再把样式表转成带 `foreground`、`background` 与 `fontStyle`（`bold`、`italic`、`underline`、`strikethrough`）的 `tokenColors`；能在零字符上匹配的 `match` 规则会被跳过，避免 TextMate 分词器停滞。
 - 产出：语法 JSON 字符串、`idOf`/`scopeOfGrammar`/`scopeOfStyle` 辅助函数与主题颜色列表。
 
 ### `core/text/mtsx/MtsxParser.kt` · 17727 B

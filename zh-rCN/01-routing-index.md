@@ -250,7 +250,7 @@
 | `core/data/StartFolders.kt` | 1137 | 启动目录持久化 |
 | `core/donate/Donation.kt` | 1366 | 捐赠钱包数据 |
 | `core/update/UpdateInstaller.kt` | 656 | 更新包安装 |
-| `core/update/UpdateRepository.kt` | 13428 | GitHub Release 检查与下载 |
+| `core/update/UpdateRepository.kt` | 13429 | GitHub Release 检查与下载 |
 | `feature/update/ReleaseNotes.kt` | 5456 | 更新说明语言切换与 Markdown |
 | `feature/update/UpdatePage.kt` | 23212 | 更新页 |
 | `feature/update/UpdateDialog.kt` | 4773 | 自动更新弹窗 |
@@ -405,9 +405,9 @@
 | `core/text/GrammarCatalog.kt` | 4612 | 语法目录 |
 | `core/text/MtsxLanguages.kt` | 1407 | 按文件与选择器查找 MT 语法 |
 | `core/text/mtsx/MtsxCatalog.kt` | 5578 | 两趟读取 .mtsx 资源并转成 TextMate 语法 |
-| `core/text/mtsx/MtsxGrammar.kt` | 28416 | 语法模型、include 与 define 展开 |
+| `core/text/mtsx/MtsxGrammar.kt` | 32005 | 语法模型、include 与 define 展开 |
 | `core/text/mtsx/MtsxParser.kt` | 17727 | .mtsx DSL 解析器 |
-| `core/text/mtsx/MtsxTextMate.kt` | 6697 | MT 样式与规则转 TextMate JSON 与主题色 |
+| `core/text/mtsx/MtsxTextMate.kt` | 7442 | MT 样式与规则转 TextMate JSON 与主题色 |
 | `core/text/StgxIconLoader.kt` | 1246 | STGX 图标加载 |
 | `core/text/StgxIcons.kt` | 3011 | STGX 图标 |
 | `core/text/StgxParser.kt` | 4569 | STGX 解析 |

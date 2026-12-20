@@ -250,7 +250,7 @@
 | `core/data/StartFolders.kt` | 1137 | Start-folder persistence |
 | `core/donate/Donation.kt` | 1366 | Donation wallet data |
 | `core/update/UpdateInstaller.kt` | 656 | Update package install |
-| `core/update/UpdateRepository.kt` | 13428 | GitHub Release check/download |
+| `core/update/UpdateRepository.kt` | 13429 | GitHub Release check/download |
 | `feature/update/ReleaseNotes.kt` | 5456 | Release-note language tabs and Markdown |
 | `feature/update/UpdatePage.kt` | 23212 | Update page |
 | `feature/update/UpdateDialog.kt` | 4773 | Automatic update prompt |
@@ -405,9 +405,9 @@
 | `core/text/GrammarCatalog.kt` | 4612 | Grammar catalog |
 | `core/text/MtsxLanguages.kt` | 1407 | MT grammar lookup for files and the language picker |
 | `core/text/mtsx/MtsxCatalog.kt` | 5578 | Two-pass loading of .mtsx assets into TextMate grammars |
-| `core/text/mtsx/MtsxGrammar.kt` | 28416 | Parsed grammar model with include and define resolution |
+| `core/text/mtsx/MtsxGrammar.kt` | 32005 | Parsed grammar model with include and define resolution |
 | `core/text/mtsx/MtsxParser.kt` | 17727 | .mtsx DSL parser |
-| `core/text/mtsx/MtsxTextMate.kt` | 6697 | MT styles and rules to TextMate JSON and token colors |
+| `core/text/mtsx/MtsxTextMate.kt` | 7442 | MT styles and rules to TextMate JSON and token colors |
 | `core/text/StgxIconLoader.kt` | 1246 | STGX icon loader |
 | `core/text/StgxIcons.kt` | 3011 | STGX icons |
 | `core/text/StgxParser.kt` | 4569 | STGX parser |

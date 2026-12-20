@@ -36,8 +36,8 @@
 
 ## 52.2 Updates
 
-### `core/update/UpdateRepository.kt` · 13428 B
-- Update: large downloads (4 MiB and up) use four parallel HTTP Range connections with progress aggregation; any range failure falls back to a single stream, and mirror/direct candidates are still retried.
+### `core/update/UpdateRepository.kt` · 13429 B
+- Update: large downloads (4 MiB and up) use 32 parallel HTTP Range connections with progress aggregation; any range failure falls back to a single stream, and mirror/direct candidates are still retried.
 - Update: mirror requests fall back to direct GitHub URLs when the mirror fails; `DEFAULT_MIRROR` is enabled by default through settings; downloads retry browser/API sources with a 256 KiB copy buffer.
 - Entry: checking and downloading from `UpdateViewModel`, plus the release page link read from `releasesUrl` by `UpdatePage`.
 - Flow (check): `latest(mirror)` requests `repos/disbishxb/Strata/releases/latest` with the GitHub JSON accept header and a `Strata/<versionName>` User-Agent, optionally prefixed by a mirror URL through `proxied`; a 404 throws `NoReleaseException`, other non-2xx throws an `IOException` with the status. The body is deserialized into the internal `GitHubRelease` (unknown keys ignored), assets without a name and any URL are dropped, and the result maps to `UpdateRelease`/`UpdateAsset`, with the tag standing in for a blank title.

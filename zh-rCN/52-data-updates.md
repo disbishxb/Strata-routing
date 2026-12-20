@@ -36,8 +36,8 @@
 
 ## 52.2 更新
 
-### `core/update/UpdateRepository.kt` · 13428 B
-- 更新：4 MiB 及以上的下载使用四条 HTTP Range 并行连接并汇总进度；Range 失败自动回退单流，仍保留镜像/直连来源重试。
+### `core/update/UpdateRepository.kt` · 13429 B
+- 更新：4 MiB 及以上的下载使用三十二条 HTTP Range 并行连接并汇总进度；Range 失败自动回退单流，仍保留镜像/直连来源重试。
 - 更新：镜像请求失败会回退到 GitHub 直连地址；设置中默认开启 `DEFAULT_MIRROR`；下载按浏览器/API 多来源重试，使用 256 KiB 复制缓冲。
 - 入口：`UpdateViewModel` 的检查与下载，`UpdatePage` 的“打开发布页”读 `releasesUrl`。
 - 流程（检查）：`latest(mirror)` 带 GitHub JSON 头与 `Strata/<版本名>` User-Agent 请求 `repos/disbishxb/Strata/releases/latest`，可选经 `proxied` 拼接镜像前缀；404 抛 `NoReleaseException`，其余非 2xx 抛带状态码的 `IOException`；响应按内部 `GitHubRelease` 反序列化（忽略未知键），过滤掉无名字或无任何下载地址的资产，映射为 `UpdateRelease` / `UpdateAsset`，标题为空时用 tag 兜底。
