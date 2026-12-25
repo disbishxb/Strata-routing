@@ -48,7 +48,7 @@
 | `core/model/DrawerBox.kt` | 1669 | 抽屉盒条目模型 |
 | `core/model/FileItem.kt` | 1535 | 文件条目模型 |
 | `core/model/Pane.kt` | 1283 | 三窗格枚举与模式，含可见性辅助 |
-| `core/model/Prefs.kt` | 3250 | 浏览/列表/远程等偏好模型 |
+| `core/model/Prefs.kt` | 3330 | 浏览/列表/远程等偏好模型 |
 | `core/model/Sort.kt` | 2567 | 排序模型 |
 | `core/model/UiDensity.kt` | 794 | UI 密度枚举 |
 | `core/open/IncomingFiles.kt` | 2654 | 外部文件 Uri 解析 |
@@ -73,7 +73,7 @@
 ## 3. 文件浏览器（详见 `20`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 60931 | 浏览器主屏：布局、手势、菜单与弹层装配 |
+| `feature/explorer/ExplorerScreen.kt` | 60200 | 浏览器主屏：布局、手势、菜单与弹层装配 |
 | `feature/explorer/ExplorerState.kt` | 7933 | 浏览器状态与 UI 模型 |
 | `feature/explorer/ExplorerViewModel.kt` | 94712 | 双窗格、目录加载与文件操作队列 |
 
@@ -88,11 +88,11 @@
 | `feature/explorer/components/FileRow.kt` | 29280 | 列表行与网格块 |
 | `feature/explorer/components/ItemActionSheet.kt` | 15318 | 条目动作面板 |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | 列表与网格可拖动滚动条 |
-| `feature/explorer/components/PaneColumn.kt` | 34405 | 单窗格：路径头、列表/网格、空态 |
+| `feature/explorer/components/PaneColumn.kt` | 34667 | 单窗格：路径头、列表/网格、空态 |
 | `feature/explorer/components/PaneTransferSlider.kt` | 6295 | 中间窗格复制/移动的目标滑块 |
 | `feature/explorer/components/TaskOverlay.kt` | 3373 | 任务进度浮层 |
 | `feature/explorer/components/ToolDialogs.kt` | 34807 | 压缩/解压/加密/链接/拆分/合并对话框 |
-| `feature/explorer/components/TransferDialog.kt` | 6091 | 复制移动冲突与改名冲突 |
+| `feature/explorer/components/TransferDialog.kt` | 7282 | 复制移动冲突与改名冲突 |
 | `feature/explorer/dnd/DragLayer.kt` | 12167 | 拖影层与边缘滚动 |
 | `feature/explorer/dnd/DropVisuals.kt` | 5188 | 放置区光晕与吸附时序 |
 | `feature/explorer/dnd/FileDrag.kt` | 11028 | 拖拽会话、命中判定与手势 |
@@ -233,9 +233,9 @@
 | `feature/settings/AppearancePage.kt` | 18684 | 外观设置页 |
 | `feature/settings/DrawerBoxPage.kt` | 6603 | 抽屉盒设置页 |
 | `feature/settings/SecurityPages.kt` | 13711 | 安全/保险库/语言设置页 |
-| `feature/settings/SettingsComponents.kt` | 19784 | 设置通用组件 |
-| `feature/settings/SettingsPages.kt` | 59042 | 各设置页集合 |
-| `feature/settings/SettingsScreen.kt` | 27584 | 设置首页与页面分发 |
+| `feature/settings/SettingsComponents.kt` | 19857 | 设置通用组件 |
+| `feature/settings/SettingsPages.kt` | 59791 | 各设置页集合 |
+| `feature/settings/SettingsScreen.kt` | 27805 | 设置首页与页面分发 |
 | `feature/settings/StartLocationPage.kt` | 8911 | 启动位置设置 |
 | `feature/settings/SupportPage.kt` | 9708 | 支持与捐赠页 |
 | `feature/settings/ToolbarPage.kt` | 19353 | 工具栏设置 |
@@ -247,7 +247,7 @@
 | `core/data/BackupLocations.kt` | 892 | 备份存放位置 |
 | `core/data/PasswordStore.kt` | 2038 | 密码记忆存储 |
 | `core/data/SettingsBackup.kt` | 4389 | 设置备份编解码 |
-| `core/data/SettingsRepository.kt` | 46448 | 设置读写与 DataStore |
+| `core/data/SettingsRepository.kt` | 46862 | 设置读写与 DataStore |
 | `core/data/StartFolders.kt` | 1305 | 启动目录持久化 |
 | `core/donate/Donation.kt` | 1366 | 捐赠钱包数据 |
 | `core/update/UpdateInstaller.kt` | 656 | 更新包安装 |

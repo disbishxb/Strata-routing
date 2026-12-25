@@ -6,7 +6,7 @@
 
 ## 52.1 设置模型与仓库
 
-### `core/data/SettingsRepository.kt` · 46448 B
+### `core/data/SettingsRepository.kt` · 46862 B
 - 入口：`MainActivity` 创建并收集 `settings` 流，`AppShell`、各 ViewModel、设置页与选择器 `PickerActivity` 拿到的是同一个仓库实例。
 - 存储：只有一份 Preferences DataStore（`strata_settings`）。`Keys` 用 `string/boolean/int/floatPreferencesKey` 定义全部键名，再登记进 `BOOLEANS`、`INTS`、`FLOATS`、`STRINGS` 四张清单，供备份按名反查类型；`PRIVATE`（插件固定、上次目录、阅读位置、应用锁与锁定延迟等）决定哪些键不导出，`HISTORY` 在 `PRIVATE` 基础上再加重命名历史、最近颜色、阅读书签，决定重置时保留哪些键。
 - 流程（读）：`read` 把 Preferences 逐键映射成 `StrataSettings`，缺失一律走兜底——排序按名称升序、目录优先、显示隐藏项、双窗格开启、回收站默认开启、安装前验签开、APK 命名 `{A}_{V}`、编辑器 14sp/4 空格、控制后端 AUTO；外观为 `SYSTEM`、动态色开、`TONAL_SPOT`、标准对比、文本 1f、圆角、圆角图标、触感开而音效关；列表为列表视图、缩略图与 APK 图标开、显示日期与大小、24 小时制、二进制单位、波斯历开；安全为空屏保护关、应用锁关、锁定立即、保险库 1 分钟。

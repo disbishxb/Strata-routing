@@ -11,7 +11,7 @@
 - Flow: it carries name, absolute path, directory flag, size, modified time, hidden flag, read/write capability (root access always counts as writable), symlink flag and `FileAccess`; `extension` is lowercased and empty for folders.
 - Output: the input for `FileKinds`, the sort comparators and `OpenResolver`; `access` decides whether later reads go through local, root or remote.
 
-### `core/model/Prefs.kt` · 3250 B
+### `core/model/Prefs.kt` · 3330 B
 - Entry: the settings repository reads and writes six groups — list, behavior, operations, backup, security, reader.
 - Flow: `ListPrefs` covers view mode, thumbnails, APK icons, date and size display, the 24-hour clock, units, extensions and the Persian calendar; `BehaviorPrefs` covers the start folder (with overrides for the left, middle and right pane), double-back-to-exit and icon-tap-selects; the rest cover conflicts, backup, security and reading.
 - Output: each settings page rewrites only its own group; the repository persists it.

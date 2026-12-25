@@ -6,7 +6,7 @@
 
 ## 50.1 Settings home and page dispatch
 
-### `feature/settings/SettingsScreen.kt` · 27584 B
+### `feature/settings/SettingsScreen.kt` · 27805 B
 - Entry: `AppShell.Screen()` calls it for `Route.Settings` and `Route.Customize(tab)`, passing the first settings snapshot, `SettingsRepository`, root state, the active folder, and back/open-vault callbacks; the customize route additionally passes `startPage`/`startTab` and lands directly on the matching toolbar tab.
 - Flow: `rememberSaveable` holds the current page and two `AnimatedVisibility` blocks fade between the home list and a subpage; when entered directly the back key goes to the outer callback, otherwise it clears the page first; one `when` maps the `SettingsPage` enum (20 entries, each with title, icon and a `Tint.PRIMARY`/`SECONDARY`/`TERTIARY`/`NEUTRAL` color) to its screen and injects `SettingsActions`, the start tab, recycle-bin, vault and root callbacks.
 - Flow: a non-empty query lists matching pages (filtering out pages a plugin hid through `isSettingsPageHidden`); an empty query puts `SupportCard` first, then entries in the three groups `settings_home_look`, `settings_home_files` and `settings_home_system`; each row's summary comes from `summary()`, e.g. theme + seed + text scale, view + density, bottom-bar and quick-action counts, or the left/right start locations.
@@ -14,7 +14,7 @@
 
 ## 50.2 General pages
 
-### `feature/settings/SettingsPages.kt` · 59042 B
+### `feature/settings/SettingsPages.kt` · 59791 B
 - Entry: dispatched page by page from `SettingsScreen`'s `when`; each page receives the settings snapshot, `SettingsActions` and a back callback, and only reads and renders, with subtitles and group titles taken from resources.
 - Flow: the list page reuses `ThemePreview` on top; its layout group sets `ViewMode`, `UiDensity` (via `setUiDensity`) and name wrapping, its files group covers hidden files, extensions, folders-first, `SortBy` and descending order, followed by thumbnail/APK-icon, date, size, `DateStyle`, `SizeUnits` and 24-hour groups; the behavior page offers the start-location entry (jumping to `StartLocationPage`), the pane mode stepper, double-back to exit, icon tap selects, and keep-screen-on during tasks.
 - Flow: the operations page sets `ConflictChoice` (ASK/KEEP_BOTH/OVERWRITE/SKIP with a `photo (1).jpg`-style example in the dialog), keep-modified-time, trash-by-default, the auto-clean interval in days (0 meaning never), an open-recycle-bin link, plus backup enable and timestamp; the reader sets only `ReaderTheme` and keep-screen-on and turns "forget reading spots" into a one-shot action that swaps itself for a done note; the editor parses themes from `assets/textmate/themes.json` with "follow app" first, reading the list once per visit and degrading to "follow app" only when parsing fails, then line numbers, pinned line numbers, current line, brackets, indent guides and whitespace, the typing group with `EditorPrefs.TAB_WIDTHS`, auto-indent, auto-close, word wrap and the symbol bar, and the scrolling group with sticky scroll, pinch zoom, cursor animation and keep-screen-on, with font size and tab width committed as integers.
@@ -67,7 +67,7 @@
 
 ## 50.5 Components
 
-### `feature/settings/SettingsComponents.kt` · 19784 B
+### `feature/settings/SettingsComponents.kt` · 19857 B
 - Entry: the scaffold and item vocabulary for every settings page.
 - Flow: `SettingsPageScaffold` wraps a collapsible `LargeFlexibleTopAppBar` (title, optional subtitle, actions, snackbar) around a vertically scrolling column; `SettingsGroup` collects items and slices them with `ListItemDefaults.segmentedShapes` into a segmented list with rounded first and last rows, optionally with a group title and footer, and an empty group renders nothing at all; the subtitle shows before collapsing and only the title remains after.
 - Flow: `switch`, `link`, `custom`, `choice`, `pick` and `slider` are group-scope extensions that all go through `SegmentedListItem` and `settingColors`; `ConnectedChoice` uses the connected `ToggleButton`s of `ButtonGroupDefaults` for single choice, `pick` opens a scrollable radio dialog, and `slider` commits only on release, optionally with a value label and a custom preview slot.

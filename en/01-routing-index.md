@@ -48,7 +48,7 @@
 | `core/model/DrawerBox.kt` | 1669 | Drawer-box entry model |
 | `core/model/FileItem.kt` | 1535 | File-item model |
 | `core/model/Pane.kt` | 1283 | Three pane enum and mode with visibility helpers |
-| `core/model/Prefs.kt` | 3250 | Browse/list/remote preference models |
+| `core/model/Prefs.kt` | 3330 | Browse/list/remote preference models |
 | `core/model/Sort.kt` | 2567 | Sort model |
 | `core/model/UiDensity.kt` | 794 | UI density enum |
 | `core/open/IncomingFiles.kt` | 2654 | External file Uri parsing |
@@ -73,7 +73,7 @@
 ## 3. Explorer (see `20`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 60931 | Explorer screen: layout, gestures, menus and dialogs |
+| `feature/explorer/ExplorerScreen.kt` | 60200 | Explorer screen: layout, gestures, menus and dialogs |
 | `feature/explorer/ExplorerState.kt` | 7933 | Explorer state and UI models |
 | `feature/explorer/ExplorerViewModel.kt` | 94712 | Dual panes, directory loading and operation queue |
 
@@ -88,11 +88,11 @@
 | `feature/explorer/components/FileRow.kt` | 29280 | List row and grid tile |
 | `feature/explorer/components/ItemActionSheet.kt` | 15318 | Item action sheet |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | Draggable list and grid scrollbars |
-| `feature/explorer/components/PaneColumn.kt` | 34405 | Single pane: header, list/grid, empty state |
+| `feature/explorer/components/PaneColumn.kt` | 34667 | Single pane: header, list/grid, empty state |
 | `feature/explorer/components/PaneTransferSlider.kt` | 6295 | Middle pane slide control for the copy/move target |
 | `feature/explorer/components/TaskOverlay.kt` | 3373 | Task progress overlay |
 | `feature/explorer/components/ToolDialogs.kt` | 34807 | Compress/extract/encrypt/link/split/merge dialogs |
-| `feature/explorer/components/TransferDialog.kt` | 6091 | Copy/move and rename conflicts |
+| `feature/explorer/components/TransferDialog.kt` | 7282 | Copy/move and rename conflicts |
 | `feature/explorer/dnd/DragLayer.kt` | 12167 | Drag ghost layer and edge scrolling |
 | `feature/explorer/dnd/DropVisuals.kt` | 5188 | Drop halo and spring timing |
 | `feature/explorer/dnd/FileDrag.kt` | 11028 | Drag session, hit-testing and gestures |
@@ -233,9 +233,9 @@
 | `feature/settings/AppearancePage.kt` | 18684 | Appearance page |
 | `feature/settings/DrawerBoxPage.kt` | 6603 | Drawer-box page |
 | `feature/settings/SecurityPages.kt` | 13711 | Security/vault/language pages |
-| `feature/settings/SettingsComponents.kt` | 19784 | Shared settings components |
-| `feature/settings/SettingsPages.kt` | 59042 | Settings pages collection |
-| `feature/settings/SettingsScreen.kt` | 27584 | Settings home and dispatch |
+| `feature/settings/SettingsComponents.kt` | 19857 | Shared settings components |
+| `feature/settings/SettingsPages.kt` | 59791 | Settings pages collection |
+| `feature/settings/SettingsScreen.kt` | 27805 | Settings home and dispatch |
 | `feature/settings/StartLocationPage.kt` | 8911 | Start-location page |
 | `feature/settings/SupportPage.kt` | 9708 | Support and donation page |
 | `feature/settings/ToolbarPage.kt` | 19353 | Toolbar settings |
@@ -247,7 +247,7 @@
 | `core/data/BackupLocations.kt` | 892 | Backup locations |
 | `core/data/PasswordStore.kt` | 2038 | Password memory store |
 | `core/data/SettingsBackup.kt` | 4389 | Settings backup codec |
-| `core/data/SettingsRepository.kt` | 46448 | Settings I/O and DataStore |
+| `core/data/SettingsRepository.kt` | 46862 | Settings I/O and DataStore |
 | `core/data/StartFolders.kt` | 1305 | Start-folder persistence |
 | `core/donate/Donation.kt` | 1366 | Donation wallet data |
 | `core/update/UpdateInstaller.kt` | 656 | Update package install |

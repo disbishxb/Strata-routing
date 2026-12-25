@@ -6,7 +6,7 @@
 
 ## 52.1 Settings model and repository
 
-### `core/data/SettingsRepository.kt` · 46448 B
+### `core/data/SettingsRepository.kt` · 46862 B
 - Entry: `MainActivity` creates the repository and collects the `settings` flow; `AppShell`, the view models, the settings pages and the `PickerActivity` picker all receive the same instance.
 - Storage: a single Preferences DataStore (`strata_settings`). `Keys` declares every key with `string/boolean/int/floatPreferencesKey` and registers them in the four lists `BOOLEANS`, `INTS`, `FLOATS` and `STRINGS`, so a backup can look a key up by name and type; `PRIVATE` (plugin pins, last folders, reading spots, app lock and its delays, and more) decides which keys are never exported, and `HISTORY` adds rename history, recent colors and reader marks on top of `PRIVATE` to decide what a reset keeps.
 - Flow (read): `read` maps Preferences key by key into `StrataSettings`, and every missing key falls back — sort by name ascending, folders first, hidden files shown, dual pane on, trash by default, verify before install on, APK name `{A}_{V}`, editor 14 sp / 4 spaces, control backend AUTO; appearance is `SYSTEM`, dynamic color on, `TONAL_SPOT`, standard contrast, text 1f, rounded corners, rounded icons, haptics on and sounds off; list is list view, thumbnails and APK icons on, date and size shown, 24-hour clock, binary units, Persian calendar on; security is secure screen off, app lock off, lock immediately, vault after one minute.
