@@ -16,6 +16,11 @@
 - 入口：libsu 的 `RootService` 在 root 进程实例化，`RootManager.bind` 发起绑定。
 - 产出：`onBind` 只返回 `FileSystemManager.getService()`，把 root 进程的文件系统服务暴露成 binder。
 
+### `core/root/RootShell.kt` · 3216 B
+- 入口：`ExplorerViewModel` 的 root 目录列表优先调用它，在 libsu 文件服务绑定失败时仍可浏览受限目录。
+- 流程：通过 `su -c` 执行 `stat` 循环，文件名用 base64 编码以避免空格和特殊字符问题，解析类型、大小与 mtime。
+- 产出：返回 `FileItem` 列表供目录导航；无 root 或路径不存在时返回 null。
+
 ### `core/root/RootCommands.kt` · 1376 B
 - 入口：`RootPosixApi` 拼命令时调用，`quote` 也供其他转义路径处复用。
 - 流程：`stat` 取十六进制类型与权限、属主、大小、mtime；`chmod` 把模式与 `PERMISSION_MASK` 相与后输出四位八进制；`chown`、`readlink` 直接拼路径。

@@ -133,7 +133,7 @@
 
 ## 40.5 APK UI
 
-### `feature/apk/ApkDialog.kt` · 29869 B
+### `feature/apk/ApkDialog.kt` · 29933 B
 - Entry: `AppShell` shows `ApkDialog(path, policy, actions)` on `OpenDialog.Apk`; `policy` is composed from root mode, install-with-root and verify-before-install, and `ApkDialogActions` callbacks all take (readable path, original path).
 - Flow: `LaunchedEffect(path)` loads and `LifecycleResumeEffect` refreshes the installed app on return; the body lists package, version, size, SDK, signature, protection, the installed version and jumpable paths.
 - Flow: the "functions" menu offers clone, sign, app info, DEX tools and icon extraction, plus launch/info/uninstall once installed; the main button switches between install, update and reinstall by `VersionRelation`; results go to `InstallResultDialog`, which offers a downgrade retry when `viaRoot`.

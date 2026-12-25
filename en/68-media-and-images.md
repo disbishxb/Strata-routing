@@ -31,7 +31,7 @@
 - Flow: `fitScale` is the smaller viewport/content ratio, `baseScale` is that ratio capped at 1 (small images are not enlarged), and `maxScale` is the larger of 8 and 4× fit. `doubleTapTarget` returns to the base scale when already zoomed, otherwise picks a target between fit and base×2.5 clamped to the maximum; `oriented` uses the display aspect to tell whether the picture is rotated 90°; `drawsDirectly` reads a 32-byte header and allows a full decode only for PNG/BMP/ICO or a non-animated WebP under 1M pixels.
 - Output: a set of pure functions plus percentage text, holding no state.
 
-### `core/media/MediaFiles.kt` · 2477 B
+### `core/media/MediaFiles.kt` · 2674 B
 - Entry: every component that hands a file to an in-process decoder (Coil, `BitmapFactory`, ExoPlayer, `FontInfoReader`) first gets a readable path here.
 - Flow: `readable` tries the original path; when unreadable it copies the content through `FileAccess` into `cacheDir` in 256 KB chunks, naming the copy after the original plus a path hash and reusing an existing non-empty copy; `shareCopy` targets sharing, creating a hash subdirectory, keeping the original file name and validating the copy against the `expectedSize` from the listing.
 - Output: a `File` this process can read; files under `Android/data` or `Android/obb` that neither a normal user nor root can read become previewable and shareable.

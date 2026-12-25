@@ -117,3 +117,11 @@
 | 回收站移入/还原/清理 | `90` · `RecycleBin.kt`、`RecycleBinScreen.kt`、`RecycleBinViewModel.kt` |
 | native JNI 表、Rust 模块 | `A0` · `native/src/`、`core/nativebridge/` |
 | Gradle、Manifest、资源与 CI | `A0` · 构建配置、`AndroidManifest.xml`、`res/`、`assets/` |
+## 9. 文件 API、任务与 SO 编辑器
+| 主题 | 去哪 |
+|---|---|
+| 文件 API 与按应用授权 | `95` · `StrataApiProvider.kt`、`ApiFileOps.kt`、`ApiPermissionBroker.kt`、`ApiPermissionActivity.kt`、`ApiPage.kt` |
+| 任务通知与取消 | `95` · `TaskNotifier.kt`；`20` · `ExplorerViewModel.kt` |
+| 更新下载续传与更新历史 | `95` · `UpdateDownloader.kt`、`UpdateHistoryPage.kt`；`52` · `UpdateViewModel.kt` |
+| Base64 | `95` · `Base64Tool.kt`、`Base64Dialog.kt`；`20` · `ExplorerViewModel.kt`、`ExplorerScreen.kt` |
+| SO 编辑器（仅仿照界面） | `95` · `ElfParser.kt`、`SoEditorScreen.kt`、`SoEditorViewModel.kt` |

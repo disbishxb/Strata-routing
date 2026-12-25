@@ -26,7 +26,7 @@
 - 列表：`FolderList` 用 `LazyColumn` 包在 `PullToRefreshBox` 里，首项是 `..` 的 `ParentRow`；滚动位置按目录记在 `scrollMemory`，进入新目录时按 `cameFrom` 预滚并闪一下来向条目；`reveal`/`revealSeq` 触发定位滚动加闪烁。`rememberDragLinks` 为每项生成 `DropLook`（目录给 `DropKind.FOLDER`）与 `start` 回调，后者按当前选中集决定拖动负载。
 - 网格与空态：`FolderGrid` 用 `LazyVerticalGrid(GridCells.Adaptive(92.dp))` 复刻同一套闪烁、滚动与拖拽逻辑，父目录项换成方形的 `ParentTile`；`EmptyFolder` 对受限的 `Android/data` 给出 `ExpressiveEmptyState` 加本应用私有目录入口（点击即打开），其余错误与空目录各用一套插画与色调。
 
-### `feature/explorer/components/ExplorerBottomBar.kt` · 19826 B
+### `feature/explorer/components/ExplorerBottomBar.kt` · 19956 B
 - 入口：`ExplorerScreen` 的 `bottomBar`，把选区数、前进/后退可用性、剪贴板计数与是否移动、窗格模式与是否中间窗格、远程/项目/保险库/回收站标记，以及 `browse`/`selection` 两套 `Zoned<Action>` 布局一起传入；回调集中为 `BottomBarActions`。
 - 流程：`FlexibleBottomAppBar` 内用 `AnimatedContent` 按 `selectionCount > 0` 在浏览态与选择态之间上下滑动切换；整条底栏还接住上滑手势，累计位移超过 48 dp 即打开书签。
 - 浏览态：按 `browse.zones[0]` 依次渲染按钮，粘贴按钮带角标且仅在剪贴板非空时出现，新建按钮弹 `ExpressiveMenu`；其余动作先过 `available(context)`；`zones[1]` 收进“更多”菜单并追加清空剪贴板与自定义工具栏。
@@ -39,7 +39,7 @@
 
 ## 22.2 菜单、对话框与浮层
 
-### `feature/explorer/components/ItemActionSheet.kt` · 15206 B
+### `feature/explorer/components/ItemActionSheet.kt` · 15318 B
 - 入口：长按条目后由 `ExplorerScreen` 以 `Dialog.ItemSheet` 打开，参数是条目、`ItemActions`、`smaliFolder` 与 `Zoned<SheetAction>` 布局。
 - 流程：先由条目属性合成 `SheetContext`（是否文件、是否本地、可编辑、可解包、APK、JAR、smali 目录、符号链接、保险库），再用 `available` 过滤两段布局；`SheetAction` 逐个映射为 `SheetEntry`（图标、文案、回调），已加密文件把加密切换为解密，非本地条目不给缩略图。
 - 产出：`ModalBottomSheet` 内是头部（图标或缩略图、名称、类型、大小、日期、可选调参按钮）、主操作横排、按 `SheetGroup` 分组的四列宫格，底部固定删除按钮；所有点击只回调 `ItemActions`，由 `ExplorerScreen` 转给 ViewModel 或打开器。
@@ -71,12 +71,12 @@
 - 流程：以 `PreviewKey(规则, 编号顺序, 倒序)` 为键，停顿 120 ms 后调用 `preview`；表单含查找/替换（多条默认 `{P}_{1}{S}`）、变量 chip（`{P}` `{S}` `{1}` `{z1}` `{T}` `{E}`）、正则开关，以及仅在替换文本用到日期变量时出现的日期格式框；下面选择编号顺序与倒序。有历史规则时右上角可展开最近用过的规则并一键回填。
 - 产出：全屏 `Dialog` 加 `Scaffold`，正文上半是 `Summary`（改动数、未变数、冲突数，出错或冲突时转错误色），下半是逐条“原→新”预览（无效、重复、已存在标红）；右上“重命名”仅在预览为最新且 `plan.canApply` 时可点，`onApply(plan, rule)` 交给 ViewModel 执行。`DialogSystemBarIcons` 让对话框的系统栏图标随明暗反转。
 
-### `feature/explorer/components/BookmarksSheet.kt` · 13366 B
+### `feature/explorer/components/BookmarksSheet.kt` · 14053 B
 - 入口：工具栏书签按钮，或底栏上滑；参数是 `List<Bookmark>` 与 `BookmarkActions`。
 - 流程：用 `Bookmarks.groups`/`inGroup` 按组分区，多组时插组头（默认组没有重命名与删除菜单）；每行点击打开，溢出菜单提供编辑、上移/下移（首末项隐藏）与删除；空列表显示 `ExpressiveEmptyState`，一个不带文字的带加号文件夹图标按钮打开系统 `ACTION_OPEN_DOCUMENT_TREE` 选择器以添加目录树书签，文字按钮把当前目录加为书签。目录树书签在 `BookmarkTrees.isAuthorized` 为假时以红字显示“需要重新授权目录”，点击该行改为请求目录树选择器（`onReauthorize`）而不是打开。
 - 产出：编辑用 `BookmarkEditDialog`（名称、路径、分组，`FlowRow` 提供已有分组 chip），删除与改分组名复用 `ConfirmDialog`、`InputDialog`；结果经 `onUpdate`/`onMove`/`onDelete`/`onRenameGroup`/`onDeleteGroup` 回到 ViewModel 持久化。
 
-### `feature/explorer/components/TaskOverlay.kt` · 1727 B
+### `feature/explorer/components/TaskOverlay.kt` · 3373 B
 - 入口：`ExplorerScreen`、回收站、应用、归档等页面在任务态非空时渲染，数据是 `TaskState`（标题、详情、进度、是否不确定）。
 - 流程：一个既不能取消也不能确认的 `AlertDialog`，标题为任务名，详情单行省略，进度用 `LinearWavyProgressIndicator`——不确定时走循环波浪，否则读 `fraction`。
 - 产出：纯只读进度浮层；任务的起始、完成与收起都在持有 `TaskState` 的 ViewModel 侧，宿主页面另按设置决定是否常亮屏幕。
@@ -95,7 +95,7 @@
 - 卡片：`GhostCard` 显示主条目图标与一行提示（多选显示数量、悬停目录显示目录名、整窗格提示“移到这里”），多选叠两张扇形偏转底板并在右上角放 `Cookie7Sided` 计数徽标；`GhostIcon` 用 `MorphPainter` 在 `Cookie9Sided` 与 `SoftBurst` 之间循环变形并旋转，减少动态时静止。
 - 边缘滚动与收尾：指针进入某窗格上下 72 dp 且朝边缘方向越过 24 dp 时，按比例每帧最多滚 16 dp，滚动后重新 `retarget`；落地动画在 460 ms（进目录）或 380 ms 后清空 `ghost` 与 `landing`。
 
-### `feature/explorer/dnd/DropVisuals.kt` · 5060 B
+### `feature/explorer/dnd/DropVisuals.kt` · 5188 B
 - 入口：`PaneColumn`、`FileRow`、`FileTile`、`ParentRow`/`ParentTile` 用 `DropLook` 描述自身是否为放置区、是否正被拖走、是否刚被吞入；`DropLook.NONE` 表示与拖拽无关。
 - 流程：`rememberDropAnimation` 把 `hovered` 转成 0→1 的悬停量（弹簧，减少动态时 `snap`），`gulp` 变化时把缩放弹到 1.34 再回弹，悬停且存在 `onSpringOpen` 时跑满 `SPRING_OPEN_MS` 的环形进度再回调打开；产出的 `DropAnimation` 携带悬停、环、吞入、旋转四个状态，供光晕与缩放在同一帧里组合。
 - 产出：`dropHaloBehind` 在组件背后画 `Circle→Cookie12Sided` 的变形光晕（按悬停量放大、0.28 透明度、慢速旋转），叠加环形进度弧，并按悬停与吞入量整体缩放；`DropHalo` 把光晕包在图标外，悬停过半时打上 `drop-target` 测试标签。

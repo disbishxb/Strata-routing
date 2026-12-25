@@ -8,9 +8,9 @@
 
 The installable `.strp` plugin package layer lives in `core/plugin/`; the external-APK file protocol remains for separate apps and code-plugin API types live in `plugin/api/`.
 
-### `core/plugin/PluginManifest.kt` · 8322 B
+### `core/plugin/PluginManifest.kt` · 8370 B
 - Entry: `PluginManifest.parse`, `PluginJson.strings/ui/actions` and the manifest/UI/action/operation models.
-- Flow: validates id, name, version, api, optional entry/minApp and every `preUninstall` operation (`delete`/`broadcast`/`start`); normalizes text keys to resource names and checks colors, limits, shortcut targets and open-handler types; unknown JSON fields are ignored.
+- Flow: validates id, name, version, api, required minApp (at least 20000 and not above the current version) and optional entry and every `preUninstall` operation (`delete`/`broadcast`/`start`); normalizes text keys to resource names and checks colors, limits, shortcut targets and open-handler types; unknown JSON fields are ignored.
 - Output: serialized models consumed by the store, runtime and UI.
 
 ### `core/plugin/PluginSignature.kt` · 5239 B
@@ -18,7 +18,7 @@ The installable `.strp` plugin package layer lives in `core/plugin/`; the extern
 - Flow: hashes every file except `signature.json` into sorted `<sha256>  <path>\n` lines; verifies the Ed25519 signature with BouncyCastle; classifies the key as the embedded official key or third-party; returns unsigned when the file is absent.
 - Output: `PluginSigner(kind/publicKey/fingerprint)`; the app only embeds the official public key and no secret.
 
-### `core/plugin/PluginStore.kt` · 17522 B
+### `core/plugin/PluginStore.kt` · 17495 B
 - Entry: `preview`, `install`, `uninstall`, `setEnabled`, `list`, `find` and `grammarsOwnedBy`.
 - Flow: extracts ZIPs with path/entry/size limits, locates the manifest at the root or a single top-level folder, reads manifests/configs and verifies the signature before install; pins the signer on replace and rejects a key change; writes `.plugin-meta`, injects the plugin id into bundled `.stgx` files copied to `stgx_extensions`, and removes owned grammars on disable/uninstall; uninstall calls the code hook and declared operations first, then deletes the plugin and plugin-data folders.
 - Output: `InstalledPlugin` lists/previews and plugin mutations; failures surface as `PluginException(PluginError)`.

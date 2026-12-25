@@ -121,19 +121,19 @@
 
 ## 62.5 数据库编辑器
 
-### `core/db/DatabaseEditor.kt` · 4287 B
+### `core/db/DatabaseEditor.kt` · 6644 B
 - 更新：DB 表在可用时带 rowid 列浏览，SQL 写结果会触发调用方写回路径。
 - 入口：`DbViewModel` 打开本地 `.db`/`.sqlite` 文件，所有表与 SQL 操作在 IO 线程执行。
 - 流程：`open` 按可写性选择读写或只读标志；`tables` 读 `sqlite_master`；`columns` 执行 `PRAGMA table_info`；`readTable` 先尝试 `SELECT rowid AS _rowid_, *`，WITHOUT ROWID 表退回普通 `SELECT *`；`query`/`execute` 返回最多 500 行或执行 `execSQL`；`updateRow`/`deleteRow` 按列名与 rowid 绑定值。
 - 产出：供数据库界面使用的 `DbTableInfo`、`DbColumn` 与 `DbResult`；标识符统一加引号。
 
-### `feature/db/DbViewModel.kt` · 8485 B
+### `feature/db/DbViewModel.kt` · 12642 B
 - 更新：受限或只读位置的数据库经 root/Shizuku 访问复制为可写缓存副本；行编辑、删除与写 SQL 通过特权访问写回原文件。
 - 入口：`DbEditorScreen` 在路由打开时调用 `load(path, rootEnabled)`。
 - 流程：不可读的数据库经 root 或 Shizuku 访问复制到 `cacheDir/db-editor` 并以只读打开；选中表后加载列与 200 行；`runSql` 执行 SQL 编辑框内容；`updateRow`/`deleteRow` 后重新加载当前表。
 - 产出：含表列表、当前表、结果网格、SQL 模式、只读标志与临时消息的 `DbUiState`。
 
-### `feature/db/DbEditorScreen.kt` · 13943 B
+### `feature/db/DbEditorScreen.kt` · 23592 B
 - 更新：DB 文件使用 `FileKind.DB` 数据库图标；编辑界面不变，仅在没有可写特权路径时标记只读。
 - 入口：`AppShell` 的 `Route.Db`；`OpenResolver` 将 `.db`、`.sqlite`、`.sqlite3`、`.db3` 文件交给它。
 - 流程：顶栏切换 SQL 模式与刷新；表列表使用 Expressive `ListItem` 行；结果网格为等宽字体表格并支持逐行横向滚动；点击含 rowid 的行打开编辑对话框并可删除；SQL 模式提供多行编辑、执行与结果网格。

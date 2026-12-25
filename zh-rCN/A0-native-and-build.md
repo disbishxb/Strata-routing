@@ -89,7 +89,7 @@
 - 流程：只写 `sdk.dir` 指向本机 Android SDK。
 - 产出：本机 SDK 路径（不入库的本地配置）。
 
-### `app/build.gradle.kts` · 10119 B
+### `app/build.gradle.kts` · 10570 B
 - 入口：`app` 模块构建。
 - 流程：配置 `namespace` / `applicationId` 为 `dev.cluvex.strata`，`compileSdk 37`、`minSdk 24`、`targetSdk 36`，版本号取 gradle.properties；若存在 `keystore.properties` 则创建 release 与 legacy29 签名配置；定义 debug、release、minified、legacy29 四种构建类型（legacy29 的 targetSdk 覆写为 29）；按 `strata.splitApks` 决定 ABI 分包；Java 17 与 desugaring；启用 Compose、BuildConfig、AIDL；设置打包排除项；注册 `cargoHostBuild` 供 JVM 测试构建宿主原生库，并给测试传 `java.library.path` 与 pdfium 路径；最后声明 Compose、Coil、SMB/SFTP/FTP/WebDAV、媒体播放、jadx/smali/apksig、BouncyCastle、编辑器、libsu/Shizuku/Dhizuku/Ackpine 等依赖。
 - 产出：APK 构建、签名、分包、测试与依赖组合。
@@ -99,7 +99,7 @@
 - 流程：集中声明 AGP、Kotlin、Compose BOM/Material3 Expressive、AndroidX、协程、序列化、Coil、压缩与网络库、apksig/BouncyCastle、Sora 编辑器、jadx/smali、libsu/Shizuku 等版本与坐标。
 - 产出：全模块共享的依赖版本来源。
 
-### `app/proguard-rules.pro` · 3177 B
+### `app/proguard-rules.pro` · 3284 B
 - 入口：release/minified 构建的 R8。
 - 流程：关闭第三方库缺失警告；保留序列化 Companion 与 serializer；保留 libsu root 服务、7z 编码器映射、apksig、BouncyCastle、jadx 插件、smali、dex2jar 等反射入口。
 - 产出：混淆后仍能运行的反射/序列化类。
@@ -111,7 +111,7 @@
 
 ## A0.4 Manifest 与组件
 
-### `AndroidManifest.xml` · 8745 B
+### `AndroidManifest.xml` · 9829 B
 - 入口：安装与系统组件解析。
 - 流程：声明存储、媒体读取、安装/卸载包、查询全部应用、网络与 Wi-Fi 状态、前台服务（specialUse / mediaPlayback）、通知、振动、唤醒锁、Termux 命令、组件启用/强停/挂起应用、已安装应用等权限；`queries` 声明 Termux、插件文件意图与文本处理；`application` 使用 `StrataApp`，开启大堆、RTL、语言列表、返回回调与新式主题，并保留 legacy 外部存储开关。
 - 组件：`MainActivity` 承担 LAUNCHER 与 VIEW（file/content + 常见 MIME）；`PickerActivity` 不导出；`PlaybackService` 导出为媒体会话服务；`ShareService` 为 specialUse 前台服务并带用途说明；注册安装结果与 Termux 结果接收器；提供 Shizuku、插件分享、FileProvider 三个 provider（各自权限与 authority）。

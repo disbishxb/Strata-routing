@@ -6,15 +6,15 @@
 
 ## 50.1 设置首页与页面分发
 
-### `feature/settings/SettingsScreen.kt` · 25465 B
+### `feature/settings/SettingsScreen.kt` · 27584 B
 - 入口：`AppShell.Screen()` 在 `Route.Settings` 与 `Route.Customize(tab)` 时调用，参数带首屏设置、`SettingsRepository`、root 状态、当前活动目录、返回与打开保险库回调；定制路由另传 `startPage`/`startTab`，直接落到工具栏页的对应标签。
-- 流程：`rememberSaveable` 持有当前页，两个 `AnimatedVisibility` 在首页与子页之间淡入淡出；直接进入时返回键交回外层，否则先清空当前页；一个 `when` 把 `SettingsPage` 枚举（18 项，各带标题、图标与 `Tint.PRIMARY`/`SECONDARY`/`TERTIARY`/`NEUTRAL` 色调）映射到具体页面，并注入 `SettingsActions`、起始标签页、回收站、保险库与 root 回调。
+- 流程：`rememberSaveable` 持有当前页，两个 `AnimatedVisibility` 在首页与子页之间淡入淡出；直接进入时返回键交回外层，否则先清空当前页；一个 `when` 把 `SettingsPage` 枚举（20 项，各带标题、图标与 `Tint.PRIMARY`/`SECONDARY`/`TERTIARY`/`NEUTRAL` 色调）映射到具体页面，并注入 `SettingsActions`、起始标签页、回收站、保险库与 root 回调。
 - 流程：首页搜索框非空时列出命中页（同时滤掉插件用 `isSettingsPageHidden` 隐藏的页），为空时先放 `SupportCard` 再按 `settings_home_look`、`settings_home_files`、`settings_home_system` 三组列入口；每行摘要由 `summary()` 按设置拼成，如主题 + 种子 + 文字比例、视图 + 密度、底栏与快捷按钮数、左右窗格起始位置。
 - 产出：全部写入经 `SettingsActions` 回到仓库（`editAppearance`/`editList`/`editBehavior`/`editOperations`/`editBackup`/`editSecurity`/`editEditor`/`editReader`/`editActions`，其余整体写入走 `run`），页面本身不碰存储也不缓存设置；搜索索引是“标题 + 页面名 + 关键词”并叠一份英文串，查询时折叠波斯语字符、去掉零宽连接符，逐词全部命中才返回，空结果给单独提示，命中项仍可继续进入原页面。
 
 ## 50.2 通用页面
 
-### `feature/settings/SettingsPages.kt` · 58239 B
+### `feature/settings/SettingsPages.kt` · 59042 B
 - 入口：`SettingsScreen` 的 `when` 逐页分发；每页接收设置快照、`SettingsActions` 与返回回调，只做取值与呈现，副标题与分组标题都取自资源。
 - 流程：列表页顶部复用 `ThemePreview`，布局组设 `ViewMode`、`UiDensity`（走 `setUiDensity`）与文件名换行，文件组管隐藏文件、扩展名、文件夹优先、`SortBy` 与降序，其后是缩略图/APK 图标组与日期、大小、`DateStyle`、`SizeUnits`、24 小时制组；行为页给启动位置入口（跳 `StartLocationPage`）、窗格模式步进卡、双击返回退出、点图标即选中与任务期间常亮。
 - 流程：操作页设 `ConflictChoice`（ASK/KEEP_BOTH/OVERWRITE/SKIP，对话框里带 `photo (1).jpg` 式示例）、保留修改时间、默认进回收站、自动清理天数（0 为从不）、打开回收站链接，以及备份开关与时间戳；阅读器只设 `ReaderTheme`、阅读常亮，并把“忘记阅读位置”做成一次性动作，触发后原地换成已完成的说明；编辑器主题从 `assets/textmate/themes.json` 解析且首项为跟随应用，清单只在进页时读一次、解析失败就退化为只有跟随应用，字号滑杆外还有行号、固定行号、当前行、括号、缩进参考与空白符，输入组管 `EditorPrefs.TAB_WIDTHS`、自动缩进、自动闭合、换行与符号栏，滚动组管粘性滚动、双指缩放、光标动画与常亮，字号与 Tab 宽度都按整数提交。
@@ -59,7 +59,7 @@
 - 流程：走同一个 `ZoneEditor`，容量不限，每行只给一个方向按钮（`MoveToInbox` 收纳或 `Outbox` 放回），拖动与按钮都会改布局，变更立即经 IO 协程写 `repo.setDrawerBox`，回写时用 pending 防止跳动，两组内都保留相对顺序，重置走同一条提交路径。
 - 产出：布局持久化并可一键恢复 `DrawerBoxEntry.defaults()`；`DrawerComponent` 各档（语言、命令、应用、取色、签名、插件、语法、抽屉盒）都有固定图标，空分组显示各自占位文案，抽屉据此生成工具链接。
 
-### `feature/settings/StartLocationPage.kt` · 5513 B
+### `feature/settings/StartLocationPage.kt` · 8911 B
 - 入口：行为页的“起始位置”链接进入，参数带当前活动目录。
 - 流程：左右窗格各一组，点开后在 `StartFolder.HOME`/`LAST`/`CUSTOM` 之间选择，选自定义时弹单行对话框填路径，可一键填入当前活动目录，选定即写回、没有独立的保存按钮；`applyPane` 分别写 `leftStart`/`leftPath` 与 `rightStart`/`rightPath`，路径留空时按自定义项显示。
 - 流程（窗格模式）：原先的双窗格开关改成 `SettingsGroupScope.stepper` 行——模式名在尾侧、下方叠着上下箭头，点击整行或箭头即经 `SettingsActions.paneMode` 在 SINGLE/DUAL/TRIPLE 间切换，值写进 DataStore 的 `pane_mode`，文件浏览器从设置流里取到新模式。

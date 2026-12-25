@@ -24,12 +24,12 @@
 - 流程：跳过无扩展名、`.txt` 与备份自身；按设置写成 `<名>.bak` 或带时间戳的后缀，经 `FileAccess` 复制并沿用修改时间。
 - 产出：备份文件或 null；`restore` 用临时名换回原名，把当前文件留成新备份。
 
-### `core/fs/FileOperations.kt` · 10450 B
+### `core/fs/FileOperations.kt` · 11860 B
 - 入口：浏览器的建目录、新建、改名、删除、复制、移动，改时间与各对话框的名称校验都调这里。
 - 流程：`validateName` 拦空名、`.`/`..`、`/`、NUL 与超 255 字节；`delete` 在 root 下合并成一次 `rm -rf`；`copy`/`move` 共用 `transfer` 处理冲突。
 - 产出：`Flow<OpProgress>` 的 `Running`（当前名、字节、项数）与 `Finished`（成功、失败、跳过、新建）。
 
-### `core/fs/FsUtil.kt` · 6990 B
+### `core/fs/FsUtil.kt` · 8068 B
 - 入口：`FileOperations`、`FileBackup`、`RemoteTransfers` 与各功能的复制逻辑都用这组纯文件工具。
 - 流程：`copyTree` 按 256 KiB 缓冲递归复制，两个本地通道间用 `FileChannel.transferTo` 不让字节过堆；`move` 同进程先改名；建软链退回 `Os.symlink`。
 - 产出：`uniqueName`/`uniqueSibling` 生成 `名字 (1).ext`，`isSameOrDescendant` 判嵌套，`exists` 兼容悬空软链。
@@ -46,7 +46,7 @@
 - 入口：`ArchiveReader` 读分卷包时把 `name.001`、`name.002`… 拼成一个通道。
 - 流程与产出：按编号找分卷直到缺号，逐卷开通道累计偏移，`read` 定位后只读到本卷末尾再跳卷；产出只读通道，解压器可当单一流用。
 
-### `core/fs/TopLevel.kt` · 889 B
+### `core/fs/TopLevel.kt` · 2476 B
 - 入口：`DirectoryLister` 的 `fallback`：浏览 `/` 且本地列举失败时调 `probe()`。
 - 流程与产出：按固定名单探测根目录条目，不存在也不是软链就跳过，目录读不到属性也补成大小 0；产出 `/` 的静态列表，非 root 也能看顶层。
 
@@ -129,7 +129,7 @@
 - 弹层与生命周期：编辑器按协议切默认端口与占位提示；回前台调 `checkModified` 弹上传或放弃；`onLocate` 参数未被使用。
 - 产出：连接管理与单会话浏览的完整界面，重活交给 `RemoteViewModel`。
 
-### `feature/remote/RemoteViewModel.kt` · 13198 B
+### `feature/remote/RemoteViewModel.kt` · 13349 B
 - 入口：`RemoteScreen` 用 `viewModel()` 取得，一个页面一个实例。
 - 流程：`connect` 缺密码置 `needsPassword`，否则在单并发 IO 上建实现类并列出初始路径；新指纹写回仓库，冲突转成 `hostKeyChange`。
 - 打开与回传：打开文件下到 `cacheDir/remote/<连接 id>` 并记下时间戳与长度；改过的副本进 `pendingUploads`，上传后刷新。
@@ -181,3 +181,8 @@
 
 ## 30.5 调用关系说明
 本地动作只有一个落点：`ExplorerViewModel` 选通道，`FileOperations` 只认 `FileAccess`，跨通道由 `FsUtil` 兜底。远程由 `RemoteSessions` 持连接、`RemoteTransfers` 搬运，`remote://` URI 让浏览器、选择器与保险库共用同一套模型。
+
+### `core/fs/LocalStat.kt` · 1230 B
+- 入口：`FileItem.of` 在本地访问时调用。
+- 流程：用一次 `Os.lstat` 取文件类型、大小和修改时间，符号链接再跟一次 stat；失败时回退到通用 `File` 路径。
+- 产出：供目录列表使用的 `FileItem`，减少每个条目多次系统调用。

@@ -26,7 +26,7 @@
 - List: `FolderList` puts a `LazyColumn` inside `PullToRefreshBox`, with a `ParentRow` for `..` as the first item; scroll positions are remembered per folder in `scrollMemory`, and entering a folder pre-scrolls to `cameFrom` and blinks that entry once; `reveal`/`revealSeq` trigger a scroll plus flash. `rememberDragLinks` gives each item a `DropLook` (folders get `DropKind.FOLDER`) and a `start` callback that derives the drag payload from the current selection.
 - Grid and empty state: `FolderGrid` reproduces the same flash, scroll and drag logic on a `LazyVerticalGrid(GridCells.Adaptive(92.dp))`, with a square `ParentTile` for the parent entry; `EmptyFolder` shows an `ExpressiveEmptyState` for the restricted `Android/data` case with this app's own folders as tappable entries, and separate art and tones for errors and genuinely empty folders.
 
-### `feature/explorer/components/ExplorerBottomBar.kt` · 19826 B
+### `feature/explorer/components/ExplorerBottomBar.kt` · 19956 B
 - Entry: the `bottomBar` of `ExplorerScreen`, receiving the selection count, back/forward availability, clipboard count and move flag, the pane mode and whether the active pane is the middle one, remote/project/vault/trash markers, and both the `browse` and `selection` `Zoned<Action>` layouts; callbacks are grouped into `BottomBarActions`.
 - Flow: inside a `FlexibleBottomAppBar`, an `AnimatedContent` slides between browse and selection mode on `selectionCount > 0`; the whole bar also catches an upward drag and opens bookmarks once the accumulated distance passes 48 dp.
 - Browse mode: buttons follow `browse.zones[0]`; the paste button is badged and only appears with a non-empty clipboard, the new-file button opens an `ExpressiveMenu`, and the rest are filtered by `available(context)`; `zones[1]` goes into the "more" menu together with clear-clipboard and customize-toolbar.
@@ -39,7 +39,7 @@
 
 ## 22.2 Menus, dialogs and overlays
 
-### `feature/explorer/components/ItemActionSheet.kt` · 15206 B
+### `feature/explorer/components/ItemActionSheet.kt` · 15318 B
 - Entry: opened by `ExplorerScreen` as `Dialog.ItemSheet` after a long-press, with the item, an `ItemActions`, `smaliFolder` and a `Zoned<SheetAction>` layout.
 - Flow: item properties are first folded into a `SheetContext` (file, local, editable, extractable, APK, JAR, smali folder, symlink, vault) and used with `available` to filter both layout segments; each `SheetAction` maps to a `SheetEntry` (icon, label, callback), encrypted files turn encrypt into decrypt, and non-local items skip the thumbnail.
 - Output: the `ModalBottomSheet` holds a header (icon or thumbnail, name, kind, size, date, optional customize button), a row of primary actions, four-column groups by `SheetGroup`, and a fixed delete button at the bottom; every tap only calls `ItemActions`, which `ExplorerScreen` forwards to the view model or an opener.
@@ -71,12 +71,12 @@
 - Flow: keyed by `PreviewKey(rule, order, descending)`, it calls `preview` after a 120 ms pause; the form has find/replace (defaulting to `{P}_{1}{S}` for multiple items), variable chips (`{P}` `{S}` `{1}` `{z1}` `{T}` `{E}`), a regex switch, and a date-pattern field that only appears when the replacement uses date variables; numbering order and reversing follow below. When history exists, the top bar can expand recent rules and refill the form in one tap.
 - Output: a full-screen `Dialog` plus `Scaffold`, with a `Summary` on top (changed, unchanged and conflict counts, turning to the error color on failure or conflict) and a per-item "old→new" preview below (invalid, duplicate and existing names in red); the top-bar rename is enabled only when the preview is current and `plan.canApply`, and `onApply(plan, rule)` hands the plan to the view model. `DialogSystemBarIcons` flips the dialog's system bar icons to match light or dark.
 
-### `feature/explorer/components/BookmarksSheet.kt` · 13366 B
+### `feature/explorer/components/BookmarksSheet.kt` · 14053 B
 - Entry: the bookmark button in the toolbar, or an upward swipe on the bottom bar; parameters are the `List<Bookmark>` and `BookmarkActions`.
 - Flow: sections come from `Bookmarks.groups`/`inGroup`, headers appear only with more than one group (the default group has no rename or delete menu); a row tap opens the bookmark, its overflow menu offers edit, move up/down (hidden at the ends) and delete; an empty list shows an `ExpressiveEmptyState`, a folder-plus icon button (no text) opens the system `ACTION_OPEN_DOCUMENT_TREE` picker to add a tree bookmark, and the text button adds the current folder. A tree bookmark row shows its supporting path in red plus the re-authorization hint when `BookmarkTrees.isAuthorized` is false, and tapping it requests the tree picker (`onReauthorize`) instead of opening.
 - Output: editing uses `BookmarkEditDialog` (name, path, group, with existing groups as `FlowRow` chips), while deletion and group rename reuse `ConfirmDialog` and `InputDialog`; results return through `onUpdate`/`onMove`/`onDelete`/`onRenameGroup`/`onDeleteGroup` to the view model for persistence.
 
-### `feature/explorer/components/TaskOverlay.kt` · 1727 B
+### `feature/explorer/components/TaskOverlay.kt` · 3373 B
 - Entry: rendered by `ExplorerScreen`, the recycle bin, apps and archive pages while a task state is present, with a `TaskState` (title, detail, fraction, indeterminate).
 - Flow: an `AlertDialog` that can neither be dismissed nor confirmed, titled with the task name, with a single-line elided detail and a `LinearWavyProgressIndicator` — looping when indeterminate, otherwise driven by `fraction`.
 - Output: a read-only progress overlay; starting, finishing and closing a task belong to the view model that owns `TaskState`, and the host page separately decides whether to keep the screen on.
@@ -95,7 +95,7 @@
 - Card: `GhostCard` shows the primary item's icon and a one-line hint (item count for multi-select, the folder name when hovering one, "move here" for a pane); multi-select stacks two fanned back plates and puts a `Cookie7Sided` count badge in the corner; `GhostIcon` morphs between `Cookie9Sided` and `SoftBurst` through `MorphPainter` and spins, standing still under reduced motion.
 - Edge scrolling and cleanup: when the pointer enters a pane's top or bottom 72 dp and moves 24 dp toward that edge, the list scrolls up to 16 dp per frame and `retarget` runs again; the landing animation clears `ghost` and `landing` after 460 ms (into a folder) or 380 ms.
 
-### `feature/explorer/dnd/DropVisuals.kt` · 5060 B
+### `feature/explorer/dnd/DropVisuals.kt` · 5188 B
 - Entry: `PaneColumn`, `FileRow`, `FileTile` and `ParentRow`/`ParentTile` describe themselves with a `DropLook` — whether they are a drop target, whether they are being dragged, and whether they were just swallowed; `DropLook.NONE` means the component has nothing to do with dragging.
 - Flow: `rememberDropAnimation` turns `hovered` into a 0→1 hover value (spring, `snap` under reduced motion), pops the scale to 1.34 and springs back when `gulp` changes, and while hovering with an `onSpringOpen` it runs a full `SPRING_OPEN_MS` ring before invoking the open callback; the resulting `DropAnimation` carries the hover, ring, gulp and spin states so the halo and scale compose in the same frame.
 - Output: `dropHaloBehind` draws a `Circle→Cookie12Sided` morphing halo behind the component (growing with hover, at 0.28 alpha, slowly spinning), overlays a ring arc and scales by the hover and gulp values; `DropHalo` wraps the halo around an icon and tags the element `drop-target` once hover passes halfway.

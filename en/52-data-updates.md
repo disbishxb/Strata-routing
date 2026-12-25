@@ -6,7 +6,7 @@
 
 ## 52.1 Settings model and repository
 
-### `core/data/SettingsRepository.kt` · 44045 B
+### `core/data/SettingsRepository.kt` · 46448 B
 - Entry: `MainActivity` creates the repository and collects the `settings` flow; `AppShell`, the view models, the settings pages and the `PickerActivity` picker all receive the same instance.
 - Storage: a single Preferences DataStore (`strata_settings`). `Keys` declares every key with `string/boolean/int/floatPreferencesKey` and registers them in the four lists `BOOLEANS`, `INTS`, `FLOATS` and `STRINGS`, so a backup can look a key up by name and type; `PRIVATE` (plugin pins, last folders, reading spots, app lock and its delays, and more) decides which keys are never exported, and `HISTORY` adds rename history, recent colors and reader marks on top of `PRIVATE` to decide what a reset keeps.
 - Flow (read): `read` maps Preferences key by key into `StrataSettings`, and every missing key falls back — sort by name ascending, folders first, hidden files shown, dual pane on, trash by default, verify before install on, APK name `{A}_{V}`, editor 14 sp / 4 spaces, control backend AUTO; appearance is `SYSTEM`, dynamic color on, `TONAL_SPOT`, standard contrast, text 1f, rounded corners, rounded icons, haptics on and sounds off; list is list view, thumbnails and APK icons on, date and size shown, 24-hour clock, binary units, Persian calendar on; security is secure screen off, app lock off, lock immediately, vault after one minute.
@@ -24,7 +24,7 @@
 - Flow: `exportFolder` uses the current folder only when it is non-blank, not remote and writable, otherwise falls back to `Download/Strata`; `isBackup` accepts only the `strata-settings` prefix with a `.json` suffix.
 - Output: `find` de-duplicates folders by canonical path, lists files between 1 B and 1 MiB and sorts them newest first; `MAX_BYTES` is also the read limit.
 
-### `core/data/StartFolders.kt` · 1137 B
+### `core/data/StartFolders.kt` · 1305 B
 - Entry: `ExplorerViewModel` resolves the starting folders of both panes from `behavior` and `lastFolders` at startup.
 - Flow: `resolve` checks the per-pane setting (`leftStart` / `rightStart`) first and only then the global `startFolder`; `HOME` means the root path, `LAST` the recorded folder, `CUSTOM` the configured path; `usable` accepts only paths starting with `/` and free of NUL, trims trailing slashes, turns an empty string into `/` and falls back to the root otherwise.
 - Output: a `Pair(left, right)`; `ExplorerViewModel` navigates to it first and writes the actual paths back through `setLastFolders` with an 800 ms debounce.
@@ -36,8 +36,8 @@
 
 ## 52.2 Updates
 
-### `core/update/UpdateRepository.kt` · 13429 B
-- Update: large downloads (4 MiB and up) use 32 parallel HTTP Range connections with progress aggregation; any range failure falls back to a single stream, and mirror/direct candidates are still retried.
+### `core/update/UpdateRepository.kt` · 6893 B
+- Update: downloads are handled by `UpdateDownloader` with single-stream HTTP Range resumption; `history` loads releases for the update history page.
 - Update: mirror requests fall back to direct GitHub URLs when the mirror fails; `DEFAULT_MIRROR` is enabled by default through settings; downloads retry browser/API sources with a 256 KiB copy buffer.
 - Entry: checking and downloading from `UpdateViewModel`, plus the release page link read from `releasesUrl` by `UpdatePage`.
 - Flow (check): `latest(mirror)` requests `repos/disbishxb/Strata/releases/latest` with the GitHub JSON accept header and a `Strata/<versionName>` User-Agent, optionally prefixed by a mirror URL through `proxied`; a 404 throws `NoReleaseException`, other non-2xx throws an `IOException` with the status. The body is deserialized into the internal `GitHubRelease` (unknown keys ignored), assets without a name and any URL are dropped, and the result maps to `UpdateRelease`/`UpdateAsset`, with the tag standing in for a blank title.
@@ -49,14 +49,14 @@
 - Flow: turns the file into a content Uri through `${packageName}.fileprovider` and hands it to the system installer with `ACTION_VIEW`, the APK MIME type, a read-permission flag and a new-task flag.
 - Output: a `Boolean` for whether the installer could be launched; the actual confirmation belongs to the system, and failure returns false silently.
 
-### `feature/update/UpdateViewModel.kt` · 4870 B
+### `feature/update/UpdateViewModel.kt` · 6768 B
 - Update: automatic update prompts now use the app-entry check and remain dismissible; mirrors are passed into check and download calls.
 - Entry: `AppShell` calls `autoCheck(mirror)` once per process when automatic checking is enabled; `UpdatePage` and its manual refresh call `check(mirror)`.
 - Flow (check): `autoCheck` ignores repeated calls and then runs a check with `auto = true`; `check` returns immediately while checking/downloading, otherwise cancels the previous job and resets state. On success `isNewer` decides which release to keep; `autoPrompt` becomes true for a newer release found by `autoCheck`, so `AppShell` can show `UpdateDialog`. `NoReleaseException` maps to the no-release state and other errors store `message` or the exception class name.
 - Flow (download): `download(mirror)` picks the asset with `Build.SUPPORTED_ABIS`, reporting `update_no_apk` when none exists; the file goes to `cacheDir/updates`, progress lands in `progress`, and success sets `installFile`; `claimAutoDownload` limits automatic download of a version to once per process.
 - Output: `UpdateUiState` (checking, release, upToDate, noRelease, checkError, downloading, progress, installFile, downloadError, autoPrompt) drives the page and dialog; `dismissPrompt` lowers `autoPrompt`; `consumeInstall` clears the install file and `installFailed` swaps in the install-failure message.
 
-### `feature/update/UpdatePage.kt` · 23212 B
+### `feature/update/UpdatePage.kt` · 24492 B
 - Update: release notes render through the shared `ReleaseNotes` composable with native Markdown, a blue language selector and reduced heading sizes; settings keeps the language row fixed above a 360 dp card whose content scrolls independently.
 - Update: mirror switches default to on; the check and download mirror selectors follow the new defaults and mirror fallback behavior.
 - Entry: the `SettingsPage.UPDATE` route with a back callback.
@@ -68,7 +68,7 @@
 - Flow: parses the release body's `<a id="...">` anchors and its language-link block, displays a blue horizontal language selector, and renders only the selected language section with the native Markdown renderer. Headings use capped Material 3 typography, links use the blue underlined style, and bodies without language anchors fall back to rendering the whole text.
 - Output: scroll-neutral release-note content that participates in the parent page or dialog scroll.
 
-### `feature/update/UpdateDialog.kt` · 4773 B
+### `feature/update/UpdateDialog.kt` · 5623 B
 - Update: the dialog uses a custom full-width Dialog at 88% of screen height with `ReleaseNotes`, native Markdown scrolling, blue language switching and always-visible action buttons; the WebView was removed.
 - Entry: `AppShell` renders it while `updateUi.autoPrompt` is true and a release exists after the app-entry check.
 - Flow: the alert shows the new tag, release title and `ReleaseNotes` Markdown with language switching, plus download progress or error; the confirm action starts the download with the configured download mirror and the dismiss action calls `dismissPrompt`.

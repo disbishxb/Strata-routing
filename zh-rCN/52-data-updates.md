@@ -6,7 +6,7 @@
 
 ## 52.1 设置模型与仓库
 
-### `core/data/SettingsRepository.kt` · 44045 B
+### `core/data/SettingsRepository.kt` · 46448 B
 - 入口：`MainActivity` 创建并收集 `settings` 流，`AppShell`、各 ViewModel、设置页与选择器 `PickerActivity` 拿到的是同一个仓库实例。
 - 存储：只有一份 Preferences DataStore（`strata_settings`）。`Keys` 用 `string/boolean/int/floatPreferencesKey` 定义全部键名，再登记进 `BOOLEANS`、`INTS`、`FLOATS`、`STRINGS` 四张清单，供备份按名反查类型；`PRIVATE`（插件固定、上次目录、阅读位置、应用锁与锁定延迟等）决定哪些键不导出，`HISTORY` 在 `PRIVATE` 基础上再加重命名历史、最近颜色、阅读书签，决定重置时保留哪些键。
 - 流程（读）：`read` 把 Preferences 逐键映射成 `StrataSettings`，缺失一律走兜底——排序按名称升序、目录优先、显示隐藏项、双窗格开启、回收站默认开启、安装前验签开、APK 命名 `{A}_{V}`、编辑器 14sp/4 空格、控制后端 AUTO；外观为 `SYSTEM`、动态色开、`TONAL_SPOT`、标准对比、文本 1f、圆角、圆角图标、触感开而音效关；列表为列表视图、缩略图与 APK 图标开、显示日期与大小、24 小时制、二进制单位、波斯历开；安全为空屏保护关、应用锁关、锁定立即、保险库 1 分钟。
@@ -24,7 +24,7 @@
 - 流程：`exportFolder` 取当前浏览目录，非空、非远程且可写才用它，否则退回 `Download/Strata`；`isBackup` 只认 `strata-settings` 前缀加 `.json` 后缀。
 - 产出：`find` 按规范路径去重目录后，列出 1 B–1 MiB 的备份文件并按修改时间倒序；`MAX_BYTES` 同时是读取上限。
 
-### `core/data/StartFolders.kt` · 1137 B
+### `core/data/StartFolders.kt` · 1305 B
 - 入口：`ExplorerViewModel` 启动时结合 `behavior` 与 `lastFolders` 求左右窗格起始目录。
 - 流程：`resolve` 对每个窗格先看专属设置（`leftStart` / `rightStart`），为空才落到全局 `startFolder`；`HOME` 用根路径，`LAST` 用上次记录，`CUSTOM` 用配置路径；`usable` 只接受 `/` 开头且不含 NUL 的路径，去掉尾部斜杠，空串归为 `/`，不合格回退根路径。
 - 产出：`Pair(left, right)`；`ExplorerViewModel` 用它做初次导航，再以 800 ms 防抖把实际路径写回 `setLastFolders`。
@@ -36,8 +36,8 @@
 
 ## 52.2 更新
 
-### `core/update/UpdateRepository.kt` · 13429 B
-- 更新：4 MiB 及以上的下载使用三十二条 HTTP Range 并行连接并汇总进度；Range 失败自动回退单流，仍保留镜像/直连来源重试。
+### `core/update/UpdateRepository.kt` · 6893 B
+- 更新：下载改由 `UpdateDownloader` 单流完成并支持 Range 断点续传；`history` 拉取发布列表供更新历史页使用。
 - 更新：镜像请求失败会回退到 GitHub 直连地址；设置中默认开启 `DEFAULT_MIRROR`；下载按浏览器/API 多来源重试，使用 256 KiB 复制缓冲。
 - 入口：`UpdateViewModel` 的检查与下载，`UpdatePage` 的“打开发布页”读 `releasesUrl`。
 - 流程（检查）：`latest(mirror)` 带 GitHub JSON 头与 `Strata/<版本名>` User-Agent 请求 `repos/disbishxb/Strata/releases/latest`，可选经 `proxied` 拼接镜像前缀；404 抛 `NoReleaseException`，其余非 2xx 抛带状态码的 `IOException`；响应按内部 `GitHubRelease` 反序列化（忽略未知键），过滤掉无名字或无任何下载地址的资产，映射为 `UpdateRelease` / `UpdateAsset`，标题为空时用 tag 兜底。
@@ -49,14 +49,14 @@
 - 流程：用 `${packageName}.fileprovider` 把文件换成 content Uri，套 `ACTION_VIEW`、APK 的 MIME、读权限与新任务标志，交给系统安装器。
 - 产出：`Boolean` 表示能否唤起安装界面；真正的安装确认由系统完成，失败静默返回 false。
 
-### `feature/update/UpdateViewModel.kt` · 4870 B
+### `feature/update/UpdateViewModel.kt` · 6768 B
 - 更新：自动更新提示使用进入 app 的检查并支持关闭；检查与下载调用都会传入镜像地址。
 - 入口：自动检查开启时 `AppShell` 每个进程调用一次 `autoCheck(mirror)`；`UpdatePage` 与手动刷新调用 `check(mirror)`。
 - 流程（检查）：`autoCheck` 忽略重复调用，再以 `auto = true` 执行检查；`check` 在检查或下载进行中直接返回，否则取消旧任务并重置状态；成功后用 `isNewer` 判定保留哪个 release，`autoCheck` 发现更新版本时把 `autoPrompt` 置真，供 `AppShell` 显示 `UpdateDialog`；`NoReleaseException` 映射为无发布，其余错误存 `message` 或异常类名。
 - 流程（下载）：`download(mirror)` 以 `Build.SUPPORTED_ABIS` 选资产，没有 APK 直接给 `update_no_apk`；文件落在 `cacheDir/updates`，进度写入 `progress`，成功后置 `installFile`；`claimAutoDownload` 保证同一版本在一个进程内只自动下载一次。
 - 产出：`UpdateUiState`（checking、release、upToDate、noRelease、checkError、downloading、progress、installFile、downloadError、autoPrompt）驱动页面与弹窗；`dismissPrompt` 关闭提示；`consumeInstall` 清掉安装文件，`installFailed` 换成安装失败文案。
 
-### `feature/update/UpdatePage.kt` · 23212 B
+### `feature/update/UpdatePage.kt` · 24492 B
 - 更新：更新说明改用共享的 `ReleaseNotes` 组件，使用原生 Markdown、蓝色语言选择器和较小的标题；设置页固定语言行，并将内容放在 360 dp 高的框内独立滚动。
 - 更新：镜像开关默认开启；检查与下载镜像选择器沿用新的默认值与镜像回退行为。
 - 入口：设置页的 `SettingsPage.UPDATE` 路由，带返回回调。
@@ -68,7 +68,7 @@
 - 流程：解析 release 正文中的 `<a id="...">` 锚点和顶部语言链接，显示蓝色横向语言选择器，只用原生 Markdown 渲染当前语言段落；标题使用收窄的 Material 3 字号，链接使用蓝色下划线样式，没有语言锚点时回退为渲染全文。
 - 产出：不自行滚动的发行说明内容，由父页面或弹窗负责滚动。
 
-### `feature/update/UpdateDialog.kt` · 4773 B
+### `feature/update/UpdateDialog.kt` · 5623 B
 - 更新：弹窗改为自定义全宽 Dialog、高度占屏幕 88%，使用 `ReleaseNotes` 原生 Markdown 滚动、蓝色语言切换且操作按钮始终可见；移除 WebView。
 - 入口：进入 app 检查完成后，`AppShell` 在 `updateUi.autoPrompt` 为真且存在 release 时渲染。
 - 流程：弹窗显示新 tag、发行标题与带语言切换的 `ReleaseNotes` Markdown 说明，以及下载进度或错误；确认按钮使用已配置的下载镜像开始下载，取消按钮调用 `dismissPrompt`。

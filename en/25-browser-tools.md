@@ -21,7 +21,7 @@
 - Flow: it reads `EXTRA_MODE`/`EXTRA_MIME`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`, takes the first settings frame with a 500 ms timeout, provides density and settings inside `StrataTheme`, and mounts a `PickerScreen` driven by the shared `ExplorerViewModel`; without a start path it falls back to the external-storage root, then to `filesDir`.
 - Output: `finishWith` drops blank entries and returns `EXTRA_PATHS`; outside directory mode it also builds `EXTRA_URIS` through `FileProvider`, with read/write grants and `ClipData`.
 
-### `feature/picker/PickerScreen.kt` · 25757 B
+### `feature/picker/PickerScreen.kt` · 25999 B
 - Entry: `PickerActivity`'s `setContent`, with the mode, start path, suggested name, MIME filter and cancel/pick callbacks.
 - Flow: it reuses the explorer's visible-item filtering, sorting, bookmarks, creation and back/forward history, hides files that do not match the requested MIME (including `type/*`), and points both panes at the start folder (remote paths kept verbatim). Tapping a file branches by mode: single-file returns it, multi-select toggles it, directory and save modes ignore it.
 - Flow: the bottom primary button follows the mode — `FILES` shows the selected count and list, `DIRECTORY` returns the current folder, `SAVE` opens `SaveFileDialog`, which rejects blank names, `.`, `..` and separators, asks before overwriting an existing file, and refuses remote folders.
@@ -158,12 +158,12 @@
 
 ## 25.9 Bookmarks, checksums and the documents provider
 
-### `core/bookmarks/Bookmarks.kt` · 4308 B
+### `core/bookmarks/Bookmarks.kt` · 4357 B
 - Entry: `ExplorerViewModel`'s add/edit/remove/move and group operations, all pure functions.
 - Flow: `normalize` strips trailing slashes and maps empty to `/`; `add` skips existing paths; `update` rejects blank names and paths already used elsewhere, and moves an entry to the end when it changes group; `move` reorders within a group, `deleteGroup` returns members to the default group. `encode`/`decode` use lenient JSON, normalizing and deduplicating by path.
 - Output: a new list plus a failure `Result`; `Bookmark(name, path, group, treeUri)` is the persisted unit, and edits preserve `treeUri`.
 
-### `core/bookmarks/BookmarkTrees.kt` · 4257 B
+### `core/bookmarks/BookmarkTrees.kt` · 4499 B
 - Entry: bookmark row authorization checks, the folder-plus tree picker, restored bookmarks and `ExplorerViewModel.openBookmark`.
 - Flow: `isAuthorized` checks `ContentResolver.persistedUriPermissions` for read access; `takePermission` persists read/write (falling back to read); `connectionFor` reuses a SAF connection by tree URI or updates/creates one with the default label; `bookmarkFor` returns a bookmark whose `path` is the connection's root and whose `treeUri` is the tree URI.
 - Output: a saved SAF connection plus a `Bookmark` with `treeUri`; missing permission leaves the bookmark visible with a re-authorization hint.

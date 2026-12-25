@@ -6,7 +6,7 @@
 
 ## 80.1 Editor
 
-### `feature/editor/TextEditorScreen.kt` · 53121 B
+### `feature/editor/TextEditorScreen.kt` · 53256 B
 - Update: vertical/horizontal progress bars only appear when that axis has a scroll range; their thumbs can be dragged to scroll, and indicator visibility is driven by the live scroll state.
 - Update: the statistics bar sits directly below the top bar and is clickable (opening a file-information dialog); the file name is shown in that bar instead of the top-bar title. The editor keeps its symbol bar, adds scroll progress bars, and offers the preview action for HTML files as well as Markdown.
 - Entry: assembled by `AppShell` for `Route.Editor(path)`, injected with the path, root switch, `EditorPrefs` and a write-back callback; the "Edit" action of the Markdown preview pushes the same route, and opening a `.md` file also carries a "Preview" callback.

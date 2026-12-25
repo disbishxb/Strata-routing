@@ -34,6 +34,7 @@
 | `72-plugins-and-sharing.md` | 插件清单/运行时/安装/运行，局域网 FTP 与 HTTP 分享 |
 | `80-editor-and-markdown.md` | 文本编辑器、语法管理、编码/分页、Markdown 查看 |
 | `90-vault-and-trash.md` | 保险库、回收站 |
+| `95-api-tasks-so.md` | 文件 API、任务通知、更新历史、Base64 与 SO 编辑器 |
 | `A0-native-and-build.md` | `native/`、Gradle 构建、Manifest、资源与 AIDL |
 
 ## 4. 怎么查

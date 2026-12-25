@@ -31,7 +31,7 @@
 - 流程：`fitScale` 取视口与内容宽高比的最小值，`baseScale` 取它与 1 的较小值（小图不放大），`maxScale` 取 8 与 fit 的 4 倍中的较大值；`doubleTapTarget` 在已放大时回到底图比例，否则在 fit 与 base×2.5 间取目标并夹到上限；`oriented` 用显示区比例判断画面是否被旋转 90°；`drawsDirectly` 读 32 字节文件头，仅 PNG/BMP/ICO 或非动图 WebP 且像素数不超过 1M 时允许整图解码。
 - 产出：一组纯函数与百分比文案，不持有状态。
 
-### `core/media/MediaFiles.kt` · 2477 B
+### `core/media/MediaFiles.kt` · 2674 B
 - 入口：所有把文件交给本进程解码的组件（Coil、`BitmapFactory`、ExoPlayer、`FontInfoReader`）先经它取可读路径。
 - 流程：`readable` 先试原路径；读不到就用 `FileAccess` 按 256 KB 块拷进 `cacheDir`，文件名是原名加路径哈希，已存在且非空即复用；`shareCopy` 面向分享，按路径哈希建子目录并保留原文件名，用列表给出的 `expectedSize` 校验副本。
 - 产出：本进程可读的 `File`；`Android/data`、`Android/obb` 下普通用户和 root 都读不到的文件由此可预览、可分享。

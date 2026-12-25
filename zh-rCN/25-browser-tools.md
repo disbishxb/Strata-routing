@@ -21,7 +21,7 @@
 - 流程：读 `EXTRA_MODE`/`EXTRA_MIME`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`，用 500 ms 超时取首帧设置，在 `StrataTheme` 内提供密度与设置并挂载复用 `ExplorerViewModel` 的 `PickerScreen`；无起始路径时退回外部存储根，再退回 `filesDir`。
 - 产出：`finishWith` 过滤空串回传 `EXTRA_PATHS`；非目录模式再用 `FileProvider` 生成 `EXTRA_URIS`，附带读写授权与 `ClipData`。
 
-### `feature/picker/PickerScreen.kt` · 25757 B
+### `feature/picker/PickerScreen.kt` · 25999 B
 - 入口：`PickerActivity` 的 `setContent`，参数为模式、起始路径、建议名、MIME 过滤与取消/选中回调。
 - 流程：沿用浏览器的可见项过滤、排序、书签、新建与前进后退，并按请求的 MIME（支持 `type/*`）隐藏不匹配文件；进入时把左右窗格都定位到起始目录（远端路径原样保留）。点击文件按模式分流：单文件直接回传、多选切换选中、目录与保存模式忽略。
 - 流程：底栏主按钮随模式变化——`FILES` 给选中数与列表、`DIRECTORY` 回传当前目录、`SAVE` 打开 `SaveFileDialog`，后者校验空名、`.`、`..` 与分隔符，已存在时先确认覆盖，远端目录直接报错。
@@ -158,12 +158,12 @@
 
 ## 25.9 书签、校验和与文档提供者
 
-### `core/bookmarks/Bookmarks.kt` · 4308 B
+### `core/bookmarks/Bookmarks.kt` · 4357 B
 - 入口：`ExplorerViewModel` 的书签增删改移与分组操作，全为纯函数。
 - 流程：`normalize` 去尾斜杠、空串归一成 `/`；`add` 跳过已存在路径；`update` 校验空名与撞路径，换组时把条目移到末尾；`move` 只在同组换位，`deleteGroup` 把成员退回默认组。`encode`/`decode` 用宽松 JSON，解码后归一化并按路径去重。
 - 产出：新列表与错误 `Result`；`Bookmark(name, path, group, treeUri)` 是持久化单元，编辑时保留 `treeUri`。
 
-### `core/bookmarks/BookmarkTrees.kt` · 4257 B
+### `core/bookmarks/BookmarkTrees.kt` · 4499 B
 - 入口：书签行授权检查、带加号文件夹的目录树选择、备份还原的书签以及 `ExplorerViewModel.openBookmark`。
 - 流程：`isAuthorized` 检查 `ContentResolver.persistedUriPermissions` 是否拥有读权限；`takePermission` 持久化读写权限（失败时退回只读）；`connectionFor` 按目录树 URI 复用 SAF 连接，否则更新或新建连接并取默认名称；`bookmarkFor` 返回 `path` 为连接根路径、`treeUri` 为目录树 URI 的书签。
 - 产出：保存的 SAF 连接与带 `treeUri` 的 `Bookmark`；权限缺失时书签仍显示，并提示重新授权。

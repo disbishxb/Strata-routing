@@ -16,6 +16,11 @@
 - Entry: libsu's `RootService` instantiates it inside the root process, triggered by `RootManager.bind`.
 - Output: `onBind` only returns `FileSystemManager.getService()`, exposing the root process's file-system service as a binder.
 
+### `core/root/RootShell.kt` · 3216 B
+- Entry: `ExplorerViewModel`'s root directory listing calls it first, so restricted folders remain browsable even when the libsu file service fails to bind.
+- Flow: runs a `stat` loop through `su -c`, base64-encodes file names to survive spaces and special characters, and parses type, size and mtime.
+- Output: returns a `FileItem` list for directory navigation; returns null without root or when the path does not exist.
+
 ### `core/root/RootCommands.kt` · 1376 B
 - Entry: called by `RootPosixApi` when building commands, and `quote` is reused wherever a path must be escaped.
 - Flow: `stat` reads the hex type/permissions, owner, size and mtime; `chmod` masks the mode with `PERMISSION_MASK` and prints four octal digits; `chown` and `readlink` build the path directly.

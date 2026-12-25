@@ -19,7 +19,7 @@
 
 ## 10.2 Routing, shell and drawer
 
-### `ui/AppShell.kt` · 56631 B
+### `ui/AppShell.kt` · 58317 B
 - Entry: called by `MainActivity` after the theme and lock gate; parameters carry the initial settings, settings repository, start paths, an external PDF `ReaderSource` and an external file Uri.
 - Flow: it first checks storage access — when denied it shows `PermissionScreen`, except for an external PDF, which opens a read-only `PdfReaderScreen` directly. It then creates the `ExplorerViewModel`, `RouteStack`, drawer state, snackbar, `TermuxViewModel` and the saveable-state holder, and subscribes to explorer bookmarks and storages for the drawer.
 - Intents and lifecycle: `LaunchedEffect`s handle the external PDF (push `Route.Pdf(external = true)`), start paths (active/inactive pane) and the external file (`locateIncoming`); returning to `Route.Files` triggers `refreshAll` and `checkRemoteEdits`; `ON_RESUME` registers package-install/media-mount broadcasts and refreshes, `ON_PAUSE` unregisters.
@@ -91,7 +91,7 @@
 - Flow: `PolygonMorph` interpolates a `Morph` between two `RoundedPolygon`s, scales by bounds and rotates the resulting path; `MorphShape` exposes it as a Compose `Shape` and `MorphPainter` draws it on a Canvas; `MorphLoader` cycles through the seven shapes of `LoaderShapes.cycle` while rotating, stopping at the middle frame under reduced motion.
 - Output: reusable shape morphing and loading animation.
 
-### `ui/ActionIcons.kt` · 6925 B
+### `ui/ActionIcons.kt` · 7098 B
 - Entry: the explorer toolbar, selection menu and item action sheet.
 - Flow: three extension properties map every `BrowseAction`, `SelectionAction` and `SheetAction` enum value to a Material icon.
 - Output: the single action-to-icon mapping, so UI only refers to the enums.

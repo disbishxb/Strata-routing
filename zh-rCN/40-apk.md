@@ -133,7 +133,7 @@
 
 ## 40.5 APK 界面
 
-### `feature/apk/ApkDialog.kt` · 29869 B
+### `feature/apk/ApkDialog.kt` · 29933 B
 - 入口：`AppShell` 在 `OpenDialog.Apk` 时弹 `ApkDialog(path, policy, actions)`，`policy` 由 root 模式、root 安装、安装前验签三项设置合成；`ApkDialogActions` 的回调为（可读路径, 原始路径）。
 - 流程：`LaunchedEffect(path)` 加载，`LifecycleResumeEffect` 回前台 `refreshInstalled`；正文给包名、版本、大小、SDK、签名、加固、已安装版本与可跳转路径。
 - 流程：底部“功能”菜单给克隆共存、签名、应用信息、DEX 工具、提取图标，已安装再加启动/信息/卸载；主按钮按 `VersionRelation` 在安装/更新/重新安装间切换；结果交 `InstallResultDialog`，失败时可按 `viaRoot` 降级重试。

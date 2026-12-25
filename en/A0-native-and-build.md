@@ -89,7 +89,7 @@
 - Flow: only writes `sdk.dir` pointing at the local Android SDK.
 - Output: the local SDK path (not meant for version control).
 
-### `app/build.gradle.kts` · 10119 B
+### `app/build.gradle.kts` · 10570 B
 - Entry: builds the `app` module.
 - Flow: sets `namespace` / `applicationId` to `dev.cluvex.strata`, `compileSdk 37`, `minSdk 24`, `targetSdk 36`, with versions from gradle.properties; when `keystore.properties` exists it creates release and legacy29 signing configs; defines debug, release, minified and legacy29 build types (legacy29 overrides targetSdk to 29); ABI splits depend on `strata.splitApks`; Java 17 plus desugaring; enables Compose, BuildConfig and AIDL; sets packaging excludes; registers `cargoHostBuild` so JVM tests build the host native library and pass `java.library.path` and the pdfium path; finally declares Compose, Coil, SMB/SFTP/FTP/WebDAV, media playback, jadx/smali/apksig, BouncyCastle, the editor, libsu/Shizuku/Dhizuku/Ackpine and other dependencies.
 - Output: APK build, signing, splits, tests and the dependency set.
@@ -99,7 +99,7 @@
 - Flow: centrally declares AGP, Kotlin, the Compose BOM/Material3 Expressive, AndroidX, coroutines, serialization, Coil, compression and network libraries, apksig/BouncyCastle, the Sora editor, jadx/smali, libsu/Shizuku and their versions and coordinates.
 - Output: the shared dependency version source for all modules.
 
-### `app/proguard-rules.pro` · 3177 B
+### `app/proguard-rules.pro` · 3284 B
 - Entry: R8 for release/minified builds.
 - Flow: silences missing-class warnings from third-party libraries; keeps serialization companions and serializers; keeps the libsu root service, the 7z coder map, apksig, BouncyCastle, jadx plugins, smali, dex2jar and other reflection entry points.
 - Output: classes that still work after obfuscation.
@@ -111,7 +111,7 @@
 
 ## A0.4 Manifest and components
 
-### `AndroidManifest.xml` · 8745 B
+### `AndroidManifest.xml` · 9829 B
 - Entry: install-time and system component resolution.
 - Flow: declares storage, media-read, package install/uninstall, query-all-packages, network and Wi-Fi state, foreground services (specialUse / mediaPlayback), notifications, vibrate, wake lock, Termux command, component enable/force-stop/suspend-app and installed-app permissions; `queries` lists Termux, plugin file intents and text processing; `application` uses `StrataApp`, enables the large heap, RTL, the locale list, back callbacks and the modern theme, and keeps the legacy external-storage flag.
 - Components: `MainActivity` handles LAUNCHER and VIEW (file/content plus common MIME types); `PickerActivity` is not exported; `PlaybackService` is exported as a media session service; `ShareService` is an exported specialUse foreground service with a purpose property; the install-result and Termux-result receivers are registered; three providers are declared — Shizuku, plugin share and FileProvider — each with its own permission and authority.

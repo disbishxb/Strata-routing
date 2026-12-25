@@ -6,7 +6,7 @@
 
 ## 80.1 编辑器
 
-### `feature/editor/TextEditorScreen.kt` · 53121 B
+### `feature/editor/TextEditorScreen.kt` · 53256 B
 - 更新：纵/横向进度条只在对应方向存在可滚动范围时出现；滑块可拖动滚动，指示器可见性由实时滚动状态驱动。
 - 更新：统计栏位于顶栏正下方且可点击（打开文件信息对话框），文件名显示在统计栏而不是顶栏标题；保留底部符号栏、增加滚动进度条，并为 HTML 与 Markdown 都提供预览入口。
 - 入口：`AppShell` 在 `Route.Editor(path)` 上装配，注入路径、root 开关、`EditorPrefs` 与写回回调；Markdown 预览页的“编辑”压入同一路由，`.md` 打开时还带一个“预览”回调。

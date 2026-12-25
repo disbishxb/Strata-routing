@@ -8,9 +8,9 @@
 
 可安装的 `.strp` 插件包层在 `core/plugin/`；外部 APK 文件协议继续供独立应用使用，代码插件 API 在 `plugin/api/`。
 
-### `core/plugin/PluginManifest.kt` · 8322 B
+### `core/plugin/PluginManifest.kt` · 8370 B
 - 入口：`PluginManifest.parse`、`PluginJson.strings/ui/actions` 与清单/界面/动作/卸载操作模型。
-- 流程：校验 id、name、version、api、可选 entry/minApp 与每条 `preUninstall` 操作（`delete`/`broadcast`/`start`）；把文本键规范为资源名并检查颜色、长度上限、快捷入口目标和打开处理类型；未知 JSON 字段忽略。
+- 流程：校验 id、name、version、api、必填 minApp（至少 20000 且不超过当前版本）与可选 entry 与每条 `preUninstall` 操作（`delete`/`broadcast`/`start`）；把文本键规范为资源名并检查颜色、长度上限、快捷入口目标和打开处理类型；未知 JSON 字段忽略。
 - 产出：供存储、运行时和界面使用的可序列化模型。
 
 ### `core/plugin/PluginSignature.kt` · 5239 B
@@ -18,7 +18,7 @@
 - 流程：把除 `signature.json` 外的每个文件按路径排序生成 `<sha256>  <path>\n`；用 BouncyCastle 验证 Ed25519 签名，按内置官方公钥判定官方或第三方；缺少签名文件视为未签名。
 - 产出：`PluginSigner(kind/publicKey/fingerprint)`；应用只内置官方公钥，不含任何密钥。
 
-### `core/plugin/PluginStore.kt` · 17522 B
+### `core/plugin/PluginStore.kt` · 17495 B
 - 入口：`preview`、`install`、`uninstall`、`setEnabled`、`list`、`find` 与 `grammarsOwnedBy`。
 - 流程：带路径/条目/大小限制地解压 ZIP，在根目录或单个顶层目录中定位清单，安装前读取清单/配置并验证签名；替换时固定签名公钥，公钥变化直接拒绝；写入 `.plugin-meta`，把插件 id 注入自带的 `.stgx` 后复制到 `stgx_extensions`，停用/卸载时删除归属该插件的语法；卸载先调用代码钩子和声明的操作，再删除插件目录与 plugin-data 目录。
 - 产出：`InstalledPlugin` 列表/预览与插件变更；失败以 `PluginException(PluginError)` 返回。

@@ -121,19 +121,19 @@
 
 ## 62.5 Database editor
 
-### `core/db/DatabaseEditor.kt` · 4287 B
+### `core/db/DatabaseEditor.kt` · 6644 B
 - Update: DB tables are browsed with a rowid column when available and SQL write results trigger the caller write-back path.
 - Entry: `DbViewModel` opens a local `.db`/`.sqlite` file and runs every table/SQL operation on an IO thread.
 - Flow: `open` chooses read-write or read-only flags; `tables` reads `sqlite_master`; `columns` runs `PRAGMA table_info`; `readTable` first tries `SELECT rowid AS _rowid_, *` and falls back to plain `SELECT *` for WITHOUT ROWID tables; `query`/`execute` return up to 500 rows or run `execSQL`; `updateRow`/`deleteRow` bind values by column and rowid.
 - Output: typed `DbTableInfo`, `DbColumn` and `DbResult` values consumed by the database screen; identifiers are quoted.
 
-### `feature/db/DbViewModel.kt` · 8485 B
+### `feature/db/DbViewModel.kt` · 12642 B
 - Update: databases in restricted or read-only locations are copied through root/Shizuku access into a writable cache copy; row edits, deletes and write SQL statements are written back to the original file using the privileged access.
 - Entry: `DbEditorScreen` calls `load(path, rootEnabled)` when the route opens.
 - Flow: an unreadable database is copied through root or Shizuku access into `cacheDir/db-editor` and opened read-only; table selection loads columns and 200 rows; `runSql` executes the SQL editor text; `updateRow`/`deleteRow` then reload the current table.
 - Output: `DbUiState` with tables, current table, result grid, SQL mode, read-only flag and transient messages.
 
-### `feature/db/DbEditorScreen.kt` · 13943 B
+### `feature/db/DbEditorScreen.kt` · 23592 B
 - Update: DB files use the `FileKind.DB` database icon; the editor UI is unchanged and reports read-only only when no writable privileged path exists.
 - Entry: `Route.Db` from `AppShell`; `OpenResolver` sends `.db`, `.sqlite`, `.sqlite3` and `.db3` files to it.
 - Flow: the top bar toggles SQL mode and refreshes; the table list uses Expressive `ListItem` rows; the result grid is a monospace table with horizontal row scrolling; tapping a row with a rowid opens an edit dialog and a delete action; SQL mode offers a multiline editor plus execute and result grid.

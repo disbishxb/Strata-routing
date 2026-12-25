@@ -117,3 +117,11 @@
 | Recycle-bin move/restore/purge | `90` · `RecycleBin.kt`, `RecycleBinScreen.kt`, `RecycleBinViewModel.kt` |
 | Native JNI table and Rust modules | `A0` · `native/src/`, `core/nativebridge/` |
 | Gradle, manifest, resources and CI | `A0` · build config, `AndroidManifest.xml`, `res/`, `assets/` |
+## 9. File API, tasks and SO editor
+| Topic | Where |
+|---|---|
+| File API and per-app permissions | `95` · `StrataApiProvider.kt`, `ApiFileOps.kt`, `ApiPermissionBroker.kt`, `ApiPermissionActivity.kt`, `ApiPage.kt` |
+| Task notification and cancellation | `95` · `TaskNotifier.kt`; `20` · `ExplorerViewModel.kt` |
+| Resumable update download and update history | `95` · `UpdateDownloader.kt`, `UpdateHistoryPage.kt`; `52` · `UpdateViewModel.kt` |
+| Base64 | `95` · `Base64Tool.kt`, `Base64Dialog.kt`; `20` · `ExplorerViewModel.kt`, `ExplorerScreen.kt` |
+| SO editor (UI imitation only) | `95` · `ElfParser.kt`, `SoEditorScreen.kt`, `SoEditorViewModel.kt` |

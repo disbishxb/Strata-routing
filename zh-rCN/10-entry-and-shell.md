@@ -19,7 +19,7 @@
 
 ## 10.2 路由、外壳与抽屉
 
-### `ui/AppShell.kt` · 56631 B
+### `ui/AppShell.kt` · 58317 B
 - 入口：`MainActivity` 在主题与锁屏门之后调用；参数带首屏设置、设置仓库、启动路径、外部 PDF `ReaderSource` 与外部文件 Uri。
 - 流程：先检查存储权限——未授权时显示 `PermissionScreen`，但外部 PDF 例外，直接给只读 `PdfReaderScreen`。随后创建 `ExplorerViewModel`、`RouteStack`、抽屉状态、Snackbar、`TermuxViewModel` 与可保存状态容器；订阅浏览器的书签与存储列表供抽屉使用。
 - 意图与生命周期：`LaunchedEffect` 分别处理外部 PDF（压入 `Route.Pdf(external = true)`）、启动路径（活动/非活动窗格）、外部文件（`locateIncoming` 定位）；回到 `Route.Files` 时触发 `refreshAll` 与 `checkRemoteEdits`；`ON_RESUME` 注册包安装/媒体挂载广播并刷新，`ON_PAUSE` 注销。
@@ -91,7 +91,7 @@
 - 流程：`PolygonMorph` 用 `Morph` 在两种 `RoundedPolygon` 间插值，按边界等比缩放、旋转后画到路径；`MorphShape` 把它变成 Compose `Shape`，`MorphPainter` 供 Canvas 直接画；`MorphLoader` 在 `LoaderShapes.cycle` 的七个形状间循环变形并旋转，减少动态时停在中间帧。
 - 产出：可复用的形状变形与加载动画。
 
-### `ui/ActionIcons.kt` · 6925 B
+### `ui/ActionIcons.kt` · 7098 B
 - 入口：浏览器工具栏、选择菜单、条目动作面板。
 - 流程：三个扩展属性把 `BrowseAction`、`SelectionAction`、`SheetAction` 枚举逐一映射为 Material 图标。
 - 产出：动作到图标的唯一映射，UI 只引用枚举。

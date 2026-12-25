@@ -6,12 +6,12 @@
 
 ## 15.1 共享模型
 
-### `core/model/FileItem.kt` · 1374 B
+### `core/model/FileItem.kt` · 1535 B
 - 入口：目录列表、选择集与动作面板的行数据，统一由 `FileItem.of(file)` 构造。
 - 流程：取名称、绝对路径、是否目录、大小、修改时间、隐藏、读写权限（root 即可读写）、软链标记与 `FileAccess`；`extension` 小写，目录空串。
 - 产出：`FileKinds`、排序比较器与 `OpenResolver` 的输入；`access` 决定后续读文件走本地、root 还是远程。
 
-### `core/model/Prefs.kt` · 3004 B
+### `core/model/Prefs.kt` · 3250 B
 - 入口：设置仓库按分区读写，共列表、行为、操作、备份、安全、阅读器六组。
 - 流程：`ListPrefs` 管视图模式、缩略图、APK 图标、日期与大小显示、24 小时制、单位与波斯历；`BehaviorPrefs` 管起始目录（左、中、右窗格可分别覆盖）、双击退出、点图标即选中；其余分管理冲突、备份、安全与阅读。
 - 产出：设置页每分区只改写自己那组，仓库负责落盘。
@@ -26,7 +26,7 @@
 - 流程：`SortOrder.comparator` 按名称（忽略大小写）/大小/时间/类型生成比较器，`descending` 反转、`dirsFirst` 再包一层目录优先；`FolderSorts` 用规范化路径作键保存目录覆盖，上限 500 条并淘汰最早的，`encode`/`decode` 走 JSON。
 - 产出：`StrataSettings.sortFor(path)` 合并全局与目录覆盖。
 
-### `core/model/ActionLayout.kt` · 15127 B
+### `core/model/ActionLayout.kt` · 15379 B
 - 入口：`actions` 从 `ACTION_LAYOUT` 键经 `ActionLayout.decode` 还原，设置页 `ToolbarPage` 改完经 `editActions` 存回。
 - 流程：`BrowseAction`（浏览工具栏）、`SelectionAction`（多选栏，`asks` 标记需二次确认）、`SheetAction`（条目面板，带 `SheetGroup`）三套枚举各配一个 `Zoned<T>` 保存分区与区内顺序；`encode` 拼成 `b=…|s=…|q=…`，`decode` 按名字解析、丢弃未知项并补回缺失项；`moveTo`/`dropAt` 拖动改位，`spill` 在首区超过 6/5/4 槽位时把溢出项挤进下一区；`available` 依上下文判定可点性，`hint` 说明原因。
 - 产出：`DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` 三份出厂布局，供 `ExplorerBottomBar`、`ItemActionSheet` 与长按菜单渲染。
@@ -41,7 +41,7 @@
 - 流程：`DrawerComponent` 八个条目按声明顺序显示；`decode` 解析 `名称:0|1` 串，丢弃未知组件并补回缺失项，`encode` 写回。
 - 产出：`DrawerBoxEntry` 列表；`StrataDrawer` 只展示未收纳且未被插件隐藏的项，`DrawerBoxPage` 用 `toZoned` 拖动整理。
 
-### `core/model/ActionMenu.kt` · 615 B
+### `core/model/ActionMenu.kt` · 637 B
 - 入口与产出：长按菜单的十九个固定动作（选择、打开、重命名、分享、压缩、加密等），标签硬编码；`SettingsRepository.longPressMenu` 按名字存取，`decodeActionMenu` 过滤未知名字。
 
 ### `core/model/UiDensity.kt` · 794 B
@@ -120,7 +120,7 @@
 
 ## 15.4 打开方式
 
-### `core/open/Opener.kt` · 5256 B
+### `core/open/Opener.kt` · 5360 B
 - 入口：文件列表决定内置打开器、插件后端解析打开器名、`OpenWithDialog` 列候选。
 - 流程：`builtIn` 优先按扩展名判定（`apk`/`.apk.1`、分卷、`dex`、`arsc`、归档及插件声明的归档后缀、字体、Markdown、PDF、`.9.png`、密钥），其余借 `FileKinds` 落到编辑器、图片、音乐或视频；`resolve` 先查默认项再退回内置；`candidates` 给出内置在前的去重全集。
 - 产出：`OpenTarget.BuiltIn` 或 `OpenTarget.App(packageName, activity)`，可编解码为 `builtin:`/`app:`；`NO_EXTENSION`（`*`）作无扩展名键；`OpenAs` 把“作为文本／图片／音频／视频／任意”映射成 MIME。
@@ -140,7 +140,7 @@
 - 流程：以扩展名（去点、小写，空则 `*`）为键、`OpenTarget.encode` 为值存 JSON，坏数据整体退回空表；`set`/`remove` 返回新表。
 - 产出：扩展名到打开目标的映射，落盘走 `OPEN_DEFAULTS` 键。
 
-### `feature/open/OpenWithDialog.kt` · 16019 B
+### `feature/open/OpenWithDialog.kt` · 16072 B
 - 入口：`AppShell` 打开失败时兜底，或用户主动选“打开方式”。
 - 流程：头部图标优先 STGX 自定义图标、再落 `FileKind`，配文件名；上半是 `Strata` 内置打开器瓦片（来自 `OpenResolver.candidates`，长按设默认）；下半“其他应用”用 `OpenAs` 筛选片切 MIME 后重查能处理该 Uri 的 Activity，排除自身并按包名去重排序。
 - 产出：`onBuiltIn`、`onApp(target, mime)`、`onSetDefault(target)` 三个回调，由 `AppShell` 拉起目标或持久化默认项；`Opener.icon` 提供图标映射。

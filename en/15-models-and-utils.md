@@ -6,12 +6,12 @@
 
 ## 15.1 Shared models
 
-### `core/model/FileItem.kt` · 1374 B
+### `core/model/FileItem.kt` · 1535 B
 - Entry: the row data for the file list, the selection set and the action sheet, always built by `FileItem.of(file)`.
 - Flow: it carries name, absolute path, directory flag, size, modified time, hidden flag, read/write capability (root access always counts as writable), symlink flag and `FileAccess`; `extension` is lowercased and empty for folders.
 - Output: the input for `FileKinds`, the sort comparators and `OpenResolver`; `access` decides whether later reads go through local, root or remote.
 
-### `core/model/Prefs.kt` · 3004 B
+### `core/model/Prefs.kt` · 3250 B
 - Entry: the settings repository reads and writes six groups — list, behavior, operations, backup, security, reader.
 - Flow: `ListPrefs` covers view mode, thumbnails, APK icons, date and size display, the 24-hour clock, units, extensions and the Persian calendar; `BehaviorPrefs` covers the start folder (with overrides for the left, middle and right pane), double-back-to-exit and icon-tap-selects; the rest cover conflicts, backup, security and reading.
 - Output: each settings page rewrites only its own group; the repository persists it.
@@ -26,7 +26,7 @@
 - Flow: `SortOrder.comparator` compares by name (case-insensitive), size, date or type, `descending` reverses it and `dirsFirst` wraps it with folders first; `FolderSorts` keeps per-folder overrides keyed by the normalized path, capped at 500 entries and evicting the oldest, with `encode`/`decode` over JSON.
 - Output: `StrataSettings.sortFor(path)` merges the global order with the folder override, and the list sorts with it.
 
-### `core/model/ActionLayout.kt` · 15127 B
+### `core/model/ActionLayout.kt` · 15379 B
 - Entry: the repository's `actions` is restored from the `ACTION_LAYOUT` key via `ActionLayout.decode`, and `ToolbarPage` writes it back through `editActions`.
 - Flow: `BrowseAction` (browse toolbar), `SelectionAction` (selection bar, `asks` marks items needing confirmation) and `SheetAction` (item sheet, grouped by `SheetGroup`) each pair with a `Zoned<T>` holding its zones and order; `encode` writes `b=…|s=…|q=…`, `decode` resolves by name, drops unknown items and appends missing ones; `moveTo`/`dropAt` reorder by drag, and `spill` pushes overflow into the next zone once the first zone exceeds 6/5/4 slots. `available` decides clickability from context, `hint` explains why not.
 - Output: the `DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` factory layouts that `ExplorerBottomBar`, `ItemActionSheet` and the long-press menu render.
@@ -41,7 +41,7 @@
 - Flow: `DrawerComponent`'s eight entries render in declaration order; `decode` parses the `name:0|1` string, drops unknown components and appends missing ones unstowed, `encode` writes it back.
 - Output: a `DrawerBoxEntry` list; `StrataDrawer` shows only entries that are not stowed and not hidden by a plugin, and `DrawerBoxPage` uses `toZoned` to reorder by drag.
 
-### `core/model/ActionMenu.kt` · 615 B
+### `core/model/ActionMenu.kt` · 637 B
 - Entry and output: the nineteen fixed actions of the long-press menu (select, open, rename, share, compress, encrypt and so on) with hard-coded labels; `SettingsRepository.longPressMenu` stores them by name and `decodeActionMenu` filters unknown names.
 
 ### `core/model/UiDensity.kt` · 794 B
@@ -120,7 +120,7 @@
 
 ## 15.4 Opening files
 
-### `core/open/Opener.kt` · 5256 B
+### `core/open/Opener.kt` · 5360 B
 - Entry: the file list picks a built-in opener, plugin backends resolve opener names, and `OpenWithDialog` lists candidates.
 - Flow: `builtIn` checks extensions first (`apk`/`.apk.1`, split bundles, `dex`, `arsc`, archives and plugin-declared archive suffixes, fonts, Markdown, PDF, `.9.png`, keys) and otherwise uses `FileKinds` to reach the editor, image, music or video opener; `resolve` consults the extension default before the built-in; `candidates` returns the deduplicated set with built-ins first.
 - Output: `OpenTarget.BuiltIn` or `OpenTarget.App(packageName, activity)`, encodable as `builtin:`/`app:` strings; `NO_EXTENSION` (`*`) keys the no-extension case and `OpenAs` maps text/image/audio/video/any to a MIME type.
@@ -140,7 +140,7 @@
 - Flow: keys are extensions (dot-stripped, lowercased, `*` when empty) and values are `OpenTarget.encode()` strings stored as JSON; malformed data degrades to an empty table and `set`/`remove` return new tables.
 - Output: the extension-to-target map, persisted through the repository's `OPEN_DEFAULTS` key.
 
-### `feature/open/OpenWithDialog.kt` · 16019 B
+### `feature/open/OpenWithDialog.kt` · 16072 B
 - Entry: `AppShell` falls back to it when opening fails, or the user picks open-with.
 - Flow: the header prefers the STGX custom icon, then the `FileKind` icon, next to the file name; the upper half tiles `Strata` built-in openers from `OpenResolver.candidates` (long-press sets a default); the lower half re-queries the Activities handling that Uri after an `OpenAs` chip changes the MIME, excludes the app itself and dedupes by package name.
 - Output: `onBuiltIn`, `onApp(target, mime)` and `onSetDefault(target)` callbacks, with `AppShell` launching the target or persisting the default; `Opener.icon` supplies the icon mapping.

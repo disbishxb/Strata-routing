@@ -24,12 +24,12 @@
 - Flow: extension-less names, `.txt` and backups themselves are skipped; per settings the copy becomes `<name>.bak` or a timestamped suffix, written through `FileAccess` and keeping the original modification time.
 - Output: the backup file or null; `restore` swaps names via a temporary and keeps the current file as the new backup.
 
-### `core/fs/FileOperations.kt` · 10450 B
+### `core/fs/FileOperations.kt` · 11860 B
 - Entry: the explorer's create-folder, new-file, rename, delete, copy and move plus time changes and name validation in dialogs all land here.
 - Flow: `validateName` rejects blank names, `.`/`..`, `/`, NUL and anything over 255 bytes; under root a delete collapses into one `rm -rf`; copy and move share `transfer`, which totals bytes first and then resolves nesting and conflicts.
 - Output: `Flow<OpProgress>` with `Running` (current name, bytes, counts) and `Finished` (ok, failed, skipped, created).
 
-### `core/fs/FsUtil.kt` · 6990 B
+### `core/fs/FsUtil.kt` · 8068 B
 - Entry: `FileOperations`, `FileBackup`, `RemoteTransfers` and per-feature copy logic all use this set of plain file helpers.
 - Flow: `copyTree` recurses with a 256 KiB buffer, two local channels use `FileChannel.transferTo` so bytes never cross the heap, `move` renames in-process, and symlinks try NIO before `Os.symlink`.
 - Output: `uniqueName`/`uniqueSibling` build `name (1).ext`, `isSameOrDescendant` detects nesting, and `exists` counts dangling symlinks.
@@ -46,7 +46,7 @@
 - Entry: `ArchiveReader` reads a split archive by joining `name.001`, `name.002`… into one channel.
 - Flow and output: parts are found by increasing number until one is missing, each opens a channel and accumulates its offset, and `read` locates the part and stops at its end before moving on. The output is a read-only channel so the extractor sees a single stream.
 
-### `core/fs/TopLevel.kt` · 889 B
+### `core/fs/TopLevel.kt` · 2476 B
 - Entry: the `fallback` of `DirectoryLister` — used when browsing `/` and the local listing fails.
 - Flow and output: a fixed name list probes root entries, skipping anything absent that is not a symlink, and unreadable directories are still filled in with size 0. The output is a static listing of `/` so non-root devices still see the top level.
 
@@ -129,7 +129,7 @@
 - Sheets and lifecycle: the editor switches default port and hints per protocol; returning to the foreground calls `checkModified` and offers upload or discard; the `onLocate` parameter is currently unused.
 - Output: the full connection-management and single-session browser UI, with the work delegated to `RemoteViewModel`.
 
-### `feature/remote/RemoteViewModel.kt` · 13198 B
+### `feature/remote/RemoteViewModel.kt` · 13349 B
 - Entry: obtained by `RemoteScreen` through `viewModel()`, one instance per page.
 - Flow: `connect` sets `needsPassword` when a password is missing, otherwise builds the implementation on a single-parallelism IO dispatcher and lists the initial path; a new fingerprint is saved back, while a mismatch becomes `hostKeyChange`.
 - Open and write back: opening downloads to `cacheDir/remote/<connection id>` and records the stamp and length; edited copies land in `pendingUploads` and upload refreshes the listing.
@@ -181,3 +181,8 @@ All ten tools in this section currently have no caller: apart from references in
 
 ## 30.5 Call relationships
 Local actions have one landing point: `ExplorerViewModel` chooses the channel, `FileOperations` only knows `FileAccess`, and `FsUtil` covers cross-channel work. On the remote side `RemoteSessions` holds connections and `RemoteTransfers` moves data, while the `remote://` URI lets the explorer, the picker and the vault share one model.
+
+### `core/fs/LocalStat.kt` · 1230 B
+- Entry: called by `FileItem.of` for local access.
+- Flow: one `Os.lstat` call obtains the type, size and modification time; symlinks follow with one stat, and failures fall back to the generic `File` path.
+- Output: a `FileItem` for directory listings with fewer syscalls per entry.

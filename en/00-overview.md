@@ -34,6 +34,7 @@
 | `72-plugins-and-sharing.md` | Plugin manifest/runtime/install/run, LAN FTP and HTTP sharing |
 | `80-editor-and-markdown.md` | Text editor, grammar management, encoding/paging, Markdown viewer |
 | `90-vault-and-trash.md` | Vault, recycle bin |
+| `95-api-tasks-so.md` | File API, tasks, update history, Base64 and SO editor |
 | `A0-native-and-build.md` | `native/`, Gradle build, manifest, resources and AIDL |
 
 ## 4. How to look things up
