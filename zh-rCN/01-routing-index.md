@@ -234,7 +234,7 @@
 | `feature/settings/DrawerBoxPage.kt` | 6603 | 抽屉盒设置页 |
 | `feature/settings/SecurityPages.kt` | 13711 | 安全/保险库/语言设置页 |
 | `feature/settings/SettingsComponents.kt` | 19857 | 设置通用组件 |
-| `feature/settings/SettingsPages.kt` | 59791 | 各设置页集合 |
+| `feature/settings/SettingsPages.kt` | 59852 | 各设置页集合 |
 | `feature/settings/SettingsScreen.kt` | 27805 | 设置首页与页面分发 |
 | `feature/settings/StartLocationPage.kt` | 8911 | 启动位置设置 |
 | `feature/settings/SupportPage.kt` | 9708 | 支持与捐赠页 |

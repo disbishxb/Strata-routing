@@ -234,7 +234,7 @@
 | `feature/settings/DrawerBoxPage.kt` | 6603 | Drawer-box page |
 | `feature/settings/SecurityPages.kt` | 13711 | Security/vault/language pages |
 | `feature/settings/SettingsComponents.kt` | 19857 | Shared settings components |
-| `feature/settings/SettingsPages.kt` | 59791 | Settings pages collection |
+| `feature/settings/SettingsPages.kt` | 59852 | Settings pages collection |
 | `feature/settings/SettingsScreen.kt` | 27805 | Settings home and dispatch |
 | `feature/settings/StartLocationPage.kt` | 8911 | Start-location page |
 | `feature/settings/SupportPage.kt` | 9708 | Support and donation page |

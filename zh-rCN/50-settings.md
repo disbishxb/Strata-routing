@@ -14,7 +14,7 @@
 
 ## 50.2 通用页面
 
-### `feature/settings/SettingsPages.kt` · 59791 B
+### `feature/settings/SettingsPages.kt` · 59852 B
 - 入口：`SettingsScreen` 的 `when` 逐页分发；每页接收设置快照、`SettingsActions` 与返回回调，只做取值与呈现，副标题与分组标题都取自资源。
 - 流程：列表页顶部复用 `ThemePreview`，布局组设 `ViewMode`、`UiDensity`（走 `setUiDensity`）与文件名换行，文件组管隐藏文件、扩展名、文件夹优先、`SortBy` 与降序，其后是缩略图/APK 图标组与日期、大小、`DateStyle`、`SizeUnits`、24 小时制组；行为页给启动位置入口（跳 `StartLocationPage`）、窗格模式步进卡、双击返回退出、点图标即选中与任务期间常亮。
 - 流程：操作页设 `ConflictChoice`（ASK/KEEP_BOTH/OVERWRITE/SKIP，对话框里带 `photo (1).jpg` 式示例）、保留修改时间、默认进回收站、自动清理天数（0 为从不）、打开回收站链接，以及备份开关与时间戳；阅读器只设 `ReaderTheme`、阅读常亮，并把“忘记阅读位置”做成一次性动作，触发后原地换成已完成的说明；编辑器主题从 `assets/textmate/themes.json` 解析且首项为跟随应用，清单只在进页时读一次、解析失败就退化为只有跟随应用，字号滑杆外还有行号、固定行号、当前行、括号、缩进参考与空白符，输入组管 `EditorPrefs.TAB_WIDTHS`、自动缩进、自动闭合、换行与符号栏，滚动组管粘性滚动、双指缩放、光标动画与常亮，字号与 Tab 宽度都按整数提交。
