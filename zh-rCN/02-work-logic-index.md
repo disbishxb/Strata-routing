@@ -6,7 +6,7 @@
 | 主题 | 去哪 |
 |---|---|
 | 进程初始化、全局单例、Coil 图片加载器 | `10` · `StrataApp.kt` |
-| 首帧设置读取、外部意图、锁屏门、Splash 叠加 | `10` · `MainActivity.kt` |
+| 首帧设置读取、外部意图（VIEW/EDIT/SEND 与别名模式）、锁屏门、Splash 叠加 | `10` · `MainActivity.kt`、`Incoming.kt` |
 | 路由栈、页面转场、页面装配、统一弹层 | `10` · `AppShell.kt`、`RouteStack.kt` |
 | 返回键与抽屉开合 | `10` · `AppShell.kt` |
 | 抽屉内容、存储用量、快捷目录、插件快捷方式 | `10` · `StrataDrawer.kt` |
@@ -51,7 +51,7 @@
 ## 4. APK、应用与资源
 | 主题 | 去哪 |
 |---|---|
-| APK 信息读取、加固检测、图标/启动 | `40` · `ApkManifestInfo.kt`、`ProtectionDetector.kt`、`AppIntents.kt` |
+| APK 信息读取、加固检测、图标提取/启动 | `40` · `ApkManifestInfo.kt`、`ProtectionDetector.kt`、`ApkIconExtractor.kt`、`AppIntents.kt` |
 | 签名/验签、v1–v4、密钥库解析 | `40` · `ApkSigning.kt`、`ApkSignatureInspector.kt`、`KeystoreFile.kt`、`JksFormat.kt` |
 | 克隆（改包名、图标、名称） | `40` · `ApkCloner.kt`、`CloneIcon*.kt` |
 | split/APKS/XAPK 识别与选择 | `40` · `SplitBundle.kt` |
@@ -66,6 +66,7 @@
 | 主题 | 去哪 |
 |---|---|
 | 设置首页、页面分发 | `50` · `SettingsScreen.kt` |
+| 贡献者展示（蜂巢头像墙、拖动缩放与回弹） | `50` · `ContributorsSection.kt`、`ContributorWallCanvas.kt`、`ContributorWallGeometry.kt`、`ContributorWallMotion.kt`、`ContributorWallEdgeFade.kt` |
 | 各组设置页 | `50` · `SettingsPages.kt`、`AppearancePage.kt`、`SecurityPages.kt`、`SupportPage.kt`、`StartLocationPage.kt` |
 | 工具栏排序与分区拖放 | `50` · `ToolbarPage.kt`、`ZoneEditor.kt` |
 | 设置项组件 | `50` · `SettingsComponents.kt` |

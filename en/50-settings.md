@@ -14,12 +14,37 @@
 
 ## 50.2 General pages
 
-### `feature/settings/SettingsPages.kt` · 59852 B
+### `feature/settings/ContributorWallCanvas.kt` · 12803 B
+- Entry: `ContributorsSection` hands the shuffled contributor list to it for drawing and receives the selected profile on tap.
+- Flow: lays out hexagon centers with `contributorWallGeometry` for the author count; the canvas starts at 1.5x zoom, `awaitEachGesture` handles pan and pinch zoom (0.6–3x), edge dragging uses elastic resistance, and release hands over to `settleContributorWall` for fling inertia and edge rebound; avatars are positioned through `graphicsLayer` using `wallBubbleTransform` to shrink toward the edges, while `AuthorAvatar` decodes the bundled asset avatar and falls back to the initial letter.
+- Output: a pannable, zoomable honeycomb avatar wall; avatars and roster ship in assets with no network access.
+
+### `feature/settings/ContributorWallEdgeFade.kt` · 2631 B
+- Entry: `ContributorWallCanvas` calls `wallEdgeFade()` on the canvas modifier.
+- Flow: `drawWithCache` builds horizontal and vertical gradients applied with `BlendMode.DstIn` on an offscreen layer to fade the four edges; on narrow canvases each gradient strip is clipped to the fade extent plus 2 px so corner alpha survives.
+- Output: the soft faded border around the honeycomb wall.
+
+### `feature/settings/ContributorWallGeometry.kt` · 4440 B
+- Entry: used by the canvas layout and gesture logic.
+- Flow: computes the ring radius for the count, sorts hex grid cells by ring distance and angle, takes outer positions in pairs so partial rings do not lean the wall, and provides `fitScale`, `panLimit`, centroid-anchored zoom, over-drag resistance/restore and the edge bubble transform that compresses position and scale together.
+- Output: hexagon centers, content size and the geometry/resistance helpers.
+
+### `feature/settings/ContributorWallMotion.kt` · 2695 B
+- Entry: the coroutine started by `ContributorWallCanvas` when the gesture ends.
+- Flow: `settleContributorWall` decays both axes independently and switches to a spring when a bound is crossed; `WallVelocityHandoff` keeps velocity only for 40 ms after the lift event so a two-finger-to-one-finger transition can carry fling into the drag.
+- Output: natural fling scrolling and edge rebound animation.
+
+### `feature/settings/ContributorsSection.kt` · 6585 B
+- Entry: called by `AboutPage` after the version, license, device and component sections.
+- Flow: loads contributors (login/name/profileUrl/local avatar path/contribution count) from `assets/github_contributors.json` and shuffles them into `ContributorWallCanvas`; a count badge sits next to the title; tapping an avatar opens an `ExpressiveDialog` with the large avatar, handle and contribution count, whose confirm button launches the GitHub profile with a system intent.
+- Output: the contributor section at the bottom of the About page; the whole block hides when there is no data.
+
+### `feature/settings/SettingsPages.kt` · 59882 B
 - Entry: dispatched page by page from `SettingsScreen`'s `when`; each page receives the settings snapshot, `SettingsActions` and a back callback, and only reads and renders, with subtitles and group titles taken from resources.
 - Flow: the list page reuses `ThemePreview` on top; its layout group sets `ViewMode`, `UiDensity` (via `setUiDensity`) and name wrapping, its files group covers hidden files, extensions, folders-first, `SortBy` and descending order, followed by thumbnail/APK-icon, date, size, `DateStyle`, `SizeUnits` and 24-hour groups; the behavior page offers the start-location entry (jumping to `StartLocationPage`), the pane mode stepper, double-back to exit, icon tap selects, and keep-screen-on during tasks.
 - Flow: the operations page sets `ConflictChoice` (ASK/KEEP_BOTH/OVERWRITE/SKIP with a `photo (1).jpg`-style example in the dialog), keep-modified-time, trash-by-default, the auto-clean interval in days (0 meaning never), an open-recycle-bin link, plus backup enable and timestamp; the reader sets only `ReaderTheme` and keep-screen-on and turns "forget reading spots" into a one-shot action that swaps itself for a done note; the editor parses themes from `assets/textmate/themes.json` with "follow app" first, reading the list once per visit and degrading to "follow app" only when parsing fails, then line numbers, pinned line numbers, current line, brackets, indent guides and whitespace, the typing group with `EditorPrefs.TAB_WIDTHS`, auto-indent, auto-close, word wrap and the symbol bar, and the scrolling group with sticky scroll, pinch zoom, cursor animation and keep-screen-on, with font size and tab width committed as integers.
 - Flow: the apps page combines `InstallAccess.probe` with `policyOf(...).resolve` for backend availability and the effective policy, writes `InstallBackend.Root`/`Shizuku`/`Dhizuku` only after the grant succeeds, re-probes availability when those switches or the priority change, reorders the priority list with up/down buttons and persists immediately, keeps a package name for the third-party installer, and edits the APK extract folder and name pattern in single-line dialogs; the access page's root switch calls `RootManager.request` before persisting and rolls back on failure, while Shizuku and Dhizuku use their own `ensurePermission`; the open-with page lists `OpenTarget.BuiltIn`/`App` per extension with a per-row delete, keeping the no-extension case on its own row and showing an empty state when nothing is stored; the backup page adds two content switches for bookmarks and command favorites (off means neither exported nor overwritten on import), then picks a folder with `BackupLocations.exportFolder` (the active folder or `DIRECTORY_DOWNLOADS`), exports UTF-8 text, lists the most recent files, imports through the file picker (capped at `MAX_BYTES`) behind a confirmation, confirms again before resetting all settings, and turns read failures into an error message.
-- Output: the about page shows version, AGPL license, device and component list and builds the app icon once at 192 px, while install backends' labels, icons and off-state hints come from one set of extension functions; `TextSettingDialog` (single-line input) and `PriorityList` (sortable cards with up/down arrows) fill in the remaining interactions, empty lists and summaries each have copy, and together these pages cover every setting outside appearance, toolbar, security and support.
+- Output: the about page shows version, AGPL license, device and component list, mounts `ContributorsSection` at the bottom and builds the app icon once at 192 px, while install backends' labels, icons and off-state hints come from one set of extension functions; `TextSettingDialog` (single-line input) and `PriorityList` (sortable cards with up/down arrows) fill in the remaining interactions, empty lists and summaries each have copy, and together these pages cover every setting outside appearance, toolbar, security and support.
 
 ## 50.3 Appearance, toolbar and zone editing
 

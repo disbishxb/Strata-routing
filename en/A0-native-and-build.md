@@ -111,10 +111,11 @@
 
 ## A0.4 Manifest and components
 
-### `AndroidManifest.xml` · 9829 B
+### `AndroidManifest.xml` · 14461 B
 - Entry: install-time and system component resolution.
 - Flow: declares storage, media-read, package install/uninstall, query-all-packages, network and Wi-Fi state, foreground services (specialUse / mediaPlayback), notifications, vibrate, wake lock, Termux command, component enable/force-stop/suspend-app and installed-app permissions; `queries` lists Termux, plugin file intents and text processing; `application` uses `StrataApp`, enables the large heap, RTL, the locale list, back callbacks and the modern theme, and keeps the legacy external-storage flag.
-- Components: `MainActivity` handles LAUNCHER and VIEW (file/content plus common MIME types); `PickerActivity` is not exported; `PlaybackService` is exported as a media session service; `ShareService` is an exported specialUse foreground service with a purpose property; the install-result and Termux-result receivers are registered; three providers are declared — Shizuku, plugin share and FileProvider — each with its own permission and authority.
+- Aliases: `OpenFileActivity` (label "Locate file") handles `VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`; `ImageViewerActivity`, `VideoPlayerActivity`, `MusicPlayerActivity`, `TextEditorActivity`, `MarkdownPreviewActivity` and `PdfViewerActivity` register per-MIME open handlers so the system resolver groups them with the locate entry into a dropdown.
+- Components: `MainActivity` handles LAUNCHER; external file entry points live in the activity aliases above; `PickerActivity` is not exported; `PlaybackService` is exported as a media session service; `ShareService` is an exported specialUse foreground service with a purpose property; the install-result and Termux-result receivers are registered; three providers are declared — Shizuku, plugin share and FileProvider — each with its own permission and authority.
 - Output: the app's permission surface, entry points and exposed components.
 
 ### `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` · 179 B
@@ -132,9 +133,10 @@
 - `drawable/`: 4 vectors — launcher foreground/monochrome, Python icon and share notification icon; `drawable-nodpi/`: 5 illustrations (welcome, empty folder, empty bin, unknown, warning); `mipmap-anydpi-v26/`: 2 adaptive icons; `raw/`: 11 UI sound ogg files.
 - Output: the source of all copy, colors, themes, icons, illustrations, sounds and XML config.
 
-### `app/src/main/assets/` · 126 files
+### `app/src/main/assets/` · 130 files
 - `textmate/`: 40 language directories and 104 TextMate grammar/language-configuration files (including themes), loaded by the editor for syntax highlighting.
 - `licenses/`: 22 license texts, including pdfium and its dependencies plus R8.
+- `github_contributors.json` and `github_contributors/avatars/`: the About-page contributor roster and 3 local avatars.
 - Output: runtime-readable grammar definitions and license notices.
 
 ### `app/src/main/jniLibs/` · 6 .so files

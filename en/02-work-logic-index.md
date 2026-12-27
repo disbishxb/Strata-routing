@@ -6,7 +6,7 @@
 | Topic | Where |
 |---|---|
 | Process init, global singletons, Coil image loader | `10` · `StrataApp.kt` |
-| First-frame settings, external intents, lock gate, splash overlay | `10` · `MainActivity.kt` |
+| First-frame settings, external intents (VIEW/EDIT/SEND and alias modes), lock gate, splash overlay | `10` · `MainActivity.kt`, `Incoming.kt` |
 | Route stack, transitions, screen assembly, shared dialogs | `10` · `AppShell.kt`, `RouteStack.kt` |
 | Back handling and drawer open/close | `10` · `AppShell.kt` |
 | Drawer content, storage usage, shortcut folders, plugin shortcuts | `10` · `StrataDrawer.kt` |
@@ -51,7 +51,7 @@
 ## 4. APK, apps and resources
 | Topic | Where |
 |---|---|
-| APK info, protection detection, icon/launch | `40` · `ApkManifestInfo.kt`, `ProtectionDetector.kt`, `AppIntents.kt` |
+| APK info, protection detection, icon extraction/launch | `40` · `ApkManifestInfo.kt`, `ProtectionDetector.kt`, `ApkIconExtractor.kt`, `AppIntents.kt` |
 | Signing/verification, v1–v4, keystore parsing | `40` · `ApkSigning.kt`, `ApkSignatureInspector.kt`, `KeystoreFile.kt`, `JksFormat.kt` |
 | Cloning (package name, icon, label) | `40` · `ApkCloner.kt`, `CloneIcon*.kt` |
 | split/APKS/XAPK detection and selection | `40` · `SplitBundle.kt` |
@@ -66,6 +66,7 @@
 | Topic | Where |
 |---|---|
 | Settings home and page dispatch | `50` · `SettingsScreen.kt` |
+| Contributor display (honeycomb wall, pan/zoom and rebound) | `50` · `ContributorsSection.kt`, `ContributorWallCanvas.kt`, `ContributorWallGeometry.kt`, `ContributorWallMotion.kt`, `ContributorWallEdgeFade.kt` |
 | Settings pages | `50` · `SettingsPages.kt`, `AppearancePage.kt`, `SecurityPages.kt`, `SupportPage.kt`, `StartLocationPage.kt` |
 | Toolbar ordering and zone drag | `50` · `ToolbarPage.kt`, `ZoneEditor.kt` |
 | Setting components | `50` · `SettingsComponents.kt` |

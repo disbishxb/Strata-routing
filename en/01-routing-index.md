@@ -6,15 +6,16 @@
 ## 1. Entry and Shell (see `10`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `MainActivity.kt` | 6871 | The only Activity; startup, external intents, theme and lock gate |
+| `MainActivity.kt` | 9165 | The only Activity; startup, external intents, theme and lock gate |
 | `StrataApp.kt` | 3214 | Application; global init and Coil image loader |
 | `core/security/AppLockPolicy.kt` | 1749 | App-lock state machine (delay, foreground/background, auth grace) |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool sound device and ringer state |
 | `core/sound/UiSound.kt` | 2864 | Sound enum, selection policy and throttling |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | Drawer-box (stowed components) screen |
 | `ui/ActionIcons.kt` | 7098 | Action enums to icons |
-| `ui/AppShell.kt` | 58317 | Shell: routing, open policy, dialogs, screen assembly |
+| `ui/AppShell.kt` | 59314 | Shell: routing, open policy, dialogs, screen assembly |
 | `ui/Bidi.kt` | 1066 | RTL text isolation and path styles |
+| `ui/Incoming.kt` | 1535 | Incoming file modes and viewer materialisation |
 | `ui/LocalUiDensity.kt` | 319 | UI density and settings composition locals |
 | `ui/RouteStack.kt` | 1739 | Route stack and per-page ViewModelStore |
 | `ui/SheetStates.kt` | 715 | Bottom-sheet state |
@@ -51,7 +52,7 @@
 | `core/model/Prefs.kt` | 3330 | Browse/list/remote preference models |
 | `core/model/Sort.kt` | 2567 | Sort model |
 | `core/model/UiDensity.kt` | 794 | UI density enum |
-| `core/open/IncomingFiles.kt` | 2654 | External file Uri parsing |
+| `core/open/IncomingFiles.kt` | 3524 | External file Uri parsing |
 | `core/open/IncomingPaths.kt` | 3471 | External path parsing |
 | `core/open/OpenDefaults.kt` | 1129 | Extension default-open mapping |
 | `core/open/Opener.kt` | 5360 | Built-in opener enum and resolution |
@@ -75,7 +76,7 @@
 |---|---:|---|
 | `feature/explorer/ExplorerScreen.kt` | 60200 | Explorer screen: layout, gestures, menus and dialogs |
 | `feature/explorer/ExplorerState.kt` | 7933 | Explorer state and UI models |
-| `feature/explorer/ExplorerViewModel.kt` | 94712 | Dual panes, directory loading and operation queue |
+| `feature/explorer/ExplorerViewModel.kt` | 94813 | Dual panes, directory loading and operation queue |
 
 ## 4. Explorer Components and Drag-and-Drop (see `22`)
 | Path | Bytes | Responsibility |
@@ -88,7 +89,7 @@
 | `feature/explorer/components/FileRow.kt` | 29280 | List row and grid tile |
 | `feature/explorer/components/ItemActionSheet.kt` | 15318 | Item action sheet |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | Draggable list and grid scrollbars |
-| `feature/explorer/components/PaneColumn.kt` | 34667 | Single pane: header, list/grid, empty state |
+| `feature/explorer/components/PaneColumn.kt` | 34137 | Single pane: header, list/grid, empty state |
 | `feature/explorer/components/PaneTransferSlider.kt` | 6295 | Middle pane slide control for the copy/move target |
 | `feature/explorer/components/TaskOverlay.kt` | 3373 | Task progress overlay |
 | `feature/explorer/components/ToolDialogs.kt` | 34807 | Compress/extract/encrypt/link/split/merge dialogs |
@@ -178,6 +179,7 @@
 |---|---:|---|
 | `core/apk/ApkCloner.kt` | 10471 | APK cloning (package/label/components) |
 | `core/apk/ApkExtractor.kt` | 2625 | Installed-package extraction |
+| `core/apk/ApkIconExtractor.kt` | 2325 | Raw icon bitmap extraction from APKs |
 | `core/apk/ApkManifestInfo.kt` | 1759 | APK manifest info |
 | `core/apk/ApkSignature.kt` | 2319 | Signature/certificate models |
 | `core/apk/ApkSignatureInspector.kt` | 977 | Signature verification |
@@ -200,7 +202,7 @@
 | `core/apk/install/InstallResultReceiver.kt` | 2186 | Install result broadcast |
 | `core/apk/install/PmInstall.kt` | 2457 | pm install commands |
 | `feature/apk/ApkDialog.kt` | 29933 | APK action dialog |
-| `feature/apk/ApkDialogViewModel.kt` | 15100 | APK dialog state |
+| `feature/apk/ApkDialogViewModel.kt` | 15394 | APK dialog state |
 | `feature/apk/ApkInfoScreen.kt` | 11290 | APK info screen |
 | `feature/apk/SignApkDialog.kt` | 13428 | Signing dialog |
 | `feature/apk/SplitInstallDialog.kt` | 13726 | Split install dialog |
@@ -231,10 +233,15 @@
 | Path | Bytes | Responsibility |
 |---|---:|---|
 | `feature/settings/AppearancePage.kt` | 18684 | Appearance page |
+| `feature/settings/ContributorWallCanvas.kt` | 12803 | Honeycomb wall canvas, pan/zoom gestures and avatars |
+| `feature/settings/ContributorWallEdgeFade.kt` | 2631 | Edge fade mask for the honeycomb wall |
+| `feature/settings/ContributorWallGeometry.kt` | 4440 | Honeycomb layout, zoom and rebound geometry |
+| `feature/settings/ContributorWallMotion.kt` | 2695 | Wall fling inertia and edge rebound |
+| `feature/settings/ContributorsSection.kt` | 6585 | About-page contributor section and details dialog |
 | `feature/settings/DrawerBoxPage.kt` | 6603 | Drawer-box page |
 | `feature/settings/SecurityPages.kt` | 13711 | Security/vault/language pages |
 | `feature/settings/SettingsComponents.kt` | 19857 | Shared settings components |
-| `feature/settings/SettingsPages.kt` | 59852 | Settings pages collection |
+| `feature/settings/SettingsPages.kt` | 59882 | Settings pages collection |
 | `feature/settings/SettingsScreen.kt` | 27805 | Settings home and dispatch |
 | `feature/settings/StartLocationPage.kt` | 8911 | Start-location page |
 | `feature/settings/SupportPage.kt` | 9708 | Support and donation page |
@@ -351,7 +358,7 @@
 | `core/root/RootManager.kt` | 6138 | Root grant and state |
 | `core/root/RootPaths.kt` | 525 | Root path constants |
 | `core/root/RootPosixApi.kt` | 1407 | Root POSIX |
-| `core/root/RootShell.kt` | 3216 | Root shell directory fallback |
+| `core/root/RootShell.kt` | 3630 | Root shell directory fallback |
 | `core/root/StrataRootService.kt` | 320 | Root service |
 | `core/shizuku/ShizukuFsService.kt` | 635 | Shizuku file service |
 | `core/shizuku/ShizukuManager.kt` | 5898 | Shizuku management |
@@ -466,7 +473,7 @@
 | `app/build.gradle.kts` | 10570 | App build, signing and deps |
 | `app/proguard-rules.pro` | 3284 | R8 keep rules |
 | `app/proguard-minified-test.pro` | 373 | Minified test rules |
-| `app/src/main/AndroidManifest.xml` | 9829 | Manifest and components |
+| `app/src/main/AndroidManifest.xml` | 14461 | Manifest and components |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku file service |
 | `app/src/main/res/` | see A0 | Strings, colors, icons, art, sounds and XML |
 | `app/src/main/assets/` | see A0 | TextMate grammars (104) and licenses (22) |

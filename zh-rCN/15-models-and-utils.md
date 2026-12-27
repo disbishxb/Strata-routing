@@ -125,9 +125,9 @@
 - 流程：`builtIn` 优先按扩展名判定（`apk`/`.apk.1`、分卷、`dex`、`arsc`、归档及插件声明的归档后缀、字体、Markdown、PDF、`.9.png`、密钥），其余借 `FileKinds` 落到编辑器、图片、音乐或视频；`resolve` 先查默认项再退回内置；`candidates` 给出内置在前的去重全集。
 - 产出：`OpenTarget.BuiltIn` 或 `OpenTarget.App(packageName, activity)`，可编解码为 `builtin:`/`app:`；`NO_EXTENSION`（`*`）作无扩展名键；`OpenAs` 把“作为文本／图片／音频／视频／任意”映射成 MIME。
 
-### `core/open/IncomingFiles.kt` · 2654 B
+### `core/open/IncomingFiles.kt` · 3524 B
 - 入口：外部 `VIEW`/`SEND` 传入的 Uri，`ExplorerViewModel` 用它定位与导入。
-- 流程：`file` 直接取路径；`content` 依次试文档 id 解析、`openFileDescriptor` 读 `/proc/self/fd` 软链（校验长度）、`_data` 列，每步结果都过 `IncomingPaths.normalize`，存在即返回规范路径，否则留第一个候选。
+- 流程：`file` 直接取路径；`content` 依次试文档 id 解析、`openFileDescriptor` 读 `/proc/self/fd` 软链（校验长度）、`_data` 列，再从 Uri 路径段中的常见根目录（storage/sdcard/mnt/data 等）拼出绝对路径（兼容 QQ FileProvider 的 `external_files` 形式），每步结果都过 `IncomingPaths.normalize`，存在即返回规范路径，否则留第一个候选。
 - 产出：绝对路径或 null；`displayName`/`size` 供导入对话框取名与大小。
 
 ### `core/open/IncomingPaths.kt` · 3471 B

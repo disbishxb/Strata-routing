@@ -18,12 +18,13 @@
 - 流程：读取 `LazyListState.layoutInfo` 或 `LazyGridState.layoutInfo`，仅在条目数超过可见数时绘制纵向轨道与滑块，并把右侧拖动映射到 `scrollToItem`；`enabled` 为假时禁止拖动。
 - 产出：无可拖动状态自有存储的纵向滚动条。
 
-### `feature/explorer/components/PaneColumn.kt` · 34667 B
+### `feature/explorer/components/PaneColumn.kt` · 34137 B
 - 更新：全局加载（含应用自发/启动导航）在 0.5 秒阈值后同时显示路径卡片回旋动画、变形加载动画、遮罩与窗格顶部线性加载条；打开书签立即显示。窗格列表与网格在内容溢出时显示可拖动的纵向滚动条，加载期间禁用拖动。
 - 更新：窗格加载超过一秒阻塞时，灰/白遮罩覆盖整个窗格（包括路径卡片圆角外区域），路径卡片在遮罩上方重绘，并在非启动加载时恢复圆形加载指示器；拖拽放置区同时移除。
 - 入口：`ExplorerScreen` 为每个可见窗格各调一次，传入 `PaneState`、过滤后的 `visible`、活动态、根路径，以及 `onActivate`/`onUp`/`onOpen`/`onToggleSelect`/`onItemMenu`/`onJumpTo`/`onRefresh`。
 - 流程：外层 `Box` 挂 `dropSpot("pane:n")` 整窗格投递区与高亮描边，按下先 `onActivate`；`PathHeader` 显示标题、`/sdcard` 友好路径、root 与只读徽标并支持长按跳转（不再显示加载圈）；列表体用 `AnimatedContent` 以路径为 key，前进/后退按方向横向滑入（RTL 取反），其余情况淡入淡出。窗格进入 `blocking` 时，内容区在浅色模式盖灰、深色模式盖白并居中显示 Expressive `LoadingIndicator`，路径头保持在上层，遮罩吞掉指针事件；同时拖拽链接被移除（`drag = null`，不注册窗格/行放置区），该窗格既不能被拖出也不能接受拖入。
 - 列表：`FolderList` 用 `LazyColumn` 包在 `PullToRefreshBox` 里，首项是 `..` 的 `ParentRow`；滚动位置按目录记在 `scrollMemory`，进入新目录时按 `cameFrom` 预滚并闪一下来向条目；`reveal`/`revealSeq` 触发定位滚动加闪烁。`rememberDragLinks` 为每项生成 `DropLook`（目录给 `DropKind.FOLDER`）与 `start` 回调，后者按当前选中集决定拖动负载；行为设置可关闭长按拖动，或限制为仅已选项目可起拖。
+- 流畅度：列表与网格的条目都不再挂 `animateItem`，去掉放置/淡入淡出布局动画，降低快速滚动时的每项动画开销；拖拽、闪烁与定位逻辑不变。
 - 网格与空态：`FolderGrid` 用 `LazyVerticalGrid(GridCells.Adaptive(92.dp))` 复刻同一套闪烁、滚动与拖拽逻辑，父目录项换成方形的 `ParentTile`；`EmptyFolder` 对受限的 `Android/data` 给出 `ExpressiveEmptyState` 加本应用私有目录入口（点击即打开），其余错误与空目录各用一套插画与色调。
 
 ### `feature/explorer/components/ExplorerBottomBar.kt` · 19956 B

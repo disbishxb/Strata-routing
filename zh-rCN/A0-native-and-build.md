@@ -111,10 +111,11 @@
 
 ## A0.4 Manifest 与组件
 
-### `AndroidManifest.xml` · 9829 B
+### `AndroidManifest.xml` · 14461 B
 - 入口：安装与系统组件解析。
 - 流程：声明存储、媒体读取、安装/卸载包、查询全部应用、网络与 Wi-Fi 状态、前台服务（specialUse / mediaPlayback）、通知、振动、唤醒锁、Termux 命令、组件启用/强停/挂起应用、已安装应用等权限；`queries` 声明 Termux、插件文件意图与文本处理；`application` 使用 `StrataApp`，开启大堆、RTL、语言列表、返回回调与新式主题，并保留 legacy 外部存储开关。
-- 组件：`MainActivity` 承担 LAUNCHER 与 VIEW（file/content + 常见 MIME）；`PickerActivity` 不导出；`PlaybackService` 导出为媒体会话服务；`ShareService` 为 specialUse 前台服务并带用途说明；注册安装结果与 Termux 结果接收器；提供 Shizuku、插件分享、FileProvider 三个 provider（各自权限与 authority）。
+- 别名：`OpenFileActivity`（标签“定位所在位置”）承接 `VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`；`ImageViewerActivity`、`VideoPlayerActivity`、`MusicPlayerActivity`、`TextEditorActivity`、`MarkdownPreviewActivity`、`PdfViewerActivity` 按 MIME 注册打开方式，在系统选择器里与定位入口一起形成下拉选项。
+- 组件：`MainActivity` 承担 LAUNCHER；外部文件入口由上述 activity-alias 承担；`PickerActivity` 不导出；`PlaybackService` 导出为媒体会话服务；`ShareService` 为 specialUse 前台服务并带用途说明；注册安装结果与 Termux 结果接收器；提供 Shizuku、插件分享、FileProvider 三个 provider（各自权限与 authority）。
 - 产出：应用的权限面、入口点与对外暴露的组件集合。
 
 ### `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` · 179 B
@@ -132,9 +133,10 @@
 - `drawable/`：启动图标前景/单色、Python 图标、分享通知图标 4 个矢量；`drawable-nodpi/`：5 张插画（welcome、空文件夹、空回收站、未知、警告）；`mipmap-anydpi-v26/`：自适应图标 2 个；`raw/`：11 个界面音效 ogg。
 - 产出：全应用的文案、颜色、主题、图标、插画、音效与 XML 配置来源。
 
-### `app/src/main/assets/` · 126 个文件
+### `app/src/main/assets/` · 130 个文件
 - `textmate/`：40 种语言目录、104 个 TextMate 语法与语言配置文件（含主题），供编辑器语法高亮加载。
 - `licenses/`：22 个许可证文本，含 pdfium 及其依赖、R8。
+- `github_contributors.json` 与 `github_contributors/avatars/`：关于页贡献者名单与 3 张本地头像。
 - 产出：运行时可读的语法定义与许可声明。
 
 ### `app/src/main/jniLibs/` · 6 个 .so

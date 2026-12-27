@@ -6,15 +6,16 @@
 ## 1. 入口与外壳（详见 `10`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `MainActivity.kt` | 6871 | 唯一 Activity；启动、外部意图、主题与锁屏门 |
+| `MainActivity.kt` | 9165 | 唯一 Activity；启动、外部意图、主题与锁屏门 |
 | `StrataApp.kt` | 3214 | Application；全局初始化与 Coil 图片加载器 |
 | `core/security/AppLockPolicy.kt` | 1749 | 应用锁状态机（延迟、前后台、认证宽限） |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool 音效设备与铃声状态 |
 | `core/sound/UiSound.kt` | 2864 | 音效枚举、选择策略与节流 |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | 抽屉盒（已收纳组件）页面 |
 | `ui/ActionIcons.kt` | 7098 | 动作枚举到图标的映射 |
-| `ui/AppShell.kt` | 58317 | 外壳：路由、打开策略、弹层、页面装配 |
+| `ui/AppShell.kt` | 59314 | 外壳：路由、打开策略、弹层、页面装配 |
 | `ui/Bidi.kt` | 1066 | RTL 文本隔离与路径样式 |
+| `ui/Incoming.kt` | 1535 | 外部文件打开模式与查看器物化 |
 | `ui/LocalUiDensity.kt` | 319 | UI 密度与设置的 CompositionLocal |
 | `ui/RouteStack.kt` | 1739 | 路由栈与每页 ViewModelStore |
 | `ui/SheetStates.kt` | 715 | 底部弹层状态 |
@@ -51,7 +52,7 @@
 | `core/model/Prefs.kt` | 3330 | 浏览/列表/远程等偏好模型 |
 | `core/model/Sort.kt` | 2567 | 排序模型 |
 | `core/model/UiDensity.kt` | 794 | UI 密度枚举 |
-| `core/open/IncomingFiles.kt` | 2654 | 外部文件 Uri 解析 |
+| `core/open/IncomingFiles.kt` | 3524 | 外部文件 Uri 解析 |
 | `core/open/IncomingPaths.kt` | 3471 | 外部路径解析 |
 | `core/open/OpenDefaults.kt` | 1129 | 扩展名默认打开映射 |
 | `core/open/Opener.kt` | 5360 | 内置打开器枚举与解析 |
@@ -75,7 +76,7 @@
 |---|---:|---|
 | `feature/explorer/ExplorerScreen.kt` | 60200 | 浏览器主屏：布局、手势、菜单与弹层装配 |
 | `feature/explorer/ExplorerState.kt` | 7933 | 浏览器状态与 UI 模型 |
-| `feature/explorer/ExplorerViewModel.kt` | 94712 | 双窗格、目录加载与文件操作队列 |
+| `feature/explorer/ExplorerViewModel.kt` | 94813 | 双窗格、目录加载与文件操作队列 |
 
 ## 4. 浏览器组件与拖拽（详见 `22`）
 | 路径 | 字节 | 职责 |
@@ -88,7 +89,7 @@
 | `feature/explorer/components/FileRow.kt` | 29280 | 列表行与网格块 |
 | `feature/explorer/components/ItemActionSheet.kt` | 15318 | 条目动作面板 |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | 列表与网格可拖动滚动条 |
-| `feature/explorer/components/PaneColumn.kt` | 34667 | 单窗格：路径头、列表/网格、空态 |
+| `feature/explorer/components/PaneColumn.kt` | 34137 | 单窗格：路径头、列表/网格、空态 |
 | `feature/explorer/components/PaneTransferSlider.kt` | 6295 | 中间窗格复制/移动的目标滑块 |
 | `feature/explorer/components/TaskOverlay.kt` | 3373 | 任务进度浮层 |
 | `feature/explorer/components/ToolDialogs.kt` | 34807 | 压缩/解压/加密/链接/拆分/合并对话框 |
@@ -178,6 +179,7 @@
 |---|---:|---|
 | `core/apk/ApkCloner.kt` | 10471 | APK 克隆（包名/名称/组件） |
 | `core/apk/ApkExtractor.kt` | 2625 | 安装包提取 |
+| `core/apk/ApkIconExtractor.kt` | 2325 | 读取 APK 内原始图标位图 |
 | `core/apk/ApkManifestInfo.kt` | 1759 | APK manifest 信息读取 |
 | `core/apk/ApkSignature.kt` | 2319 | 签名/证书模型 |
 | `core/apk/ApkSignatureInspector.kt` | 977 | 验签 |
@@ -200,7 +202,7 @@
 | `core/apk/install/InstallResultReceiver.kt` | 2186 | 安装结果广播 |
 | `core/apk/install/PmInstall.kt` | 2457 | pm 安装命令 |
 | `feature/apk/ApkDialog.kt` | 29933 | APK 操作对话框 |
-| `feature/apk/ApkDialogViewModel.kt` | 15100 | APK 对话框状态 |
+| `feature/apk/ApkDialogViewModel.kt` | 15394 | APK 对话框状态 |
 | `feature/apk/ApkInfoScreen.kt` | 11290 | APK 信息页 |
 | `feature/apk/SignApkDialog.kt` | 13428 | 签名对话框 |
 | `feature/apk/SplitInstallDialog.kt` | 13726 | 分卷安装对话框 |
@@ -231,10 +233,15 @@
 | 路径 | 字节 | 职责 |
 |---|---:|---|
 | `feature/settings/AppearancePage.kt` | 18684 | 外观设置页 |
+| `feature/settings/ContributorWallCanvas.kt` | 12803 | 蜂巢头像墙画布、拖动缩放与头像 |
+| `feature/settings/ContributorWallEdgeFade.kt` | 2631 | 蜂巢墙四边淡出遮罩 |
+| `feature/settings/ContributorWallGeometry.kt` | 4440 | 蜂巢排布、缩放与回弹几何 |
+| `feature/settings/ContributorWallMotion.kt` | 2695 | 蜂巢墙惯性滑动与边界回弹 |
+| `feature/settings/ContributorsSection.kt` | 6585 | 关于页贡献者区与详情弹窗 |
 | `feature/settings/DrawerBoxPage.kt` | 6603 | 抽屉盒设置页 |
 | `feature/settings/SecurityPages.kt` | 13711 | 安全/保险库/语言设置页 |
 | `feature/settings/SettingsComponents.kt` | 19857 | 设置通用组件 |
-| `feature/settings/SettingsPages.kt` | 59852 | 各设置页集合 |
+| `feature/settings/SettingsPages.kt` | 59882 | 各设置页集合 |
 | `feature/settings/SettingsScreen.kt` | 27805 | 设置首页与页面分发 |
 | `feature/settings/StartLocationPage.kt` | 8911 | 启动位置设置 |
 | `feature/settings/SupportPage.kt` | 9708 | 支持与捐赠页 |
@@ -351,7 +358,7 @@
 | `core/root/RootManager.kt` | 6138 | root 授权与状态 |
 | `core/root/RootPaths.kt` | 525 | root 路径常量 |
 | `core/root/RootPosixApi.kt` | 1407 | root POSIX |
-| `core/root/RootShell.kt` | 3216 | root shell 目录列表回退 |
+| `core/root/RootShell.kt` | 3630 | root shell 目录列表回退 |
 | `core/root/StrataRootService.kt` | 320 | root 服务 |
 | `core/shizuku/ShizukuFsService.kt` | 635 | Shizuku 文件服务 |
 | `core/shizuku/ShizukuManager.kt` | 5898 | Shizuku 管理 |
@@ -466,7 +473,7 @@
 | `app/build.gradle.kts` | 10570 | 应用构建、签名与依赖 |
 | `app/proguard-rules.pro` | 3284 | R8 保留规则 |
 | `app/proguard-minified-test.pro` | 373 | 混淆测试规则 |
-| `app/src/main/AndroidManifest.xml` | 9829 | Manifest 与组件声明 |
+| `app/src/main/AndroidManifest.xml` | 14461 | Manifest 与组件声明 |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku 文件服务接口 |
 | `app/src/main/res/` | 见 A0 | 文案、颜色、图标、插画、音效与 XML |
 | `app/src/main/assets/` | 见 A0 | TextMate 语法（104）与许可证（22） |

@@ -11,23 +11,28 @@
 - 流程：`attachBaseContext` 用 `AppLocales.wrap` 包装 base，并在有文本覆写或代码插件时套上 `PluginContext`；`onCreate` 按固定顺序初始化——重载 STGX 语法注册表、安装应用语言（`AppLocales.install`）、重载插件运行时（`PluginRuntime.reload`）、设置 `Formatters` 的 locale、`Vault.init`、`HomeDir.ensure`（在 `files/home` 内建 sdcard 软链）、`PasswordStore.init`、`AppLock.track`、`RootManager.init`、`SafFileSystem.appContext`，最后在 `runCatching` 中依次拉起 Shizuku、Dhizuku 和 `SoundPoolDevice`（预载音效并跟踪前台 Activity）。
 - 产出：全局单例就绪；`newImageLoader` 给 Coil 装上视频帧、GIF/APNG、SVG 解码器以及 APK 图标 fetcher/keyer，全应用的图片请求都走这个 loader。
 
-### `MainActivity.kt` · 6871 B
-- 入口：LAUNCHER 启动，或被 `VIEW` 意图（text/image/audio/video/application 及 file/content）唤起；`attachBaseContext` 先套应用语言与插件文本上下文。
-- 流程：`onCreate` 先装启动屏并开启 edge-to-edge，`DeviceAuth.attach` 绑定生物识别；创建 `SettingsRepository`，用 500 ms 超时取首帧设置；按设置加 `FLAG_SECURE`、应用 `AppLock`、按应用锁开关设置最近任务截图开关、写入波斯历与音效开关。随后解析意图：PDF 的 VIEW 转成 `ReaderSource`（file 路径或 content Uri），其他 file/content Uri 作为待定位文件；仅 DEBUG 构建读取 `EXTRA_PATH` / `EXTRA_PATH_OTHER`。
+### `MainActivity.kt` · 9165 B
+- 入口：LAUNCHER 启动，或被 `OpenFileActivity` 与各查看器 `activity-alias`（`VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`，file/content 与常见 MIME）唤起；`attachBaseContext` 先套应用语言与插件文本上下文。
+- 流程：`onCreate` 先装启动屏并开启 edge-to-edge，`DeviceAuth.attach` 绑定生物识别；创建 `SettingsRepository`，用 500 ms 超时取首帧设置；按设置加 `FLAG_SECURE`、应用 `AppLock`、按应用锁开关设置最近任务截图开关、写入波斯历与音效开关。随后解析意图并按组件别名决定模式：`VIEW`/`EDIT` 与 `SEND`/`SEND_MULTIPLE`（取 `EXTRA_STREAM` 首个 Uri）传入 `IncomingRequest`，`OpenFileActivity` 走定位、各查看器别名映射到 `IncomingMode`、`PdfViewerActivity`（及直接指向 MainActivity 的 PDF VIEW）转成 `ReaderSource`（file 路径或 content Uri）；每次解析递增序号，`onNewIntent` 用同一路径更新，复用中的 Activity 也能响应；仅 DEBUG 构建读取 `EXTRA_PATH` / `EXTRA_PATH_OTHER`。
 - `setContent`：持续收集设置流；设置变化时同步安全标志、AppLock、音效与日历偏好；用 `StrataTheme`、`LocalUiDensity`、`LocalSettings` 提供全局环境；`Box` 内由 `AppLockGate` 包住 `AppShell`，上层叠加 `PluginSplashHost` 显示插件开屏。
 - 产出：单一 Activity 承载整个 Compose 应用；`startActivityForResult` 先调用 `AppLock.leavingForResult`，避免跳去系统认证/选择器后被误判为离开而重新上锁。
 
 ## 10.2 路由、外壳与抽屉
 
-### `ui/AppShell.kt` · 58317 B
-- 入口：`MainActivity` 在主题与锁屏门之后调用；参数带首屏设置、设置仓库、启动路径、外部 PDF `ReaderSource` 与外部文件 Uri。
+### `ui/AppShell.kt` · 59314 B
+- 入口：`MainActivity` 在主题与锁屏门之后调用；参数带首屏设置、设置仓库、启动路径、外部 PDF `ReaderSource`、外部文件 Uri、`IncomingMode` 与递增序号。
 - 流程：先检查存储权限——未授权时显示 `PermissionScreen`，但外部 PDF 例外，直接给只读 `PdfReaderScreen`。随后创建 `ExplorerViewModel`、`RouteStack`、抽屉状态、Snackbar、`TermuxViewModel` 与可保存状态容器；订阅浏览器的书签与存储列表供抽屉使用。
-- 意图与生命周期：`LaunchedEffect` 分别处理外部 PDF（压入 `Route.Pdf(external = true)`）、启动路径（活动/非活动窗格）、外部文件（`locateIncoming` 定位）；回到 `Route.Files` 时触发 `refreshAll` 与 `checkRemoteEdits`；`ON_RESUME` 注册包安装/媒体挂载广播并刷新，`ON_PAUSE` 注销。
+- 意图与生命周期：`LaunchedEffect` 分别处理外部 PDF（清栈后压入 `Route.Pdf(external = true)`）、启动路径（活动/非活动窗格）、外部文件（按序号与 `IncomingMode`：定位则清栈调 `locateIncoming`，图片/视频/音频/文本/Markdown 经 `IncomingContent.viewerItem` 物化后压对应路由或弹音乐面板）；回到 `Route.Files` 时触发 `refreshAll` 与 `checkRemoteEdits`；`ON_RESUME` 注册包安装/媒体挂载广播并刷新，`ON_PAUSE` 注销。
 - 打开文件：`.stgx` 打开语法操作面板，`.strp` 打开插件包操作菜单（安装/查看插件包、作为压缩包查看、以文本打开、打开方式）；用户显式设置的打开默认值优先，其后依次是插件 `actions.open` 处理、代码插件的文件处理器（受限目录文件先经 `MediaFiles.readable` 复制）与 `OpenResolver.resolve` 决定的内置打开器（按 `Opener` 分发到 APK、分卷安装、归档、编辑器、Markdown、NinePatch、Hex、图片、视频、音乐、字体、PDF、DEX、ARSC、数据库）或外部应用，失败时弹 `OpenWithDialog`。
 - 导航：`RouteStack` 保存页面，`AnimatedContent` 按入栈顺序做左右滑动/淡入淡出；每个条目提供独立的 `ViewModelStore` 与 saveable 状态，出栈后清理。`BackHandler` 处理抽屉关闭与设置/回收站/搜索/APK 信息等页面的返回。抽屉内容用 `StrataDrawerContent`，回调统一走 `DrawerActions`（快捷目录、书签、存储、回收站、应用、设置、分享、保险库、插件菜单等）；代码插件通过共享事件流请求打开插件界面或显示消息，插件菜单可打开 URL、Intent 或代码注册的界面。
 - 页面分发：`Screen()` 是一个大 `when`，把 `Route` 映射到具体屏幕，并注入设置、VM、动作回调；`Route.Files` 本身由常驻的 `ExplorerScreen` 承担，其余页面覆盖在它上面。
 - 弹层：`openDialog` 统一管理 STGX 安装/替换、插件包、APK 对话框、分卷安装、打开方式、签名、音乐、导入密钥；`InstallPolicy` 由 root 模式、root 安装、安装前验签三项设置合成。
 - 产出：整个应用的路由、打开策略、弹层宿主与页面装配都在这里；它本身不实现文件操作，只把动作转交给各 feature 与 ViewModel。
+
+### `ui/Incoming.kt` · 1535 B
+- 入口：`MainActivity` 按组件别名得到 `IncomingMode`，`AppShell` 在收到外部文件时交给它物化，`ExplorerViewModel` 继续用 `IncomingFiles` 定位。
+- 流程：`IncomingMode` 枚举定位/图片/视频/音频/文本/Markdown 六种打开方式；`IncomingContent.viewerItem` 对 `file` Uri 直接校验可读，对 `content` Uri 先用 `contentResolver.openInputStream` 复制到 `cache/incoming`，失败再经 `IncomingFiles.locate` 取本地路径并校验。
+- 产出：供内置查看器直接使用的 `FileItem`，或 null 让调用方回退到定位文件。
 
 ### `ui/RouteStack.kt` · 1739 B
 - 入口：`AppShell` 创建并持有 `RouteStack`，所有页面跳转都经 `push` / `replace` / `pop` / `clear`。

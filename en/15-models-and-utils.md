@@ -125,9 +125,9 @@
 - Flow: `builtIn` checks extensions first (`apk`/`.apk.1`, split bundles, `dex`, `arsc`, archives and plugin-declared archive suffixes, fonts, Markdown, PDF, `.9.png`, keys) and otherwise uses `FileKinds` to reach the editor, image, music or video opener; `resolve` consults the extension default before the built-in; `candidates` returns the deduplicated set with built-ins first.
 - Output: `OpenTarget.BuiltIn` or `OpenTarget.App(packageName, activity)`, encodable as `builtin:`/`app:` strings; `NO_EXTENSION` (`*`) keys the no-extension case and `OpenAs` maps text/image/audio/video/any to a MIME type.
 
-### `core/open/IncomingFiles.kt` · 2654 B
+### `core/open/IncomingFiles.kt` · 3524 B
 - Entry: Uris arriving through `VIEW`/`SEND`; `ExplorerViewModel` uses it to locate and import.
-- Flow: `file` Uris yield the path directly; `content` Uris try document-id resolution, `openFileDescriptor` plus the `/proc/self/fd` symlink (length-checked) and the `_data` column in turn, each result normalized by `IncomingPaths.normalize`; the first existing path wins and the first candidate is kept otherwise.
+- Flow: `file` Uris yield the path directly; `content` Uris try document-id resolution, `openFileDescriptor` plus the `/proc/self/fd` symlink (length-checked) and the `_data` column in turn, then rebuild an absolute path from common storage root segments (storage/sdcard/mnt/data, which covers QQ FileProvider `external_files` Uris); each result is normalized by `IncomingPaths.normalize`, the first existing path wins and the first candidate is kept otherwise.
 - Output: an absolute path or null; `displayName`/`size` feed the import dialog.
 
 ### `core/open/IncomingPaths.kt` · 3471 B
