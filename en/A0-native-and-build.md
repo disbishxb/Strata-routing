@@ -151,7 +151,7 @@
 - Flow: requests the repository contributors API with `GITHUB_TOKEN`/`GH_TOKEN` (default repo `disbishxb/Strata`), drops bot accounts, sorts by contribution count, fetches profiles and 160 px avatars for up to 100 contributors, retries 403/429/5xx errors, and rewrites `app/src/main/assets/github_contributors.json` plus `github_contributors/avatars/`.
 - Output: refreshed roster assets in the build workspace (not committed); an empty API response keeps the existing assets.
 
-### `.github/workflows/build.yml` · 5309 B
-- Entry: pushes to `main` and `v*` tags (no pull_request or workflow_dispatch triggers); concurrency cancels an in-progress non-tag run for the same ref.
+### `.github/workflows/build.yml` · 5330 B
+- Entry: pushes to `main`, `v*` tags or manual workflow_dispatch (no pull_request trigger); concurrency cancels an in-progress non-tag run for the same ref.
 - Flow: checks out, runs the contributor refresh, tunes Gradle properties, installs JDK 17 with Gradle caching, Rust with the three Android targets plus cargo-ndk, fetches PDFium and builds the native core; non-tag pushes build and upload the debug APK; tag pushes restore `release.jks` and `keystore.properties` from secrets, verify the tag equals `v${strata.versionName}`, run `:app:assembleRelease -Pstrata.splitApks=true`, copy the four APKs (arm64-v8a, armeabi-v7a, x86_64, universal) to `dist/Strata-v{version}-{abi}.apk`, write `SHA256SUMS.md`, upload the release artifact plus mapping, and create or update the GitHub release with title `Strata v...` and notes from `docs/release-notes/{version}/RELEASE_NOTES.md`; signing files are removed at the end in all cases.
 - Output: a debug APK on main pushes; on tags, signed release APKs, a checksum list and a published GitHub release.

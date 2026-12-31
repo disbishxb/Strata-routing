@@ -151,7 +151,7 @@
 - 流程：带 `GITHUB_TOKEN`/`GH_TOKEN` 请求仓库贡献者 API（默认 `disbishxb/Strata`），去掉机器人账号，按贡献数排序，最多为 100 位贡献者读取资料与 160 px 头像，对 403/429/5xx 重试，随后重写 `app/src/main/assets/github_contributors.json` 与 `github_contributors/avatars/`。
 - 产出：构建工作区内更新的名单资源（不回写提交）；API 返回空时保留原资源。
 
-### `.github/workflows/build.yml` · 5309 B
-- 入口：push 到 `main` 或打 `v*` 标签（不再有 pull_request 或 workflow_dispatch 触发）；同一 ref 的非标签构建会被并发组取消。
+### `.github/workflows/build.yml` · 5330 B
+- 入口：push 到 `main`、打 `v*` 标签或手动 workflow_dispatch（不再有 pull_request 触发）；同一 ref 的非标签构建会被并发组取消。
 - 流程：检出代码、刷新贡献者名单、调整 Gradle 属性，装 JDK 17 与 Gradle 缓存、Rust 三个 Android target 及 cargo-ndk，执行 `fetch-pdfium.sh` 与 `build.sh`；非标签 push 构建并上传 debug APK；标签 push 从 secrets 还原 `release.jks` 与 `keystore.properties`，校验标签等于 `v${strata.versionName}`，执行 `:app:assembleRelease -Pstrata.splitApks=true`，把四个 APK（arm64-v8a、armeabi-v7a、x86_64、universal）复制成 `dist/Strata-v{version}-{abi}.apk` 并生成 `SHA256SUMS.md`，上传 release 产物与 mapping，再创建或更新 GitHub Release（标题 `Strata v...`，正文取 `docs/release-notes/{version}/RELEASE_NOTES.md`）；最后总是删除签名文件。
 - 产出：main 上为 debug APK；标签上为签名 release APK、校验和与正式 GitHub Release。
