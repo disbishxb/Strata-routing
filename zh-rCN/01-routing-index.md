@@ -7,7 +7,7 @@
 | 路径 | 字节 | 职责 |
 |---|---:|---|
 | `MainActivity.kt` | 9165 | 唯一 Activity；启动、外部意图、主题与锁屏门 |
-| `StrataApp.kt` | 3345 | Application；全局初始化与 Coil 图片加载器 |
+| `StrataApp.kt` | 3418 | Application；全局初始化与 Coil 图片加载器 |
 | `core/security/AppLockPolicy.kt` | 1749 | 应用锁状态机（延迟、前后台、认证宽限） |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool 音效设备与铃声状态 |
 | `core/sound/UiSound.kt` | 2864 | 音效枚举、选择策略与节流 |
@@ -270,8 +270,8 @@
 | `core/archive/ArchiveCreator.kt` | 21042 | 创建归档（格式/级别/密码/分卷） |
 | `io/github/disbishxb/dshz/` | 130192 | vendored 纯 Java DSHZ 容器：头、帧、分卷、Reed–Solomon 恢复 |
 | `core/archive/DshzArchive.kt` | 7662 | DSHZ 读写（zstd 块、xxh3 校验、中央目录） |
-| `core/archive/ArchiveManager.kt` | 18927 | 解压、创建与冲突处理 |
-| `core/archive/ArchiveReader.kt` | 10331 | 归档列表、读取与树 |
+| `core/archive/ArchiveManager.kt` | 19723 | 解压、创建与冲突处理 |
+| `core/archive/ArchiveReader.kt` | 10473 | 归档列表、读取与树 |
 | `core/archive/ArchiveVolumes.kt` | 2008 | 分卷命名与识别 |
 | `core/archive/RarArchive.kt` | 4723 | RAR 的 native 封装 |
 | `core/archive/SevenZHeaderCrypto.kt` | 5261 | 7z 头加密 |
@@ -479,7 +479,7 @@
 | `app/src/main/res/` | 见 A0 | 文案、颜色、图标、插画、音效与 XML |
 | `app/src/main/assets/` | 见 A0 | TextMate 语法（104）与许可证（22） |
 | `app/src/main/jniLibs/` | 见 A0 | 每 ABI 的 native 与 pdfium 库 |
-| `.github/workflows/build.yml` | 5309 | CI 构建与签名 |
+| `.github/workflows/build.yml` | 5330 | CI 构建与签名 |
 
 ## 20. 文件 API、任务与 SO 编辑器（详见 `95`）
 | 路径 | 字节 | 职责 |
@@ -509,12 +509,13 @@
 | `core/media/FfmpegEngine.kt` | 3116 | FFmpegKit 执行、取消与 FFprobe 封装（带 ABI 检查） |
 | `feature/ffmpeg/FfmpegScreen.kt` | 21958 | FFmpeg 媒体处理界面 |
 | `feature/ffmpeg/FfmpegViewModel.kt` | 7362 | FFmpeg 媒体物化、命令执行与探测状态 |
-| `feature/chm/ChmReaderScreen.kt` | 13146 | CHM 阅读器界面与 WebView 资源拦截 |
-| `feature/chm/ChmReaderViewModel.kt` | 5033 | CHM 文件打开、目录解析与条目读取 |
+| `feature/chm/ChmReaderScreen.kt` | 13223 | CHM 阅读器界面与 WebView 资源拦截 |
+| `feature/chm/ChmReaderViewModel.kt` | 9029 | CHM 文件打开、目录解析与条目读取 |
 | `core/archive/GshzArchive.kt` | 2478 | GSHZ 归档列表与解压桥接 |
+| `core/archive/ChmArchive.kt` | 3840 | CHM 归档列表/解压桥接，供压缩预览器与长按操作使用 |
 | `core/task/TaskBoard.kt` | 3703 | 归档等外部 ViewModel 的共享任务面板 |
 | `core/task/TaskState.kt` | 963 | 任务状态模型与进度折算 |
 | `core/plugin/PluginIconLoader.kt` | 3258 | 从 .strp 包读取内置图标 |
 | `feature/api/ApiPermissionUi.kt` | 8638 | API 授权浮层卡片与界面构建 |
 | `io/github/disbishxb/gshz/` | 260279 | vendored 官方 GSHZ 1.0 索引归档库，内置 Zstd 编解码；应用只使用索引格式 |
-| `org/jchmlib/` | 124624 | vendored 纯 Java CHM(ITSF/LZX) 解析库 |
+| `org/jchmlib/` | 125863 | vendored 纯 Java CHM(ITSF/LZX) 解析库；合法 UTF-8 优先于 LCID 回退编码 |

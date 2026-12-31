@@ -6,9 +6,9 @@
 
 ## 10.1 Process and app entry
 
-### `StrataApp.kt` · 3345 B
+### `StrataApp.kt` · 3418 B
 - Entry: the system instantiates `StrataApp` when the process is created; `attachBaseContext` runs before `onCreate`.
-- Flow: `attachBaseContext` wraps the base context with `AppLocales.wrap` and adds `PluginContext` when text overrides or code plugins exist; `onCreate` initializes in a fixed order — reload the STGX grammar registry, initialize the MTSX catalog, point `DshzArchive.stagingRoot` and `GshzArchive.stagingRoot` at `cacheDir`, install the app language (`AppLocales.install`), reload the plugin runtime (`PluginRuntime.reload`), set `Formatters` locale, `Vault.init`, `HomeDir.ensure` (creates the sdcard link inside `files/home`), `PasswordStore.init`, `AppLock.track`, `RootManager.init`, `TaskBoard.init`, `SafFileSystem.appContext`, and finally, each in `runCatching`, Shizuku, Dhizuku and `SoundPoolDevice` (preloads sounds and tracks foreground activities).
+- Flow: `attachBaseContext` wraps the base context with `AppLocales.wrap` and adds `PluginContext` when text overrides or code plugins exist; `onCreate` initializes in a fixed order — reload the STGX grammar registry, initialize the MTSX catalog, point `DshzArchive.stagingRoot`, `GshzArchive.stagingRoot` and `ChmArchive.stagingRoot` at `cacheDir`, install the app language (`AppLocales.install`), reload the plugin runtime (`PluginRuntime.reload`), set `Formatters` locale, `Vault.init`, `HomeDir.ensure` (creates the sdcard link inside `files/home`), `PasswordStore.init`, `AppLock.track`, `RootManager.init`, `TaskBoard.init`, `SafFileSystem.appContext`, and finally, each in `runCatching`, Shizuku, Dhizuku and `SoundPoolDevice` (preloads sounds and tracks foreground activities).
 - Output: global singletons are ready; `newImageLoader` installs the video-frame, GIF/APNG and SVG decoders plus the APK icon fetcher/keyer for Coil, so every image request in the app uses this loader.
 
 ### `MainActivity.kt` · 9165 B

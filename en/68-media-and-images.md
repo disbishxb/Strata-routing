@@ -97,15 +97,15 @@
 - Flow: inputs are made readable through `MediaFiles.readable` using local, root or Shizuku access and copied under `cache/ffmpeg-inputs`; audio-only and image-only input flags are derived once. `run` computes the target name and extension, writes a concat list when merging, chooses the source directory or Downloads as destination, keeps the first image of a sequence, calls `FfmpegEngine.execute` and records the output or a localized error; `cancel` and `onCleared` cancel the engine.
 - Output: `FfmpegUiState` with loading, inputs, running, output, info, message and progress fields; temporary concat files are deleted after completion.
 
-### `feature/chm/ChmReaderScreen.kt` · 13146 B
+### `feature/chm/ChmReaderScreen.kt` · 13223 B
 - Entry: `Opener.CHM_READER` pushes `Route.Chm(path)`; `AppShell` passes the path, root-enabled flag and back callback.
-- Flow: the reader opens a modal drawer listing the flattened topic tree (indented by depth) and shows a WebView for the home page or first topic. Requests to `https://chm.local/` are intercepted and served from `ChmReaderViewModel` with extension-based MIME types and the CHM encoding for text, CSS, JS and XML; missing objects return 404, and links to other hosts are opened with `ACTION_VIEW`.
+- Flow: the reader opens a modal drawer listing the flattened topic tree (indented by depth) and shows a WebView for the home page or first topic. Requests to `https://chm.local/` are intercepted and served from `ChmReaderViewModel` with extension-based MIME types; text, CSS, JS and XML get a charset from `charsetFor` (BOM, HTML meta, XML/CSS declaration, strict UTF-8, then the CHM LCID fallback) while binary assets get none; missing objects return 404, and links to other hosts are opened with `ACTION_VIEW`.
 - Output: a read-only CHM browser with a table of contents; WebView file and content access are disabled.
 
-### `feature/chm/ChmReaderViewModel.kt` · 5033 B
+### `feature/chm/ChmReaderViewModel.kt` · 9029 B
 - Entry: `ChmReaderScreen` calls `load(path, rootEnabled)` and `read(requestPath)` while serving intercepted requests.
-- Flow: `ChmFile` from `org.jchmlib` is opened on IO, staging unreadable files through root, Shizuku or `FileAccess` into `cache/chm-reader`; the topics tree is flattened (up to 5000 entries) and objects are resolved and read under a lock.
-- Output: `ChmUiState` (title, home path, encoding, topics) and object bytes; the book is closed in `onCleared`.
+- Flow: `ChmFile` from `org.jchmlib` is opened on IO, staging unreadable files through root, Shizuku or `FileAccess` into `cache/chm-reader`; the library's string decoder (`ByteBufferHelper`/`TagReader`) prefers strictly valid UTF-8 over the LCID fallback, so UTF-8 titles and TOC entries inside a GBK-declared CHM decode correctly. `charsetFor` applies the same BOM/meta/declaration/UTF-8/fallback order to each served object; the topics tree is flattened (up to 5000 entries) and objects are resolved and read under a lock.
+- Output: `ChmUiState` (title, home path, encoding, topics), object bytes and a per-object charset; the book is closed in `onCleared`.
 
 ### `feature/media/MediaNotification.kt` · 2509 B
 - Entry: `VideoPlayerScreen` shows it while a local video plays and clears it on pause, end or dispose.

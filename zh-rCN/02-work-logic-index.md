@@ -131,7 +131,7 @@
 | 功能 | 去向 |
 |---|---|
 | FFmpeg 媒体处理 | `68` · `FfmpegCommands.kt`、`FfmpegEngine.kt`、`FfmpegScreen.kt`、`FfmpegViewModel.kt` |
-| CHM 阅读 | `68` · `ChmReaderScreen.kt`、`ChmReaderViewModel.kt`、`org/jchmlib/` |
+| CHM 阅读与归档浏览 | `68` · `ChmReaderScreen.kt`、`ChmReaderViewModel.kt`、`org/jchmlib/`；`60` · `ChmArchive.kt` |
 | GSHZ 压缩/解压 | `60` · `GshzArchive.kt`、`ArchiveCreator.kt`、`ArchiveManager.kt`、`io/github/disbishxb/gshz/` |
 | 归档任务面板 | `95` · `TaskBoard.kt`、`TaskState.kt`、`ArchiveViewModel.kt` |
 | 插件内置图标与预览 | `72` · `PluginIconLoader.kt`、`PluginStore.kt`、`PluginManifest.kt` |

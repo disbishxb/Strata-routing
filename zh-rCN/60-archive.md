@@ -29,6 +29,11 @@
 - 流程：只使用官方 GSHZ 1.0 索引读取器（`io.github.disbishxb.gshz.GshzArchive.Reader`，魔数 `GSHZ1IDX`），不读取旧实验版的流式格式。`list` 返回各索引项名字与大小（负大小视为目录），`extract` 遍历索引，把目录与文件映射到 `Sink`、传递取消并返回解出的文件数。`ArchiveCreator` 以官方 `Writer` 且 `protect = false` 写出。
 - 产出：归档条目或解出的文件数；损坏或旧格式输入由官方 Reader 直接报错，不再回退到第二套解析器。
 
+### `core/archive/ChmArchive.kt` · 3840 B
+- 入口：`ArchiveReader.supports`/`list` 与 `ArchiveManager.isExtractable`/`extract` 把 CHM 交给此桥，压缩预览器和长按「查看内容」/「解压」因此都支持 CHM；默认打开方式仍是 CHM 阅读器。
+- 流程：不可读来源经 `FileAccess` 暂存到临时目录；`ChmFile` 打开书本，`enumerate` 只收集 NORMAL 文件与目录，`/#SYSTEM` 和辅助映射等隐藏元数据不进入列表。`list` 返回规范化条目，`extract` 逐条把普通对象经 `Sink` 写出，并在条目之间检查 `isActive`。
+- 产出：归档条目或解出的文件数；CHM 只读（不可编辑），不需要密码，也不支持分卷或创建。
+
 ## vendored DSHZ 库
 
 `app/src/main/java/io/github/disbishxb/dshz/` 存放纯 Java 的 DSHZ 容器实现：头与中央目录（`Fmt`、`LE`、`Xxh3`）、流式读取（`StreamReader`、`SegReader`）、帧压缩（`ZstdCodec`，Android 侧使用 zstd-jni）、加密（`Crypto`）以及分卷写入（`VolWriter`）。恢复能力在 `Ecc`（恢复记录）、`Galois16` / `ReedSolomon`（GF(2^16) 纠删码）与 `Recovery` / `Repair`；`Dshz` 暴露 `open`、`create`、`extract`、`test` 与 `repair`。此副本需与 `dshz` 仓库的 `java/` 源码保持一致，例外是 `ZstdCodec`：本侧使用 Android 原生 zstd。
@@ -40,15 +45,15 @@
 
 ## 60.2 读取与解压
 
-### `core/archive/ArchiveReader.kt` · 10331 B
+### `core/archive/ArchiveReader.kt` · 10473 B
 - 入口：归档界面、导出清单、归档比较与动作面板用 `supports` / `isZip` / `canUpdate` 判断能力，再调用 `list` 取条目。
-- 流程：DSHZ 首先交给 `DshzArchive.list`，GSHZ 交给 `GshzArchive.list`（只接受索引格式）；其余先识别分卷并用 `SplitChannel` 把各卷拼成一个可寻址通道，普通文件优先本地读取，不可读且已授予 root 时改走 root 通道。按扩展名分派：ZIP 系（含 jar/apk/apks/xapk/apkm/war/aar/mtz/strp 及插件 `actions.archives` 声明的后缀）用 `ZipFile` 逐条给出大小、压缩后大小、时间、加密标志与是否 STORED；7z 用 `SevenZFile` 并在结束后清空 `SevenZKeys`；tar 系先解压再逐条读头；单流格式合成一条以去扩展名为名的虚拟条目；RAR 不支持随机读取，明确报错让调用方改走文件路径。
+- 流程：DSHZ 首先交给 `DshzArchive.list`，GSHZ 交给 `GshzArchive.list`（只接受索引格式），CHM 交给 `ChmArchive.list`；其余先识别分卷并用 `SplitChannel` 把各卷拼成一个可寻址通道，普通文件优先本地读取，不可读且已授予 root 时改走 root 通道。按扩展名分派：ZIP 系（含 jar/apk/apks/xapk/apkm/war/aar/mtz/strp 及插件 `actions.archives` 声明的后缀）用 `ZipFile` 逐条给出大小、压缩后大小、时间、加密标志与是否 STORED；7z 用 `SevenZFile` 并在结束后清空 `SevenZKeys`；tar 系先解压再逐条读头；单流格式合成一条以去扩展名为名的虚拟条目；RAR 不支持随机读取，明确报错让调用方改走文件路径。
 - 流程：`ArchiveTree` 用规范化路径建索引，为缺失的父目录补合成目录项，真实条目与合成项互相顶替；`normalize` 统一反斜杠、去掉空段与 `.`。
 - 产出：`ArchiveEntry` 列表与树；树提供 `list` / `files` / `sizeOf` 供界面按目录分页、整目录解压与大小统计，`canUpdate` 只对 ZIP 系为真，界面据此决定是否给出编辑动作。
 
-### `core/archive/ArchiveManager.kt` · 18927 B
+### `core/archive/ArchiveManager.kt` · 19723 B
 - 入口：浏览器「解压」与归档界面「解压到」把归档路径、目标目录、可选密码、`ArchiveSelection` 与 `Conflict` 交给 `extract`；`ArchiveSelection(paths, base)` 里空 `paths` 表示整个归档，`base` 让解压落到当前目录而不带上层路径；`isExtractable` / `extractionFolderName` 供动作面板与默认目录名使用；`createZip` 是旧调用的薄封装。
-- 流程：按扩展名分派到 DSHZ / GSHZ / zip / 7z / rar / tar / 单流。DSHZ（含其分卷）带可选密码走 `DshzArchive.extract`；GSHZ 通过接到 `Output` 的 `Sink` 走 `GshzArchive.extract`，回报字节进度且不接受密码。zip 先用 commons-compress 无密码扫描，发现条目带加密标志才要求密码并改用 zip4j 流式读；7z 把 commons-compress 的 `PasswordRequiredException` 与 IO 错误归一成 `PasswordRequiredException` / `WrongPasswordException`，结束时清空密钥缓存；rar 先经 `RarArchive.readable` 把不可读的分卷暂存到临时目录，再用 `NativeBridge.rarStream` 逐条回调写入（`RarSink` 的 begin/write/end），错误码交 `RarArchive.failure` 翻译；tar 与单流按后缀套 gzip/bzip2/xz/zstd/lz4，7z 与 rar 的进度总量未知时不报总数。
+- 流程：按扩展名分派到 DSHZ / GSHZ / CHM / zip / 7z / rar / tar / 单流。DSHZ（含其分卷）带可选密码走 `DshzArchive.extract`；GSHZ 通过接到 `Output` 的 `Sink` 走 `GshzArchive.extract`，回报字节进度且不接受密码；CHM 经同一个 sink 走 `ChmArchive.extract`，只读。zip 先用 commons-compress 无密码扫描，发现条目带加密标志才要求密码并改用 zip4j 流式读；7z 把 commons-compress 的 `PasswordRequiredException` 与 IO 错误归一成 `PasswordRequiredException` / `WrongPasswordException`，结束时清空密钥缓存；rar 先经 `RarArchive.readable` 把不可读的分卷暂存到临时目录，再用 `NativeBridge.rarStream` 逐条回调写入（`RarSink` 的 begin/write/end），错误码交 `RarArchive.failure` 翻译；tar 与单流按后缀套 gzip/bzip2/xz/zstd/lz4，7z 与 rar 的进度总量未知时不报总数。
 - 流程：`Output` 是唯一写出口——先按选中规则映射条目名，再拼路径并校验规范路径仍在目标目录内，越界抛 `SecurityException` 挡住 zip-slip；冲突按 SKIP 跳过、KEEP_BOTH 取 `uniqueSibling`、OVERWRITE 直接覆盖，父目录按需创建；写目标失败包成 `DestinationException`，避免被误判成密码错误。
 - 产出：解压目录与条目数；仅当密码缺失、密码错误或协程取消且目标目录是本次新建时才整体回滚，其它失败保留已解出的内容。
 
@@ -95,4 +100,4 @@
 - 产出：`ArchiveUiState`（条目、目录、选择、修改列表、任务、弹层）驱动界面；解压前先按选中路径与当前目录挑出目标里已存在的文件，`ConflictChoice` 的询问/保留两者/覆盖/跳过映射到 `Conflict`；删除、改名、加文件共用 `runTask`，成功放音效、失败提示；APK 被改动后置 `apkChanged` 供离开时提示重新签名，`onCleared` 清零密码并删缓存。
 
 ## 60.5 边界说明
-RAR 完全依赖原生桥，本册只做分卷归位、头部解析与错误码翻译；7z 的 AES 解码器由 `ArchiveManager` 初始化时 `StrataAesDecoder.install()` 打补丁装入。归档一旦超过 ZIP 能力（7z 头加密、RAR、tar 系、单流、分卷）即为只读，界面上的编辑动作随之隐藏。
+RAR 完全依赖原生桥，本册只做分卷归位、头部解析与错误码翻译；7z 的 AES 解码器由 `ArchiveManager` 初始化时 `StrataAesDecoder.install()` 打补丁装入。归档一旦超过 ZIP 能力（7z 头加密、RAR、tar 系、单流、分卷、CHM）即为只读，界面上的编辑动作随之隐藏。

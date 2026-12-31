@@ -6,9 +6,9 @@
 
 ## 10.1 进程与应用入口
 
-### `StrataApp.kt` · 3345 B
+### `StrataApp.kt` · 3418 B
 - 入口：进程创建时系统实例化 `StrataApp`；`attachBaseContext` 先于 `onCreate` 执行。
-- 流程：`attachBaseContext` 用 `AppLocales.wrap` 包装 base，并在有文本覆写或代码插件时套上 `PluginContext`；`onCreate` 按固定顺序初始化——重载 STGX 语法注册表、初始化 MTSX 词法目录、把 `DshzArchive.stagingRoot` 与 `GshzArchive.stagingRoot` 指向 `cacheDir`、安装应用语言（`AppLocales.install`）、重载插件运行时（`PluginRuntime.reload`）、设置 `Formatters` 的 locale、`Vault.init`、`HomeDir.ensure`（在 `files/home` 内建 sdcard 软链）、`PasswordStore.init`、`AppLock.track`、`RootManager.init`、`TaskBoard.init`、`SafFileSystem.appContext`，最后在 `runCatching` 中依次拉起 Shizuku、Dhizuku 和 `SoundPoolDevice`（预载音效并跟踪前台 Activity）。
+- 流程：`attachBaseContext` 用 `AppLocales.wrap` 包装 base，并在有文本覆写或代码插件时套上 `PluginContext`；`onCreate` 按固定顺序初始化——重载 STGX 语法注册表、初始化 MTSX 词法目录、把 `DshzArchive.stagingRoot`、`GshzArchive.stagingRoot` 与 `ChmArchive.stagingRoot` 指向 `cacheDir`、安装应用语言（`AppLocales.install`）、重载插件运行时（`PluginRuntime.reload`）、设置 `Formatters` 的 locale、`Vault.init`、`HomeDir.ensure`（在 `files/home` 内建 sdcard 软链）、`PasswordStore.init`、`AppLock.track`、`RootManager.init`、`TaskBoard.init`、`SafFileSystem.appContext`，最后在 `runCatching` 中依次拉起 Shizuku、Dhizuku 和 `SoundPoolDevice`（预载音效并跟踪前台 Activity）。
 - 产出：全局单例就绪；`newImageLoader` 给 Coil 装上视频帧、GIF/APNG、SVG 解码器以及 APK 图标 fetcher/keyer，全应用的图片请求都走这个 loader。
 
 ### `MainActivity.kt` · 9165 B

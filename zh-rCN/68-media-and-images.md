@@ -97,15 +97,15 @@
 - 流程：输入经 `MediaFiles.readable` 以本地、root 或 Shizuku 访问复制到 `cache/ffmpeg-inputs`，并记录纯音频/图片标记。`run` 计算目标名和扩展名，拼接时写 concat 列表，优先写到源目录否则 Downloads，图片序列取首张，调用 `FfmpegEngine.execute` 并记录输出或本地化错误；`cancel` 与 `onCleared` 取消引擎。
 - 产出：包含加载、输入、运行、输出、信息、消息与进度的 `FfmpegUiState`；完成后删除临时 concat 文件。
 
-### `feature/chm/ChmReaderScreen.kt` · 13146 B
+### `feature/chm/ChmReaderScreen.kt` · 13223 B
 - 入口：`Opener.CHM_READER` 压入 `Route.Chm(path)`；`AppShell` 传入路径、root 开关与返回回调。
-- 流程：阅读器用侧抽屉列出扁平化的目录树（按深度缩进），WebView 显示首页或首个主题。发往 `https://chm.local/` 的请求被拦截并由 `ChmReaderViewModel` 提供字节，按扩展名给出 MIME，文本、CSS、JS、XML 使用 CHM 编码；不存在的对象返回 404，站外链接用 `ACTION_VIEW` 打开。
+- 流程：阅读器用侧抽屉列出扁平化的目录树（按深度缩进），WebView 显示首页或首个主题。发往 `https://chm.local/` 的请求被拦截并由 `ChmReaderViewModel` 提供字节，按扩展名给出 MIME；文本、CSS、JS、XML 由 `charsetFor` 决定字符集（BOM、HTML meta、XML/CSS 声明、严格 UTF-8，最后才是 CHM LCID 回退），二进制资源不带字符集；不存在的对象返回 404，站外链接用 `ACTION_VIEW` 打开。
 - 产出：带目录的只读 CHM 浏览器；WebView 关闭文件与内容访问。
 
-### `feature/chm/ChmReaderViewModel.kt` · 5033 B
+### `feature/chm/ChmReaderViewModel.kt` · 9029 B
 - 入口：`ChmReaderScreen` 调用 `load(path, rootEnabled)`，提供拦截请求时调用 `read(requestPath)`。
-- 流程：在 IO 上打开 `org.jchmlib` 的 `ChmFile`，不可读文件先经 root、Shizuku 或 `FileAccess` 暂存到 `cache/chm-reader`；目录树展开（上限 5000 条），对象解析与读取加锁进行。
-- 产出：`ChmUiState`（标题、主页路径、编码、目录）与对象字节；`onCleared` 关闭书本。
+- 流程：在 IO 上打开 `org.jchmlib` 的 `ChmFile`，不可读文件先经 root、Shizuku 或 `FileAccess` 暂存到 `cache/chm-reader`；库内字符串解码（`ByteBufferHelper`/`TagReader`）在合法 UTF-8 时优先于 LCID 回退，因此声明为 GBK 的 CHM 中 UTF-8 标题与目录项也能正确解码。`charsetFor` 对每个被提供的对象按同样的 BOM/声明/UTF-8/回退顺序取字符集；目录树展开（上限 5000 条），对象解析与读取加锁进行。
+- 产出：`ChmUiState`（标题、主页路径、编码、目录）、对象字节与逐对象字符集；`onCleared` 关闭书本。
 
 ### `feature/media/MediaNotification.kt` · 2509 B
 - 入口：`VideoPlayerScreen` 在本地视频播放时显示，暂停、播完或销毁时清除。

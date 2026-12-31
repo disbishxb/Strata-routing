@@ -131,7 +131,7 @@
 | Feature | Where |
 |---|---|
 | FFmpeg media tools | `68` · `FfmpegCommands.kt`, `FfmpegEngine.kt`, `FfmpegScreen.kt`, `FfmpegViewModel.kt` |
-| CHM reading | `68` · `ChmReaderScreen.kt`, `ChmReaderViewModel.kt`, `org/jchmlib/` |
+| CHM reading and archive browsing | `68` · `ChmReaderScreen.kt`, `ChmReaderViewModel.kt`, `org/jchmlib/`; `60` · `ChmArchive.kt` |
 | GSHZ compress/extract | `60` · `GshzArchive.kt`, `ArchiveCreator.kt`, `ArchiveManager.kt`, `io/github/disbishxb/gshz/` |
 | Archive task board | `95` · `TaskBoard.kt`, `TaskState.kt`, `ArchiveViewModel.kt` |
 | Plugin bundled icon and previews | `72` · `PluginIconLoader.kt`, `PluginStore.kt`, `PluginManifest.kt` |

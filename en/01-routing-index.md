@@ -7,7 +7,7 @@
 | Path | Bytes | Responsibility |
 |---|---:|---|
 | `MainActivity.kt` | 9165 | The only Activity; startup, external intents, theme and lock gate |
-| `StrataApp.kt` | 3345 | Application; global init and Coil image loader |
+| `StrataApp.kt` | 3418 | Application; global init and Coil image loader |
 | `core/security/AppLockPolicy.kt` | 1749 | App-lock state machine (delay, foreground/background, auth grace) |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool sound device and ringer state |
 | `core/sound/UiSound.kt` | 2864 | Sound enum, selection policy and throttling |
@@ -270,8 +270,8 @@
 | `core/archive/ArchiveCreator.kt` | 21042 | Archive creation (format/level/password/split) |
 | `io/github/disbishxb/dshz/` | 130192 | Vendored pure-Java DSHZ container: headers, frames, volumes, Reed–Solomon recovery |
 | `core/archive/DshzArchive.kt` | 7662 | DSHZ reader/writer (zstd blocks, xxh3 checksums, central directory) |
-| `core/archive/ArchiveManager.kt` | 18927 | Extraction, creation and conflicts |
-| `core/archive/ArchiveReader.kt` | 10331 | Archive listing, reading and tree |
+| `core/archive/ArchiveManager.kt` | 19723 | Extraction, creation and conflicts |
+| `core/archive/ArchiveReader.kt` | 10473 | Archive listing, reading and tree |
 | `core/archive/ArchiveVolumes.kt` | 2008 | Split-volume naming and detection |
 | `core/archive/RarArchive.kt` | 4723 | RAR native wrapper |
 | `core/archive/SevenZHeaderCrypto.kt` | 5261 | 7z header encryption |
@@ -479,7 +479,7 @@
 | `app/src/main/res/` | see A0 | Strings, colors, icons, art, sounds and XML |
 | `app/src/main/assets/` | see A0 | TextMate grammars (104) and licenses (22) |
 | `app/src/main/jniLibs/` | see A0 | Native and pdfium libs per ABI |
-| `.github/workflows/build.yml` | 5309 | CI build and signing |
+| `.github/workflows/build.yml` | 5330 | CI build and signing |
 
 ## 20. File API, tasks and SO editor (see `95`)
 | Path | Bytes | Responsibility |
@@ -509,12 +509,13 @@
 | `core/media/FfmpegEngine.kt` | 3116 | FFmpegKit execution, cancellation and FFprobe wrapper with ABI guard |
 | `feature/ffmpeg/FfmpegScreen.kt` | 21958 | FFmpeg media tool screen |
 | `feature/ffmpeg/FfmpegViewModel.kt` | 7362 | FFmpeg media staging, execution and probe state |
-| `feature/chm/ChmReaderScreen.kt` | 13146 | CHM reader UI with WebView request interception |
-| `feature/chm/ChmReaderViewModel.kt` | 5033 | CHM open, table of contents and entry reading |
+| `feature/chm/ChmReaderScreen.kt` | 13223 | CHM reader UI with WebView request interception |
+| `feature/chm/ChmReaderViewModel.kt` | 9029 | CHM open, table of contents and entry reading |
 | `core/archive/GshzArchive.kt` | 2478 | GSHZ archive listing and extraction bridge |
+| `core/archive/ChmArchive.kt` | 3840 | CHM listing/extraction bridge for the archive viewer and long-press actions |
 | `core/task/TaskBoard.kt` | 3703 | Shared task board for archive and other external view models |
 | `core/task/TaskState.kt` | 963 | Task state model and progress conversion |
 | `core/plugin/PluginIconLoader.kt` | 3258 | Reads the bundled icon from a .strp package |
 | `feature/api/ApiPermissionUi.kt` | 8638 | API permission overlay card and view builder |
 | `io/github/disbishxb/gshz/` | 260279 | Vendored official GSHZ 1.0 indexed archive library with bundled Zstd codec; only the indexed format is used |
-| `org/jchmlib/` | 124624 | Vendored pure-Java CHM (ITSF/LZX) reader library |
+| `org/jchmlib/` | 125863 | Vendored pure-Java CHM (ITSF/LZX) reader library; prefers valid UTF-8 over the LCID fallback |
