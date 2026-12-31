@@ -29,10 +29,10 @@ The installable `.strp` plugin package layer lives in `core/plugin/`; the extern
 - Flow: opens the ZIP, finds `manifest.json` at the root or one level down (at most 256 KiB), parses the manifest, takes `manifest.icon` or a top-level `icon.png/webp/jpg/jpeg/bmp/gif`, reads the entry with a 2 MiB cap and decodes it with `BitmapFactory`; results are cached in a 48-entry LRU keyed by path, length and modification stamp.
 - Output: the decoded icon bitmap or null when the package is invalid or has no icon.
 
-### `core/plugin/PluginRuntime.kt` · 17369 B
+### `core/plugin/PluginRuntime.kt` · 22933 B
 - Entry: `reload` at app start and after plugin changes; UI reads appearance, splash, texts, menus, open handlers, archive suffixes, screens and file openers; `runUninstallHook` invokes code cleanup.
-- Flow: merges enabled plugins in install order (newer wins), loads `classes.jar` through `DexClassLoader` with the app API parent class loader, caches instances by install token, catches load/open/uninstall exceptions; exposes a shared event flow and a Compose-observed revision.
-- Output: an immutable snapshot and the code-plugin contribution registry; the `PluginHost` implementation collects text/accent/screen/menu/opener registrations.
+- Flow: merges enabled plugins in install order (newer wins), loads `classes.jar` through `DexClassLoader` with the app API parent class loader, caches instances by install token, catches load/open/uninstall exceptions; exposes a shared event flow (open screen, message, picker requests, notification-permission requests) and a Compose-observed revision; `requestPick`/`resolvePick` and `requestNotificationPermission`/`resolveNotificationPermission` keep pending callbacks and deliver them on the main thread.
+- Output: an immutable snapshot and the code-plugin contribution registry; the `PluginHost` implementation collects text/accent/screen/menu/opener registrations and provides built-in picker requests, `PluginTask` tasks backed by `TaskBoard`/`TaskNotifier`, and notification-permission checks and requests.
 
 ### `core/plugin/PluginContext.kt` · 2071 B
 - Entry: `PluginContext`/`PluginResources` wrap activity/application base contexts when text overrides or code plugins exist.
@@ -44,9 +44,9 @@ The installable `.strp` plugin package layer lives in `core/plugin/`; the extern
 - Flow: supports builtin openers, content-URI intents and plugin screens; uninstall operations safely resolve `delete` inside `filesDir`, send broadcasts or start activities with extras; failures are collected.
 - Output: a handled Boolean plus the file argument bundle and operation failure strings.
 
-### `plugin/api/PluginApi.kt` · 1555 B
-- Entry: public types compiled by code plugins (`StrataPlugin`, `PluginHost`, `PluginScreen`, `PluginFileOpener`, `PluginMenuEntry`, `PluginFile`).
-- Flow: the host exposes registration, text/accent overrides, screen navigation, message events and `dataDir`/`pluginDir`; `onLoad` runs after loading and `onUninstall` before deletion.
+### `plugin/api/PluginApi.kt` · 3448 B
+- Entry: public types compiled by code plugins (`StrataPlugin`, `PluginHost`, `PluginScreen`, `PluginFileOpener`, `PluginMenuEntry`, `PluginFile`, `PluginPickMode`, `PluginPickResult`, `PluginTask`).
+- Flow: the host exposes registration, text/accent overrides, screen navigation, message events and `dataDir`/`pluginDir`; `pick`/`pickFile`/`pickFiles`/`pickDirectory`/`saveFile` request the built-in picker, `startTask` creates tasks, and `hasNotificationPermission`/`requestNotificationPermission` handle notification permission; `onLoad` runs after loading and `onUninstall` before deletion.
 - Output: the stable plugin ABI; the `pluginApiJar` task packages only this package into `strata-plugin-api.jar`.
 
 ### `core/plugin/PluginFiles.kt` · 1327 B

@@ -29,10 +29,10 @@
 - 流程：打开 ZIP，在根目录或下一层找 `manifest.json`（上限 256 KiB）并解析清单，取 `manifest.icon` 或顶层 `icon.png/webp/jpg/jpeg/bmp/gif`，以 2 MiB 上限读取后用 `BitmapFactory` 解码；结果按路径、长度与修改时间戳缓存在 48 项 LRU 中。
 - 产出：解码后的图标位图；包无效或没有图标时为 null。
 
-### `core/plugin/PluginRuntime.kt` · 17369 B
+### `core/plugin/PluginRuntime.kt` · 22933 B
 - 入口：应用启动与插件变更后调用 `reload`；界面读取外观、开屏、文本、菜单、打开处理、归档后缀、界面与文件处理器；`runUninstallHook` 调用代码清理。
-- 流程：按安装顺序合并已启用插件（后装覆盖先装），用 `DexClassLoader` 以应用 API 为父加载器加载 `classes.jar`，按安装令牌缓存实例，捕获加载/打开/卸载异常；暴露共享事件流与 Compose 可观察的 revision。
-- 产出：不可变快照与代码插件贡献表；`PluginHost` 实现收集文本/主题色/界面/菜单/处理器注册。
+- 流程：按安装顺序合并已启用插件（后装覆盖先装），用 `DexClassLoader` 以应用 API 为父加载器加载 `classes.jar`，按安装令牌缓存实例，捕获加载/打开/卸载异常；暴露共享事件流（打开界面、消息、选取器请求、通知权限请求）与 Compose 可观察的 revision；`requestPick`/`resolvePick` 与 `requestNotificationPermission`/`resolveNotificationPermission` 维护挂起回调并在主线程回传。
+- 产出：不可变快照与代码插件贡献表；`PluginHost` 实现收集文本/主题色/界面/菜单/处理器注册，提供内置文件选取器请求、基于 `TaskBoard`/`TaskNotifier` 的 `PluginTask`，以及通知权限查询与请求。
 
 ### `core/plugin/PluginContext.kt` · 2071 B
 - 入口：存在文本覆写或代码插件时，用 `PluginContext`/`PluginResources` 包裹 Activity/Application 基础上下文。
@@ -44,9 +44,9 @@
 - 流程：支持内置打开器、content URI Intent 与插件界面；卸载操作把 `delete` 限制在 `filesDir` 内、发送广播或带 extras 启动 Activity；收集失败项。
 - 产出：是否已处理的布尔值、文件参数 Bundle 与操作失败文本。
 
-### `plugin/api/PluginApi.kt` · 1555 B
-- 入口：代码插件编译使用的公开类型（`StrataPlugin`、`PluginHost`、`PluginScreen`、`PluginFileOpener`、`PluginMenuEntry`、`PluginFile`）。
-- 流程：宿主提供注册、文本/主题色覆写、界面跳转、消息事件与 `dataDir`/`pluginDir`；加载后调用 `onLoad`，删除前调用 `onUninstall`。
+### `plugin/api/PluginApi.kt` · 3448 B
+- 入口：代码插件编译使用的公开类型（`StrataPlugin`、`PluginHost`、`PluginScreen`、`PluginFileOpener`、`PluginMenuEntry`、`PluginFile`、`PluginPickMode`、`PluginPickResult`、`PluginTask`）。
+- 流程：宿主提供注册、文本/主题色覆写、界面跳转、消息事件与 `dataDir`/`pluginDir`；`pick`/`pickFile`/`pickFiles`/`pickDirectory`/`saveFile` 请求内置文件选取器，`startTask` 创建任务，`hasNotificationPermission`/`requestNotificationPermission` 处理通知权限；加载后调用 `onLoad`，删除前调用 `onUninstall`。
 - 产出：稳定的插件 ABI；`pluginApiJar` 任务只把该包打成 `strata-plugin-api.jar`。
 
 ### `core/plugin/PluginFiles.kt` · 1327 B

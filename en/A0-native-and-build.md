@@ -79,9 +79,9 @@
 - Flow: restricts plugin repositories to google (group-filtered), mavenCentral and gradlePluginPortal; enables the foojay toolchain resolver; restricts dependency repositories to google, mavenCentral and jitpack (libsu only); names the root project `Strata` and includes only `:app`.
 - Output: the module and repository layout.
 
-### `gradle.properties` · 338 B
+### `gradle.properties` · 402 B
 - Entry: read by Gradle and the Android plugin.
-- Flow: sets JVM args, configuration and build caching, AndroidX, non-transitive R classes, R8 full mode and the Kotlin code style; `strata.versionName` / `strata.versionCode` are read by `app/build.gradle.kts`. Local-only overrides such as `android.aapt2FromMavenOverride` or JDK paths are not part of this file; the CI step strips them if a local checkout has added them.
+- Flow: sets JVM args, configuration and build caching, AndroidX, non-transitive R classes, R8 full mode and the Kotlin code style, and suppresses experimental project-option warnings with `android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE`; `strata.versionName` / `strata.versionCode` are read by `app/build.gradle.kts`. Local-only overrides such as `android.aapt2FromMavenOverride` or JDK paths are not part of this file; the CI step strips them if a local checkout has added them.
 - Output: build behavior and the version source.
 
 ### `local.properties` · 26 B
@@ -151,7 +151,7 @@
 - Flow: requests the repository contributors API with `GITHUB_TOKEN`/`GH_TOKEN` (default repo `disbishxb/Strata`), drops bot accounts, sorts by contribution count, fetches profiles and 160 px avatars for up to 100 contributors, retries 403/429/5xx errors, and rewrites `app/src/main/assets/github_contributors.json` plus `github_contributors/avatars/`.
 - Output: refreshed roster assets in the build workspace (not committed); an empty API response keeps the existing assets.
 
-### `.github/workflows/build.yml` · 5330 B
-- Entry: pushes to `main`, `v*` tags or manual workflow_dispatch (no pull_request trigger); concurrency cancels an in-progress non-tag run for the same ref.
+### `.github/workflows/build.yml` · 5309 B
+- Entry: triggered only by pushes to `main` or `v*` tags (no workflow_dispatch or pull_request trigger); concurrency cancels an in-progress non-tag run for the same ref.
 - Flow: checks out, runs the contributor refresh, tunes Gradle properties, installs JDK 17 with Gradle caching, Rust with the three Android targets plus cargo-ndk, fetches PDFium and builds the native core; non-tag pushes build and upload the debug APK; tag pushes restore `release.jks` and `keystore.properties` from secrets, verify the tag equals `v${strata.versionName}`, run `:app:assembleRelease -Pstrata.splitApks=true`, copy the four APKs (arm64-v8a, armeabi-v7a, x86_64, universal) to `dist/Strata-v{version}-{abi}.apk`, write `SHA256SUMS.md`, upload the release artifact plus mapping, and create or update the GitHub release with title `Strata v...` and notes from `docs/release-notes/{version}/RELEASE_NOTES.md`; signing files are removed at the end in all cases.
 - Output: a debug APK on main pushes; on tags, signed release APKs, a checksum list and a published GitHub release.

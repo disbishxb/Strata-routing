@@ -102,6 +102,7 @@
 | Termux 会话、API、桥、运行命令 | `70` · `core/termux/` |
 | Termux 界面、命令运行器、项目、语言包 | `70` · `feature/termux/` |
 | 插件清单、运行时、存储、安装、运行 | `72` · `core/plugin/`、`feature/plugin/` |
+| 插件内置文件选取器、任务与通知权限 | `72` · `PluginApi.kt`、`PluginRuntime.kt`；`10` · `AppShell.kt` |
 | 局域网 FTP/HTTP 分享 | `72` · `core/share/`、`feature/share/` |
 | 编辑器加载、分页、编码、保存 | `80` · `feature/editor/`、`core/text/TextPager.kt`、`TextEncoding.kt` |
 | TextMate 语法/主题、语法管理 | `80` · `TextMateEngine.kt`、`GrammarCatalog.kt`、`GrammarScreen.kt` |

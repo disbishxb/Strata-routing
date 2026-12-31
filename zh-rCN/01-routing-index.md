@@ -13,7 +13,7 @@
 | `core/sound/UiSound.kt` | 2864 | 音效枚举、选择策略与节流 |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | 抽屉盒（已收纳组件）页面 |
 | `ui/ActionIcons.kt` | 7279 | 动作枚举到图标的映射 |
-| `ui/AppShell.kt` | 60097 | 外壳：路由、打开策略、弹层、页面装配 |
+| `ui/AppShell.kt` | 63500 | 外壳：路由、打开策略、弹层、页面装配 |
 | `ui/Bidi.kt` | 1066 | RTL 文本隔离与路径样式 |
 | `ui/Incoming.kt` | 1535 | 外部文件打开模式与查看器物化 |
 | `ui/LocalUiDensity.kt` | 319 | UI 密度与设置的 CompositionLocal |
@@ -386,12 +386,12 @@
 | `core/plugin/PluginManifest.kt` | 9273 | 插件清单与配置模型 |
 | `core/plugin/PluginPins.kt` | 1518 | pin 管理 |
 | `core/plugin/PluginProtocol.kt` | 3698 | 插件协议 |
-| `core/plugin/PluginRuntime.kt` | 17369 | 插件运行时覆写与代码加载 |
+| `core/plugin/PluginRuntime.kt` | 22933 | 插件运行时覆写、代码加载与宿主能力 |
 | `core/plugin/PluginShare.kt` | 2175 | 插件分享/FileProvider |
 | `core/plugin/PluginSignature.kt` | 5239 | Ed25519 插件签名校验 |
 | `core/plugin/PluginStore.kt` | 20839 | 插件包存储与安装 |
 | `core/plugin/Plugins.kt` | 4742 | 插件发现与信任 |
-| `plugin/api/PluginApi.kt` | 1555 | 代码插件 API |
+| `plugin/api/PluginApi.kt` | 3448 | 代码插件 API |
 | `core/share/LanFtpServer.kt` | 3461 | 局域网 FTP |
 | `core/share/LanGuards.kt` | 1955 | 访问守卫 |
 | `core/share/LanHttpServer.kt` | 13842 | 局域网 HTTP |
@@ -468,7 +468,7 @@
 | `native/fetch-pdfium.sh` | 1933 | 下载并校验 pdfium |
 | `build.gradle.kts` | 176 | 根构建脚本 |
 | `settings.gradle.kts` | 734 | 模块与仓库 |
-| `gradle.properties` | 338 | 构建属性与版本号 |
+| `gradle.properties` | 402 | 构建属性与版本号 |
 | `local.properties` | 26 | 本机 SDK 路径 |
 | `gradle/libs.versions.toml` | 10848 | 版本目录 |
 | `app/build.gradle.kts` | 10611 | 应用构建、签名与依赖 |
@@ -479,7 +479,7 @@
 | `app/src/main/res/` | 见 A0 | 文案、颜色、图标、插画、音效与 XML |
 | `app/src/main/assets/` | 见 A0 | TextMate 语法（104）与许可证（22） |
 | `app/src/main/jniLibs/` | 见 A0 | 每 ABI 的 native 与 pdfium 库 |
-| `.github/workflows/build.yml` | 5330 | CI 构建与签名 |
+| `.github/workflows/build.yml` | 5309 | CI 构建与签名 |
 
 ## 20. 文件 API、任务与 SO 编辑器（详见 `95`）
 | 路径 | 字节 | 职责 |

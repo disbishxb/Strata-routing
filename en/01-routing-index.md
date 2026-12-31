@@ -13,7 +13,7 @@
 | `core/sound/UiSound.kt` | 2864 | Sound enum, selection policy and throttling |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | Drawer-box (stowed components) screen |
 | `ui/ActionIcons.kt` | 7279 | Action enums to icons |
-| `ui/AppShell.kt` | 60097 | Shell: routing, open policy, dialogs, screen assembly |
+| `ui/AppShell.kt` | 63500 | Shell: routing, open policy, dialogs, screen assembly |
 | `ui/Bidi.kt` | 1066 | RTL text isolation and path styles |
 | `ui/Incoming.kt` | 1535 | Incoming file modes and viewer materialisation |
 | `ui/LocalUiDensity.kt` | 319 | UI density and settings composition locals |
@@ -386,12 +386,12 @@
 | `core/plugin/PluginManifest.kt` | 9273 | Plugin manifest and config models |
 | `core/plugin/PluginPins.kt` | 1518 | Pin management |
 | `core/plugin/PluginProtocol.kt` | 3698 | Plugin protocol |
-| `core/plugin/PluginRuntime.kt` | 17369 | Plugin runtime overrides and code loading |
+| `core/plugin/PluginRuntime.kt` | 22933 | Plugin runtime overrides, code loading and host capabilities |
 | `core/plugin/PluginShare.kt` | 2175 | Plugin share/FileProvider |
 | `core/plugin/PluginSignature.kt` | 5239 | Ed25519 plugin signature verification |
 | `core/plugin/PluginStore.kt` | 20839 | Plugin package store and installer |
 | `core/plugin/Plugins.kt` | 4742 | Plugin discovery and trust |
-| `plugin/api/PluginApi.kt` | 1555 | Code plugin API |
+| `plugin/api/PluginApi.kt` | 3448 | Code plugin API |
 | `core/share/LanFtpServer.kt` | 3461 | LAN FTP |
 | `core/share/LanGuards.kt` | 1955 | Access guards |
 | `core/share/LanHttpServer.kt` | 13842 | LAN HTTP |
@@ -468,7 +468,7 @@
 | `native/fetch-pdfium.sh` | 1933 | Download and verify pdfium |
 | `build.gradle.kts` | 176 | Root build script |
 | `settings.gradle.kts` | 734 | Modules and repositories |
-| `gradle.properties` | 338 | Build properties and version |
+| `gradle.properties` | 402 | Build properties and version |
 | `local.properties` | 26 | Local SDK path |
 | `gradle/libs.versions.toml` | 10848 | Version catalog |
 | `app/build.gradle.kts` | 10611 | App build, signing and deps |
@@ -479,7 +479,7 @@
 | `app/src/main/res/` | see A0 | Strings, colors, icons, art, sounds and XML |
 | `app/src/main/assets/` | see A0 | TextMate grammars (104) and licenses (22) |
 | `app/src/main/jniLibs/` | see A0 | Native and pdfium libs per ABI |
-| `.github/workflows/build.yml` | 5330 | CI build and signing |
+| `.github/workflows/build.yml` | 5309 | CI build and signing |
 
 ## 20. File API, tasks and SO editor (see `95`)
 | Path | Bytes | Responsibility |

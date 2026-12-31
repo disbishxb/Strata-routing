@@ -102,6 +102,7 @@
 | Termux session, API, bridge, command run | `70` · `core/termux/` |
 | Termux UI, command runner, projects, language packs | `70` · `feature/termux/` |
 | Plugin manifest, runtime, store, install, run | `72` · `core/plugin/`, `feature/plugin/` |
+| Plugin built-in file picker, tasks and notification permission | `72` · `PluginApi.kt`, `PluginRuntime.kt`; `10` · `AppShell.kt` |
 | LAN FTP/HTTP sharing | `72` · `core/share/`, `feature/share/` |
 | Editor load, paging, encoding, save | `80` · `feature/editor/`, `core/text/TextPager.kt`, `TextEncoding.kt` |
 | TextMate grammar/theme, grammar management | `80` · `TextMateEngine.kt`, `GrammarCatalog.kt`, `GrammarScreen.kt` |
