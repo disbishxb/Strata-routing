@@ -6,9 +6,9 @@
 
 ## 10.1 进程与应用入口
 
-### `StrataApp.kt` · 3214 B
+### `StrataApp.kt` · 3345 B
 - 入口：进程创建时系统实例化 `StrataApp`；`attachBaseContext` 先于 `onCreate` 执行。
-- 流程：`attachBaseContext` 用 `AppLocales.wrap` 包装 base，并在有文本覆写或代码插件时套上 `PluginContext`；`onCreate` 按固定顺序初始化——重载 STGX 语法注册表、安装应用语言（`AppLocales.install`）、重载插件运行时（`PluginRuntime.reload`）、设置 `Formatters` 的 locale、`Vault.init`、`HomeDir.ensure`（在 `files/home` 内建 sdcard 软链）、`PasswordStore.init`、`AppLock.track`、`RootManager.init`、`SafFileSystem.appContext`，最后在 `runCatching` 中依次拉起 Shizuku、Dhizuku 和 `SoundPoolDevice`（预载音效并跟踪前台 Activity）。
+- 流程：`attachBaseContext` 用 `AppLocales.wrap` 包装 base，并在有文本覆写或代码插件时套上 `PluginContext`；`onCreate` 按固定顺序初始化——重载 STGX 语法注册表、初始化 MTSX 词法目录、把 `DshzArchive.stagingRoot` 与 `GshzArchive.stagingRoot` 指向 `cacheDir`、安装应用语言（`AppLocales.install`）、重载插件运行时（`PluginRuntime.reload`）、设置 `Formatters` 的 locale、`Vault.init`、`HomeDir.ensure`（在 `files/home` 内建 sdcard 软链）、`PasswordStore.init`、`AppLock.track`、`RootManager.init`、`TaskBoard.init`、`SafFileSystem.appContext`，最后在 `runCatching` 中依次拉起 Shizuku、Dhizuku 和 `SoundPoolDevice`（预载音效并跟踪前台 Activity）。
 - 产出：全局单例就绪；`newImageLoader` 给 Coil 装上视频帧、GIF/APNG、SVG 解码器以及 APK 图标 fetcher/keyer，全应用的图片请求都走这个 loader。
 
 ### `MainActivity.kt` · 9165 B
@@ -19,13 +19,13 @@
 
 ## 10.2 路由、外壳与抽屉
 
-### `ui/AppShell.kt` · 59314 B
+### `ui/AppShell.kt` · 60097 B
 - 入口：`MainActivity` 在主题与锁屏门之后调用；参数带首屏设置、设置仓库、启动路径、外部 PDF `ReaderSource`、外部文件 Uri、`IncomingMode` 与递增序号。
 - 流程：先检查存储权限——未授权时显示 `PermissionScreen`，但外部 PDF 例外，直接给只读 `PdfReaderScreen`。随后创建 `ExplorerViewModel`、`RouteStack`、抽屉状态、Snackbar、`TermuxViewModel` 与可保存状态容器；订阅浏览器的书签与存储列表供抽屉使用。
 - 意图与生命周期：`LaunchedEffect` 分别处理外部 PDF（清栈后压入 `Route.Pdf(external = true)`）、启动路径（活动/非活动窗格）、外部文件（按序号与 `IncomingMode`：定位则清栈调 `locateIncoming`，图片/视频/音频/文本/Markdown 经 `IncomingContent.viewerItem` 物化后压对应路由或弹音乐面板）；回到 `Route.Files` 时触发 `refreshAll` 与 `checkRemoteEdits`；`ON_RESUME` 注册包安装/媒体挂载广播并刷新，`ON_PAUSE` 注销。
-- 打开文件：`.stgx` 打开语法操作面板，`.strp` 打开插件包操作菜单（安装/查看插件包、作为压缩包查看、以文本打开、打开方式）；用户显式设置的打开默认值优先，其后依次是插件 `actions.open` 处理、代码插件的文件处理器（受限目录文件先经 `MediaFiles.readable` 复制）与 `OpenResolver.resolve` 决定的内置打开器（按 `Opener` 分发到 APK、分卷安装、归档、编辑器、Markdown、NinePatch、Hex、图片、视频、音乐、字体、PDF、DEX、ARSC、数据库）或外部应用，失败时弹 `OpenWithDialog`。
+- 打开文件：`.stgx` 打开语法操作面板，`.strp` 打开插件包操作菜单（安装/查看插件包、作为压缩包查看、以文本打开、打开方式）；用户显式设置的打开默认值优先，其后依次是插件 `actions.open` 处理、代码插件的文件处理器（受限目录文件先经 `MediaFiles.readable` 复制）与 `OpenResolver.resolve` 决定的内置打开器（按 `Opener` 分发到 APK、分卷安装、归档、CHM 阅读器、编辑器、Markdown、NinePatch、Hex、图片、视频、音乐、字体、PDF、DEX、ARSC、数据库）或外部应用，失败时弹 `OpenWithDialog`。
 - 导航：`RouteStack` 保存页面，`AnimatedContent` 按入栈顺序做左右滑动/淡入淡出；每个条目提供独立的 `ViewModelStore` 与 saveable 状态，出栈后清理。`BackHandler` 处理抽屉关闭与设置/回收站/搜索/APK 信息等页面的返回。抽屉内容用 `StrataDrawerContent`，回调统一走 `DrawerActions`（快捷目录、书签、存储、回收站、应用、设置、分享、保险库、插件菜单等）；代码插件通过共享事件流请求打开插件界面或显示消息，插件菜单可打开 URL、Intent 或代码注册的界面。
-- 页面分发：`Screen()` 是一个大 `when`，把 `Route` 映射到具体屏幕，并注入设置、VM、动作回调；`Route.Files` 本身由常驻的 `ExplorerScreen` 承担，其余页面覆盖在它上面。
+- 页面分发：`Screen()` 是一个大 `when`，把 `Route` 映射到具体屏幕，并注入设置、VM、动作回调；`Route.Files` 本身由常驻的 `ExplorerScreen` 承担，其余页面覆盖在它上面。v2.2 新增 `Route.Chm(path)`（CHM 阅读器）与 `Route.Ffmpeg(paths)`（由浏览器对本地媒体的 `onOpenFfmpeg` 压入）。
 - 弹层：`openDialog` 统一管理 STGX 安装/替换、插件包、APK 对话框、分卷安装、打开方式、签名、音乐、导入密钥；`InstallPolicy` 由 root 模式、root 安装、安装前验签三项设置合成。
 - 产出：整个应用的路由、打开策略、弹层宿主与页面装配都在这里；它本身不实现文件操作，只把动作转交给各 feature 与 ViewModel。
 
@@ -61,7 +61,7 @@
 - 流程：读取 `PluginRuntime.revision`，用 `PluginRuntime.appearance` 合并插件主题色与壁纸色开关；再按 `ThemeMode` 与系统深浅色决定 dark；`StrataColors.scheme` 在有壁纸色且系统支持时取动态色，否则由 seed、style、contrast 经 material-kolor 生成，纯黑模式再把 surface 系列压向黑色；同时构造文字缩放后的 `Density`、按圆角缩放生成的 `Shapes`、按 `MotionStyle` 选择的 `MotionScheme`（减少动态时全部 `snap`），并在关闭触感时提供空 `HapticFeedback`。
 - 产出：`MaterialExpressiveTheme` 包裹内容，提供 `LocalAppearance`；状态栏/导航栏图标明暗随 dark 切换。
 
-### `ui/theme/KindColors.kt` · 2385 B
+### `ui/theme/KindColors.kt` · 2415 B
 - 入口：文件行、图标等需要按文件类型着色的组件调用 `KindPalette.colors`。
 - 流程：`FileKind` 映射到固定色相（文件夹为 `null`）；`colorful` 关闭或色相为空时回退到中性容器色；否则用 `TonalPalette` 按深浅模式生成容器/内容两色，并分别按 `FileKind`、色相缓存。
 - 产出：`KindColors(container, content)`，供 `FileRow`、抽屉等统一文件类型配色。
@@ -91,12 +91,12 @@
 - 流程：把 `MenuEntry` 按组组织成 `DropdownMenuPopup`，每组用 `DropdownMenuGroup` 的分段形状，首/中/尾项分别套用对应角形状，可带前置图标和说明文字。
 - 产出：分组式下拉菜单。
 
-### `ui/expressive/MorphShape.kt` · 6178 B
+### `ui/expressive/MorphShape.kt` · 7730 B
 - 入口：表现力插画、加载器与图标底。
 - 流程：`PolygonMorph` 用 `Morph` 在两种 `RoundedPolygon` 间插值，按边界等比缩放、旋转后画到路径；`MorphShape` 把它变成 Compose `Shape`，`MorphPainter` 供 Canvas 直接画；`MorphLoader` 在 `LoaderShapes.cycle` 的七个形状间循环变形并旋转，减少动态时停在中间帧。
 - 产出：可复用的形状变形与加载动画。
 
-### `ui/ActionIcons.kt` · 7098 B
+### `ui/ActionIcons.kt` · 7279 B
 - 入口：浏览器工具栏、选择菜单、条目动作面板。
 - 流程：三个扩展属性把 `BrowseAction`、`SelectionAction`、`SheetAction` 枚举逐一映射为 Material 图标。
 - 产出：动作到图标的唯一映射，UI 只引用枚举。

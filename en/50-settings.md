@@ -1,12 +1,12 @@
 # 50 · Settings
 
-> Scope: all 10 files under `feature/settings/`.
+> Scope: the 15 settings files under `feature/settings/` (ApiPage.kt is covered in `95`).
 > Settings persistence is covered in `52`; the settings models and `Zoned`/`ActionLayout` in `15`; theme generation in `10.3`; the drawer itself in `10.2`; the vault implementation in `90`.
 > Meta-rule: after changing source, update the byte sizes in this volume (`stat -c '%s %n' <path>`).
 
 ## 50.1 Settings home and page dispatch
 
-### `feature/settings/SettingsScreen.kt` · 27805 B
+### `feature/settings/SettingsScreen.kt` · 27886 B
 - Entry: `AppShell.Screen()` calls it for `Route.Settings` and `Route.Customize(tab)`, passing the first settings snapshot, `SettingsRepository`, root state, the active folder, and back/open-vault callbacks; the customize route additionally passes `startPage`/`startTab` and lands directly on the matching toolbar tab.
 - Flow: `rememberSaveable` holds the current page and two `AnimatedVisibility` blocks fade between the home list and a subpage; when entered directly the back key goes to the outer callback, otherwise it clears the page first; one `when` maps the `SettingsPage` enum (20 entries, each with title, icon and a `Tint.PRIMARY`/`SECONDARY`/`TERTIARY`/`NEUTRAL` color) to its screen and injects `SettingsActions`, the start tab, recycle-bin, vault and root callbacks.
 - Flow: a non-empty query lists matching pages (filtering out pages a plugin hid through `isSettingsPageHidden`); an empty query puts `SupportCard` first, then entries in the three groups `settings_home_look`, `settings_home_files` and `settings_home_system`; each row's summary comes from `summary()`, e.g. theme + seed + text scale, view + density, bottom-bar and quick-action counts, or the left/right start locations.
@@ -39,7 +39,7 @@
 - Flow: loads contributors (login/name/profileUrl/local avatar path/contribution count) from `assets/github_contributors.json` and shuffles them into `ContributorWallCanvas`; a count badge sits next to the title; tapping an avatar opens an `ExpressiveDialog` with the large avatar, handle and contribution count, whose confirm button launches the GitHub profile with a system intent.
 - Output: the contributor section at the bottom of the About page; the whole block hides when there is no data.
 
-### `feature/settings/SettingsPages.kt` · 59882 B
+### `feature/settings/SettingsPages.kt` · 60009 B
 - Entry: dispatched page by page from `SettingsScreen`'s `when`; each page receives the settings snapshot, `SettingsActions` and a back callback, and only reads and renders, with subtitles and group titles taken from resources.
 - Flow: the list page reuses `ThemePreview` on top; its layout group sets `ViewMode`, `UiDensity` (via `setUiDensity`) and name wrapping, its files group covers hidden files, extensions, folders-first, `SortBy` and descending order, followed by thumbnail/APK-icon, date, size, `DateStyle`, `SizeUnits` and 24-hour groups; the behavior page offers the start-location entry (jumping to `StartLocationPage`), the pane mode stepper, double-back to exit, icon tap selects, and keep-screen-on during tasks.
 - Flow: the operations page sets `ConflictChoice` (ASK/KEEP_BOTH/OVERWRITE/SKIP with a `photo (1).jpg`-style example in the dialog), keep-modified-time, trash-by-default, the auto-clean interval in days (0 meaning never), an open-recycle-bin link, plus backup enable and timestamp; the reader sets only `ReaderTheme` and keep-screen-on and turns "forget reading spots" into a one-shot action that swaps itself for a done note; the editor parses themes from `assets/textmate/themes.json` with "follow app" first, reading the list once per visit and degrading to "follow app" only when parsing fails, then line numbers, pinned line numbers, current line, brackets, indent guides and whitespace, the typing group with `EditorPrefs.TAB_WIDTHS`, auto-indent, auto-close, word wrap and the symbol bar, and the scrolling group with sticky scroll, pinch zoom, cursor animation and keep-screen-on, with font size and tab width committed as integers.
@@ -87,7 +87,7 @@
 ### `feature/settings/StartLocationPage.kt` · 8911 B
 - Entry: opened from the behavior page's start-location link, carrying the active folder.
 - Flow: one group per pane; opening one offers `StartFolder.HOME`/`LAST`/`CUSTOM`, and choosing custom opens a single-line dialog for the path with a one-tap "use current folder", writing back immediately with no separate save button; `applyPane` writes `leftStart`/`leftPath` and `rightStart`/`rightPath` respectively, and a blank path renders as the custom entry.
-- Flow (pane mode): the two-pane switch became a `SettingsGroupScope.stepper` row — the current mode name sits on the trailing side above stacked up/down arrows, tapping the row or an arrow cycles SINGLE/DUAL/TRIPLE through `SettingsActions.paneMode`, and the value writes `pane_mode` in DataStore while the explorer picks it up from the settings flow.
+- Flow (pane mode): the pane-mode switch is a `SettingsGroupScope.stepper` row — the current mode name sits on the trailing side above stacked up/down arrows, tapping the row or an arrow cycles SINGLE/DUAL/TRIPLE through `SettingsActions.paneMode`, and the value writes `pane_mode` in DataStore while the explorer picks it up from the settings flow.
 - Output: `describeStart` turns one pane's settings into a text summary that falls back to the global start location when the pane has none, ellipsizing long paths, and both the behavior page and the settings home share that summary.
 
 ## 50.5 Components
@@ -99,4 +99,4 @@
 - Output: `SettingIcon` uses a `MaterialShapes.Cookie9Sided` shape with a tinted container and the five `Tint` levels map to theme container colors; `SettingNote` supplies footnote-style copy; each page describes only its content, while the scaffold, icon backing, segmented shapes and tints all come from this file, group titles use `titleSmall` with heading semantics, actions and snackbar are optional, rows take their segment shapes in order, and `item` is the single low-level entry.
 
 ## 50.6 Note
-These pages only map settings to `SettingsActions`; the actual reads, writes, defaults and migrations live in `52`'s `SettingsRepository`. `SettingsPage` and `ToolbarTab` are the sole basis of dispatch, so wiring in a new page means registering it in the enum, the home groups, the search entries and the `when` together. Appearance pages write preferences only, with theme computation in `10.3`; the toolbar and drawer box share the `ZoneEditor` and the `Zoned` zone model, whose definition and encoding live in `15`. This volume does not repeat enum definitions or storage details.
+These pages only map settings to `SettingsActions`; the actual reads, writes, defaults and migrations live in `52`'s `SettingsRepository`. `SettingsPage` and `ToolbarTab` are the sole basis of dispatch, so wiring in a new page means registering it in the enum, the home groups, the search entries and the `when` together. Appearance pages write preferences only, with theme computation in `10.3`; the toolbar and drawer box share the `ZoneEditor` and the `Zoned` zone model, whose definition and encoding live in `15`. The File API page (`ApiPage.kt`, including its app-policy search and vendor background-pop-up row) is documented in `95`. This volume does not repeat enum definitions or storage details.

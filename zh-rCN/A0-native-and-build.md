@@ -1,6 +1,6 @@
 # A0 · native 与构建资源
 
-> 范围：`native/`、仓库根与 `app` 的 Gradle 配置、`AndroidManifest.xml`、`res/`、`assets/`、`aidl/`、`jniLibs/`、`.github/workflows/build.yml`；Kotlin 侧的 `core/nativebridge/` 也在此册。
+> 范围：`native/`、仓库根与 `app` 的 Gradle 配置、`AndroidManifest.xml`、`res/`、`assets/`、`aidl/`、`jniLibs/`、`.github/workflows/build.yml`、`.github/scripts/`；Kotlin 侧的 `core/nativebridge/` 也在此册。
 > 元规则：改源码或资源后同步本册字节数（`stat -c '%s %n' <path>`）。
 
 ## A0.1 Rust 原生核心
@@ -81,7 +81,7 @@
 
 ### `gradle.properties` · 338 B
 - 入口：Gradle 与 Android 插件读取。
-- 流程：设置 JVM 参数与 JDK 路径、配置缓存与构建缓存、AndroidX、非传递 R 类、R8 full mode、Kotlin 代码风格；`strata.versionName` / `strata.versionCode` 供 `app/build.gradle.kts` 读取；`android.aapt2FromMavenOverride` 指向本机 aapt2；关闭资源优化。
+- 流程：设置 JVM 参数、配置缓存与构建缓存、AndroidX、非传递 R 类、R8 full mode 与 Kotlin 代码风格；`strata.versionName` / `strata.versionCode` 供 `app/build.gradle.kts` 读取。`android.aapt2FromMavenOverride`、JDK 路径等本机覆盖不写在这个文件里；若本地检出额外添加过，CI 步骤会先删掉。
 - 产出：构建行为与版本号来源。
 
 ### `local.properties` · 26 B
@@ -89,14 +89,14 @@
 - 流程：只写 `sdk.dir` 指向本机 Android SDK。
 - 产出：本机 SDK 路径（不入库的本地配置）。
 
-### `app/build.gradle.kts` · 10570 B
+### `app/build.gradle.kts` · 10611 B
 - 入口：`app` 模块构建。
-- 流程：配置 `namespace` / `applicationId` 为 `dev.cluvex.strata`，`compileSdk 37`、`minSdk 24`、`targetSdk 36`，版本号取 gradle.properties；若存在 `keystore.properties` 则创建 release 与 legacy29 签名配置；定义 debug、release、minified、legacy29 四种构建类型（legacy29 的 targetSdk 覆写为 29）；按 `strata.splitApks` 决定 ABI 分包；Java 17 与 desugaring；启用 Compose、BuildConfig、AIDL；设置打包排除项；注册 `cargoHostBuild` 供 JVM 测试构建宿主原生库，并给测试传 `java.library.path` 与 pdfium 路径；最后声明 Compose、Coil、SMB/SFTP/FTP/WebDAV、媒体播放、jadx/smali/apksig、BouncyCastle、编辑器、libsu/Shizuku/Dhizuku/Ackpine 等依赖。
+- 流程：配置 `namespace` / `applicationId` 为 `dev.cluvex.strata`，`compileSdk 37`、`minSdk 24`、`targetSdk 36`，版本号取 gradle.properties；若存在 `keystore.properties` 则创建 release 签名配置（否则 release 回退 debug 签名）；定义 debug、release（压缩混淆并裁剪资源）与 minified 三种构建类型；按 `strata.splitApks` 决定 ABI 分包；Java 17 与 desugaring；启用 Compose、BuildConfig、AIDL；设置打包排除项；注册 `cargoHostBuild` 供 JVM 测试构建宿主原生库，并给测试传 `java.library.path` 与 pdfium 路径；最后声明 Compose、Coil、SMB/SFTP/FTP/WebDAV、媒体播放（含 FFmpegKit full）、jadx/smali/apksig、BouncyCastle、编辑器、libsu/Shizuku/Dhizuku/Ackpine 等依赖。
 - 产出：APK 构建、签名、分包、测试与依赖组合。
 
-### `gradle/libs.versions.toml` · 10718 B
+### `gradle/libs.versions.toml` · 10848 B
 - 入口：Gradle 版本目录。
-- 流程：集中声明 AGP、Kotlin、Compose BOM/Material3 Expressive、AndroidX、协程、序列化、Coil、压缩与网络库、apksig/BouncyCastle、Sora 编辑器、jadx/smali、libsu/Shizuku 等版本与坐标。
+- 流程：集中声明 AGP、Kotlin、Compose BOM/Material3 Expressive、AndroidX、协程、序列化、Coil、压缩与网络库、Media3、FFmpegKit full、apksig/BouncyCastle、Sora 编辑器、jadx/smali、libsu/Shizuku 等版本与坐标。
 - 产出：全模块共享的依赖版本来源。
 
 ### `app/proguard-rules.pro` · 3284 B
@@ -111,11 +111,11 @@
 
 ## A0.4 Manifest 与组件
 
-### `AndroidManifest.xml` · 14461 B
+### `AndroidManifest.xml` · 14497 B
 - 入口：安装与系统组件解析。
 - 流程：声明存储、媒体读取、安装/卸载包、查询全部应用、网络与 Wi-Fi 状态、前台服务（specialUse / mediaPlayback）、通知、振动、唤醒锁、Termux 命令、组件启用/强停/挂起应用、已安装应用等权限；`queries` 声明 Termux、插件文件意图与文本处理；`application` 使用 `StrataApp`，开启大堆、RTL、语言列表、返回回调与新式主题，并保留 legacy 外部存储开关。
 - 别名：`OpenFileActivity`（标签“定位所在位置”）承接 `VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`；`ImageViewerActivity`、`VideoPlayerActivity`、`MusicPlayerActivity`、`TextEditorActivity`、`MarkdownPreviewActivity`、`PdfViewerActivity` 按 MIME 注册打开方式，在系统选择器里与定位入口一起形成下拉选项。
-- 组件：`MainActivity` 承担 LAUNCHER；外部文件入口由上述 activity-alias 承担；`PickerActivity` 不导出；`PlaybackService` 导出为媒体会话服务；`ShareService` 为 specialUse 前台服务并带用途说明；注册安装结果与 Termux 结果接收器；提供 Shizuku、插件分享、FileProvider 三个 provider（各自权限与 authority）。
+- 组件：`MainActivity` 承担 LAUNCHER；外部文件入口由上述 activity-alias 承担；`PickerActivity` 不导出；`ApiPermissionActivity` 不导出、不进最近任务且 taskAffinity 为空，使其回退卡片不并入调用方任务；`PlaybackService` 导出为媒体会话服务；`ShareService` 为 specialUse 前台服务并带用途说明；注册安装结果与 Termux 结果接收器；提供 Shizuku、插件分享、FileProvider 三个 provider（各自权限与 authority）。
 - 产出：应用的权限面、入口点与对外暴露的组件集合。
 
 ### `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` · 179 B
@@ -126,16 +126,17 @@
 ## A0.5 资源与资产索引
 
 ### `app/src/main/res/` · 见各目录
-- `values/`：18 个文件，按功能拆分字符串（common、explorer、files、apk、pdf、editor、grammar、network、security、settings、export、format、model、devtools 等）加 `colors.xml`、`colors_python.xml`、`themes.xml`。
-- `values-zh-rCN/`、`values-ru/`、`values-fa/`、`values-ja/`：各 15 个字符串文件，与默认语言逐项对应。
+- `values/`：20 个 XML 文件——17 个按功能拆分的字符串文件（common、explorer、files、apk、pdf、editor、grammar、network、security、settings、export、format、model、devtools、ffmpeg 等）加 `colors.xml`、`colors_python.xml`、`themes.xml`。
+- `values-zh-rCN/`、`values-ru/`、`values-fa/`、`values-ja/`：各 17 个字符串文件（含 `strings_ffmpeg.xml`），与默认语言逐项对应。
 - `values-night/`：2 个文件，夜间配色。
 - `xml/`：`backup_rules.xml`、`data_extraction_rules.xml`、`file_paths.xml`、`locales_config.xml`（en/fa/ru/zh-CN/ja）、`network_security_config.xml`（允许明文流量以便局域网服务）、`plugin_share_paths.xml`。
-- `drawable/`：启动图标前景/单色、Python 图标、分享通知图标 4 个矢量；`drawable-nodpi/`：5 张插画（welcome、空文件夹、空回收站、未知、警告）；`mipmap-anydpi-v26/`：自适应图标 2 个；`raw/`：11 个界面音效 ogg。
+- `drawable/`：启动图标前景/单色、Python 图标、分享通知图标 4 个矢量；`drawable-nodpi/`：6 张插画（welcome、空文件夹、空回收站、未知、警告、赞赏码）；`mipmap-anydpi-v26/`：自适应图标 2 个；`raw/`：11 个界面音效 ogg。
 - 产出：全应用的文案、颜色、主题、图标、插画、音效与 XML 配置来源。
 
-### `app/src/main/assets/` · 130 个文件
+### `app/src/main/assets/` · 186 个文件
 - `textmate/`：40 种语言目录、104 个 TextMate 语法与语言配置文件（含主题），供编辑器语法高亮加载。
-- `licenses/`：22 个许可证文本，含 pdfium 及其依赖、R8。
+- `mtsx/`：52 个 `.mtsx` 语法文件；`preview/`：`preview.css` 与 `preview.js`。
+- `licenses/`：24 个文件，含 pdfium 与 R8 许可目录，以及 GSHZ 内置 Zstd 编解码所改编的 Aircompressor LICENSE/NOTICE。
 - `github_contributors.json` 与 `github_contributors/avatars/`：关于页贡献者名单与 3 张本地头像。
 - 产出：运行时可读的语法定义与许可声明。
 
@@ -145,7 +146,12 @@
 
 ## A0.6 CI 构建
 
-### `.github/workflows/build.yml` · 5168 B
-- 入口：push 到 main、打 `v*` 标签、PR 或手动触发。
-- 流程：检出代码，装 JDK 17、Gradle 缓存、Rust 与三个 Android target、cargo-ndk；执行 `fetch-pdfium.sh` 与 `build.sh`；非标签分支构建 debug APK 并上传；非 PR 事件用 secrets 还原 keystore 并生成 `keystore.properties`，校验标签与 `strata.versionName` 一致后同时构建 `release` 与 `legacy29` 两个变体、每个变体各四个 ABI，共 8 个 APK，生成 SHA-256 清单并上传；标签构建直接创建或更新正式 Release（同名已存在时覆盖附件并改正文，不建草稿）；最后删除签名文件。
-- 产出：debug 与签名 release 产物、校验和与正式发布。
+### `.github/scripts/update_contributors.py` · 5017 B
+- 入口：工作流在 Gradle 之前执行“刷新贡献者名单与头像”步骤。
+- 流程：带 `GITHUB_TOKEN`/`GH_TOKEN` 请求仓库贡献者 API（默认 `disbishxb/Strata`），去掉机器人账号，按贡献数排序，最多为 100 位贡献者读取资料与 160 px 头像，对 403/429/5xx 重试，随后重写 `app/src/main/assets/github_contributors.json` 与 `github_contributors/avatars/`。
+- 产出：构建工作区内更新的名单资源（不回写提交）；API 返回空时保留原资源。
+
+### `.github/workflows/build.yml` · 5309 B
+- 入口：push 到 `main` 或打 `v*` 标签（不再有 pull_request 或 workflow_dispatch 触发）；同一 ref 的非标签构建会被并发组取消。
+- 流程：检出代码、刷新贡献者名单、调整 Gradle 属性，装 JDK 17 与 Gradle 缓存、Rust 三个 Android target 及 cargo-ndk，执行 `fetch-pdfium.sh` 与 `build.sh`；非标签 push 构建并上传 debug APK；标签 push 从 secrets 还原 `release.jks` 与 `keystore.properties`，校验标签等于 `v${strata.versionName}`，执行 `:app:assembleRelease -Pstrata.splitApks=true`，把四个 APK（arm64-v8a、armeabi-v7a、x86_64、universal）复制成 `dist/Strata-v{version}-{abi}.apk` 并生成 `SHA256SUMS.md`，上传 release 产物与 mapping，再创建或更新 GitHub Release（标题 `Strata v...`，正文取 `docs/release-notes/{version}/RELEASE_NOTES.md`）；最后总是删除签名文件。
+- 产出：main 上为 debug APK；标签上为签名 release APK、校验和与正式 GitHub Release。

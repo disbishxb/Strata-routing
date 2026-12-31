@@ -7,13 +7,13 @@
 | Path | Bytes | Responsibility |
 |---|---:|---|
 | `MainActivity.kt` | 9165 | The only Activity; startup, external intents, theme and lock gate |
-| `StrataApp.kt` | 3214 | Application; global init and Coil image loader |
+| `StrataApp.kt` | 3345 | Application; global init and Coil image loader |
 | `core/security/AppLockPolicy.kt` | 1749 | App-lock state machine (delay, foreground/background, auth grace) |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool sound device and ringer state |
 | `core/sound/UiSound.kt` | 2864 | Sound enum, selection policy and throttling |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | Drawer-box (stowed components) screen |
-| `ui/ActionIcons.kt` | 7098 | Action enums to icons |
-| `ui/AppShell.kt` | 59314 | Shell: routing, open policy, dialogs, screen assembly |
+| `ui/ActionIcons.kt` | 7279 | Action enums to icons |
+| `ui/AppShell.kt` | 60097 | Shell: routing, open policy, dialogs, screen assembly |
 | `ui/Bidi.kt` | 1066 | RTL text isolation and path styles |
 | `ui/Incoming.kt` | 1535 | Incoming file modes and viewer materialisation |
 | `ui/LocalUiDensity.kt` | 319 | UI density and settings composition locals |
@@ -24,13 +24,13 @@
 | `ui/expressive/ExpressiveArt.kt` | 11509 | Expressive illustrations, hero and empty state |
 | `ui/expressive/ExpressiveDialog.kt` | 5237 | Shared dialog skeleton |
 | `ui/expressive/ExpressiveMenu.kt` | 2862 | Grouped dropdown menu |
-| `ui/expressive/MorphShape.kt` | 6178 | Shape morphing, loader and painter |
+| `ui/expressive/MorphShape.kt` | 7730 | Shape morphing, loader and painter |
 | `ui/i18n/AppLocales.kt` | 3317 | App language and Android string source |
 | `ui/security/AppLock.kt` | 3538 | App-lock gating and vault timer |
 | `ui/security/DeviceAuth.kt` | 4755 | Biometric/device-credential auth |
 | `ui/security/LockScreen.kt` | 7208 | Lock screen and unlock flow |
 | `ui/security/VaultKeystore.kt` | 2532 | Vault AndroidKeyStore key |
-| `ui/theme/KindColors.kt` | 2385 | File-kind colors |
+| `ui/theme/KindColors.kt` | 2415 | File-kind colors |
 | `ui/theme/Shape.kt` | 1453 | Shape scaling and icon shapes |
 | `ui/theme/Theme.kt` | 7257 | Theme, dynamic color, motion and density |
 | `ui/theme/Type.kt` | 362 | Default typography and monospace style |
@@ -43,7 +43,7 @@
 | `core/color/RecentColors.kt` | 497 | Recent-color list |
 | `core/i18n/AppLanguage.kt` | 1135 | App-language enum |
 | `core/i18n/L10n.kt` | 1126 | Global string-source abstraction |
-| `core/model/ActionLayout.kt` | 15379 | Action zones, availability and toolbar layout |
+| `core/model/ActionLayout.kt` | 15835 | Action zones, availability and toolbar layout |
 | `core/model/ActionMenu.kt` | 637 | Long-press menu action model |
 | `core/model/Appearance.kt` | 3796 | Appearance settings model |
 | `core/model/DrawerBox.kt` | 1669 | Drawer-box entry model |
@@ -55,11 +55,11 @@
 | `core/open/IncomingFiles.kt` | 3524 | External file Uri parsing |
 | `core/open/IncomingPaths.kt` | 3471 | External path parsing |
 | `core/open/OpenDefaults.kt` | 1129 | Extension default-open mapping |
-| `core/open/Opener.kt` | 5360 | Built-in opener enum and resolution |
+| `core/open/Opener.kt` | 5470 | Built-in opener enum and resolution |
 | `core/permission/StorageAccess.kt` | 2990 | Storage permission state and request |
 | `core/util/AppIconLoader.kt` | 2703 | App icon loading |
 | `core/util/DateTimeText.kt` | 818 | Date/time text |
-| `core/util/FileKind.kt` | 7916 | File-kind detection and extension sets |
+| `core/util/FileKind.kt` | 8137 | File-kind detection and extension sets |
 | `core/util/Formatters.kt` | 7263 | Size/date/number formatting |
 | `core/util/HomeDir.kt` | 1047 | First-run home directory |
 | `core/util/IntentUtils.kt` | 3856 | Open/share intents and providers |
@@ -69,14 +69,14 @@
 | `core/util/QrCode.kt` | 2403 | QR code generation |
 | `core/util/SharePolicy.kt` | 331 | Share policy constants |
 | `feature/color/ColorPicker.kt` | 20420 | Color picker screen |
-| `feature/open/OpenWithDialog.kt` | 16072 | "Open with" chooser |
+| `feature/open/OpenWithDialog.kt` | 16206 | "Open with" chooser |
 
 ## 3. Explorer (see `20`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 60200 | Explorer screen: layout, gestures, menus and dialogs |
-| `feature/explorer/ExplorerState.kt` | 7933 | Explorer state and UI models |
-| `feature/explorer/ExplorerViewModel.kt` | 94813 | Dual panes, directory loading and operation queue |
+| `feature/explorer/ExplorerScreen.kt` | 61388 | Explorer screen: layout, gestures, menus and dialogs |
+| `feature/explorer/ExplorerState.kt` | 7089 | Explorer state and UI models |
+| `feature/explorer/ExplorerViewModel.kt` | 95454 | Dual panes, directory loading and operation queue |
 
 ## 4. Explorer Components and Drag-and-Drop (see `22`)
 | Path | Bytes | Responsibility |
@@ -84,15 +84,15 @@
 | `feature/explorer/components/BatchRenameDialog.kt` | 13521 | Batch-rename preview and apply |
 | `feature/explorer/components/BookmarksSheet.kt` | 14053 | Bookmark bottom sheet |
 | `feature/explorer/components/ChecksumDialog.kt` | 6597 | Checksum computation and comparison |
-| `feature/explorer/components/ExplorerBottomBar.kt` | 19956 | Browse/selection bottom bar |
+| `feature/explorer/components/ExplorerBottomBar.kt` | 20085 | Browse/selection bottom bar |
 | `feature/explorer/components/ExplorerDialogs.kt` | 12033 | Input, confirm, delete and sort dialogs |
-| `feature/explorer/components/FileRow.kt` | 29280 | List row and grid tile |
-| `feature/explorer/components/ItemActionSheet.kt` | 15318 | Item action sheet |
+| `feature/explorer/components/FileRow.kt` | 30508 | List row and grid tile |
+| `feature/explorer/components/ItemActionSheet.kt` | 15553 | Item action sheet |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | Draggable list and grid scrollbars |
-| `feature/explorer/components/PaneColumn.kt` | 34137 | Single pane: header, list/grid, empty state |
+| `feature/explorer/components/PaneColumn.kt` | 33859 | Single pane: header, list/grid, empty state |
 | `feature/explorer/components/PaneTransferSlider.kt` | 6295 | Middle pane slide control for the copy/move target |
-| `feature/explorer/components/TaskOverlay.kt` | 3373 | Task progress overlay |
-| `feature/explorer/components/ToolDialogs.kt` | 34807 | Compress/extract/encrypt/link/split/merge dialogs |
+| `feature/explorer/components/TaskOverlay.kt` | 3366 | Task progress overlay |
+| `feature/explorer/components/ToolDialogs.kt` | 34815 | Compress/extract/encrypt/link/split/merge dialogs |
 | `feature/explorer/components/TransferDialog.kt` | 7282 | Copy/move and rename conflicts |
 | `feature/explorer/dnd/DragLayer.kt` | 12167 | Drag ghost layer and edge scrolling |
 | `feature/explorer/dnd/DropVisuals.kt` | 5188 | Drop halo and spring timing |
@@ -122,7 +122,7 @@
 | `core/tools/FileSplitter.kt` | 7979 | File split/merge |
 | `feature/compare/CompareScreen.kt` | 12051 | Compare screen |
 | `feature/compare/CompareViewModel.kt` | 5113 | Compare state |
-| `feature/export/ExportListDialog.kt` | 16838 | Export-list dialog |
+| `feature/export/ExportListDialog.kt` | 16831 | Export-list dialog |
 | `feature/picker/PickerActivity.kt` | 5384 | Picker Activity |
 | `feature/picker/PickerBridgeActivity.kt` | 3034 | Document-picker bridge and content-URI delivery |
 | `feature/picker/PickerContract.kt` | 3144 | Picker contract and launcher |
@@ -179,7 +179,7 @@
 |---|---:|---|
 | `core/apk/ApkCloner.kt` | 10471 | APK cloning (package/label/components) |
 | `core/apk/ApkExtractor.kt` | 2625 | Installed-package extraction |
-| `core/apk/ApkIconExtractor.kt` | 2325 | Raw icon bitmap extraction from APKs |
+| `core/apk/ApkIconExtractor.kt` | 3512 | Raw icon bitmap extraction from APKs |
 | `core/apk/ApkManifestInfo.kt` | 1759 | APK manifest info |
 | `core/apk/ApkSignature.kt` | 2319 | Signature/certificate models |
 | `core/apk/ApkSignatureInspector.kt` | 977 | Signature verification |
@@ -201,8 +201,8 @@
 | `core/apk/install/InstallResult.kt` | 4466 | Install result and failure mapping |
 | `core/apk/install/InstallResultReceiver.kt` | 2186 | Install result broadcast |
 | `core/apk/install/PmInstall.kt` | 2457 | pm install commands |
-| `feature/apk/ApkDialog.kt` | 29933 | APK action dialog |
-| `feature/apk/ApkDialogViewModel.kt` | 15394 | APK dialog state |
+| `feature/apk/ApkDialog.kt` | 30484 | APK action dialog |
+| `feature/apk/ApkDialogViewModel.kt` | 16349 | APK dialog state |
 | `feature/apk/ApkInfoScreen.kt` | 11290 | APK info screen |
 | `feature/apk/SignApkDialog.kt` | 13428 | Signing dialog |
 | `feature/apk/SplitInstallDialog.kt` | 13726 | Split install dialog |
@@ -219,7 +219,7 @@
 | `core/res/BinaryResources.kt` | 4360 | Binary resource table parsing |
 | `feature/apps/AppControlSheet.kt` | 7524 | App control sheet |
 | `feature/apps/AppsScreen.kt` | 35539 | App management screen |
-| `feature/apps/AppsViewModel.kt` | 21384 | App list/filter/extract state |
+| `feature/apps/AppsViewModel.kt` | 21377 | App list/filter/extract state |
 | `feature/arsc/ArscEditorScreen.kt` | 20576 | ARSC editor screen |
 | `feature/arsc/ArscEditorViewModel.kt` | 7741 | ARSC editor state |
 | `feature/build/BuildDialog.kt` | 18946 | Build progress dialog |
@@ -241,8 +241,8 @@
 | `feature/settings/DrawerBoxPage.kt` | 6603 | Drawer-box page |
 | `feature/settings/SecurityPages.kt` | 13711 | Security/vault/language pages |
 | `feature/settings/SettingsComponents.kt` | 19857 | Shared settings components |
-| `feature/settings/SettingsPages.kt` | 59882 | Settings pages collection |
-| `feature/settings/SettingsScreen.kt` | 27805 | Settings home and dispatch |
+| `feature/settings/SettingsPages.kt` | 60009 | Settings pages collection |
+| `feature/settings/SettingsScreen.kt` | 27886 | Settings home and dispatch |
 | `feature/settings/StartLocationPage.kt` | 8911 | Start-location page |
 | `feature/settings/SupportPage.kt` | 9708 | Support and donation page |
 | `feature/settings/ToolbarPage.kt` | 19353 | Toolbar settings |
@@ -259,7 +259,7 @@
 | `core/donate/Donation.kt` | 1366 | Donation wallet data |
 | `core/update/UpdateInstaller.kt` | 656 | Update package install |
 | `core/update/UpdateRepository.kt` | 6893 | GitHub Release check/download |
-| `feature/update/ReleaseNotes.kt` | 5456 | Release-note language tabs and Markdown |
+| `feature/update/ReleaseNotes.kt` | 7127 | Release-note language tabs and Markdown |
 | `feature/update/UpdatePage.kt` | 24492 | Update page |
 | `feature/update/UpdateDialog.kt` | 5623 | Automatic update prompt |
 | `feature/update/UpdateViewModel.kt` | 6768 | Update state |
@@ -267,18 +267,18 @@
 ## 11. Archives (see `60`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `core/archive/ArchiveCreator.kt` | 19687 | Archive creation (format/level/password/split) |
-| `io/github/disbishxb/dshz/` | 133812 | Vendored pure-Java DSHZ container: headers, frames, volumes, Reed–Solomon recovery |
+| `core/archive/ArchiveCreator.kt` | 21042 | Archive creation (format/level/password/split) |
+| `io/github/disbishxb/dshz/` | 130192 | Vendored pure-Java DSHZ container: headers, frames, volumes, Reed–Solomon recovery |
 | `core/archive/DshzArchive.kt` | 7662 | DSHZ reader/writer (zstd blocks, xxh3 checksums, central directory) |
-| `core/archive/ArchiveManager.kt` | 18135 | Extraction, creation and conflicts |
-| `core/archive/ArchiveReader.kt` | 10184 | Archive listing, reading and tree |
+| `core/archive/ArchiveManager.kt` | 18927 | Extraction, creation and conflicts |
+| `core/archive/ArchiveReader.kt` | 10331 | Archive listing, reading and tree |
 | `core/archive/ArchiveVolumes.kt` | 2008 | Split-volume naming and detection |
 | `core/archive/RarArchive.kt` | 4723 | RAR native wrapper |
 | `core/archive/SevenZHeaderCrypto.kt` | 5261 | 7z header encryption |
 | `core/archive/SevenZKeys.kt` | 2566 | 7z key derivation and cache |
 | `core/archive/ZipEditor.kt` | 4060 | Add/delete/rename inside a zip |
-| `feature/archive/ArchiveScreen.kt` | 30742 | Archive screen |
-| `feature/archive/ArchiveViewModel.kt` | 22411 | Archive operation state |
+| `feature/archive/ArchiveScreen.kt` | 31392 | Archive screen |
+| `feature/archive/ArchiveViewModel.kt` | 24087 | Archive operation state |
 
 ## 12. DEX, Hex and Databases (see `62`)
 | Path | Bytes | Responsibility |
@@ -343,10 +343,11 @@
 | `core/ninepatch/NinePatch.kt` | 13150 | NinePatch parsing and rendering |
 | `feature/media/FontViewerScreen.kt` | 7363 | Font viewer |
 | `feature/media/ImageViewerScreen.kt` | 15051 | Image viewer |
-| `feature/media/MusicPlayerSheet.kt` | 8923 | Music player sheet |
+| `feature/media/MusicPlayerSheet.kt` | 9572 | Music player sheet |
+| `feature/media/MediaNotification.kt` | 2509 | Ongoing notification for local video playback |
 | `feature/media/PlaybackService.kt` | 2569 | Media playback service |
 | `feature/media/SystemBars.kt` | 925 | System bars control |
-| `feature/media/VideoPlayerScreen.kt` | 9823 | Video player |
+| `feature/media/VideoPlayerScreen.kt` | 11475 | Video player |
 | `feature/ninepatch/NinePatchScreen.kt` | 21273 | NinePatch editor |
 | `feature/ninepatch/NinePatchViewModel.kt` | 9484 | NinePatch state |
 
@@ -382,20 +383,20 @@
 | `core/plugin/PluginActions.kt` | 5044 | Plugin open handlers and uninstall operations |
 | `core/plugin/PluginContext.kt` | 2071 | Plugin text override context |
 | `core/plugin/PluginFiles.kt` | 1327 | Plugin files |
-| `core/plugin/PluginManifest.kt` | 8370 | Plugin manifest and config models |
+| `core/plugin/PluginManifest.kt` | 9273 | Plugin manifest and config models |
 | `core/plugin/PluginPins.kt` | 1518 | Pin management |
 | `core/plugin/PluginProtocol.kt` | 3698 | Plugin protocol |
 | `core/plugin/PluginRuntime.kt` | 17369 | Plugin runtime overrides and code loading |
 | `core/plugin/PluginShare.kt` | 2175 | Plugin share/FileProvider |
 | `core/plugin/PluginSignature.kt` | 5239 | Ed25519 plugin signature verification |
-| `core/plugin/PluginStore.kt` | 17495 | Plugin package store and installer |
+| `core/plugin/PluginStore.kt` | 20839 | Plugin package store and installer |
 | `core/plugin/Plugins.kt` | 4742 | Plugin discovery and trust |
 | `plugin/api/PluginApi.kt` | 1555 | Code plugin API |
 | `core/share/LanFtpServer.kt` | 3461 | LAN FTP |
 | `core/share/LanGuards.kt` | 1955 | Access guards |
 | `core/share/LanHttpServer.kt` | 13842 | LAN HTTP |
 | `core/share/ShareFs.kt` | 6645 | Shared filesystem view |
-| `feature/plugin/PluginPackageSheet.kt` | 11195 | Plugin package install sheet |
+| `feature/plugin/PluginPackageSheet.kt` | 14245 | Plugin package install sheet |
 | `feature/plugin/PluginRunViewModel.kt` | 7508 | Plugin run state |
 | `feature/plugin/PluginRunner.kt` | 11861 | Plugin runner |
 | `feature/plugin/PluginScreenHost.kt` | 2383 | Plugin screen host |
@@ -446,7 +447,7 @@
 | `core/vault/VaultStore.kt` | 19305 | Vault create/unlock/read/write/lock |
 | `core/vault/VaultTransfers.kt` | 8501 | Vault import and restore |
 | `feature/trash/RecycleBinScreen.kt` | 12146 | Recycle-bin screen |
-| `feature/trash/RecycleBinViewModel.kt` | 4406 | Recycle-bin state |
+| `feature/trash/RecycleBinViewModel.kt` | 4399 | Recycle-bin state |
 | `feature/vault/VaultAccess.kt` | 5828 | Vault create/unlock/biometrics |
 | `feature/vault/VaultDialogs.kt` | 15853 | Vault dialogs |
 
@@ -469,31 +470,51 @@
 | `settings.gradle.kts` | 734 | Modules and repositories |
 | `gradle.properties` | 338 | Build properties and version |
 | `local.properties` | 26 | Local SDK path |
-| `gradle/libs.versions.toml` | 10718 | Version catalog |
-| `app/build.gradle.kts` | 10570 | App build, signing and deps |
+| `gradle/libs.versions.toml` | 10848 | Version catalog |
+| `app/build.gradle.kts` | 10611 | App build, signing and deps |
 | `app/proguard-rules.pro` | 3284 | R8 keep rules |
 | `app/proguard-minified-test.pro` | 373 | Minified test rules |
-| `app/src/main/AndroidManifest.xml` | 14461 | Manifest and components |
+| `app/src/main/AndroidManifest.xml` | 14497 | Manifest and components |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku file service |
 | `app/src/main/res/` | see A0 | Strings, colors, icons, art, sounds and XML |
 | `app/src/main/assets/` | see A0 | TextMate grammars (104) and licenses (22) |
 | `app/src/main/jniLibs/` | see A0 | Native and pdfium libs per ABI |
-| `.github/workflows/build.yml` | 5168 | CI build and signing |
+| `.github/workflows/build.yml` | 5309 | CI build and signing |
 
 ## 20. File API, tasks and SO editor (see `95`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
 | `core/api/ApiFileOps.kt` | 11314 | File API operations: list, read/write, delete, copy/move |
 | `core/api/ApiPermissionBroker.kt` | 1173 | API request dialog waiting and result handoff |
-| `core/api/StrataApiProvider.kt` | 4315 | Exported ContentProvider: gate, policies and dispatch |
-| `core/elf/ElfParser.kt` | 10814 | ELF header, sections, symbols and strings parser |
+| `core/api/StrataApiProvider.kt` | 4730 | Exported ContentProvider: gate, policies and dispatch |
+| `core/elf/ElfParser.kt` | 14655 | ELF header, sections, symbols and strings parser |
 | `core/task/TaskNotifier.kt` | 6669 | File-task notification and cancel receiver |
 | `core/text/Base64Tool.kt` | 913 | Base64 file name detection and codec |
 | `core/update/UpdateDownloader.kt` | 6801 | Resumable update package downloader |
-| `feature/api/ApiPermissionActivity.kt` | 2174 | File API permission request dialog activity |
+| `feature/api/ApiPermissionActivity.kt` | 1705 | File API permission request dialog activity |
 | `feature/explorer/components/Base64Dialog.kt` | 4489 | Base64 results dialog with copy and save |
-| `feature/settings/ApiPage.kt` | 26031 | File API settings page |
-| `feature/so/SoEditorScreen.kt` | 11928 | SO editor screen (UI modeled after MT only) |
+| `feature/settings/ApiPage.kt` | 31300 | File API settings page |
+| `feature/so/SoEditorScreen.kt` | 17590 | SO editor screen (UI modeled after MT only) |
 | `feature/so/SoEditorViewModel.kt` | 2535 | SO file loading and restricted-folder copy |
 | `feature/update/UpdateHistoryPage.kt` | 4787 | Update history settings page |
 | `feature/update/UpdateHistoryViewModel.kt` | 1529 | Update history loading state |
+
+## 21. New modules in v2.2.0
+
+> Routing entries for the new media, archive, task, plugin, API and CHM modules; see `68`, `60`, `72`, `95` and `A0` for details.
+
+| Path | Bytes | Responsibility |
+|---|---:|---|
+| `core/media/FfmpegCommands.kt` | 13096 | FFmpeg argument builder for conversion, filters, trimming and concatenation |
+| `core/media/FfmpegEngine.kt` | 3116 | FFmpegKit execution, cancellation and FFprobe wrapper with ABI guard |
+| `feature/ffmpeg/FfmpegScreen.kt` | 21958 | FFmpeg media tool screen |
+| `feature/ffmpeg/FfmpegViewModel.kt` | 7362 | FFmpeg media staging, execution and probe state |
+| `feature/chm/ChmReaderScreen.kt` | 13146 | CHM reader UI with WebView request interception |
+| `feature/chm/ChmReaderViewModel.kt` | 5033 | CHM open, table of contents and entry reading |
+| `core/archive/GshzArchive.kt` | 2478 | GSHZ archive listing and extraction bridge |
+| `core/task/TaskBoard.kt` | 3703 | Shared task board for archive and other external view models |
+| `core/task/TaskState.kt` | 963 | Task state model and progress conversion |
+| `core/plugin/PluginIconLoader.kt` | 3258 | Reads the bundled icon from a .strp package |
+| `feature/api/ApiPermissionUi.kt` | 8638 | API permission overlay card and view builder |
+| `io/github/disbishxb/gshz/` | 260279 | Vendored official GSHZ 1.0 indexed archive library with bundled Zstd codec; only the indexed format is used |
+| `org/jchmlib/` | 124624 | Vendored pure-Java CHM (ITSF/LZX) reader library |

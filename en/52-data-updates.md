@@ -63,7 +63,7 @@
 - Flow: inside `SettingsPageScaffold` it shows the current version name and code, then a state-driven card (checking, check failure, no release, up to date, or a newer release with tag/date/notes/download state). Release notes are rendered by `ReleaseNotes` with native Markdown and a language selector instead of raw text. A manual check and download pass the enabled check/download mirror URL. Below the card are the automatic-check/download switches and two mirror groups (download mirror and update-check mirror): each group has a switch, an outlined selector showing the current mirror with a drop-down of the default mirror, user mirrors and an add action, plus an add-mirror dialog that validates `http(s)://` and normalizes the URL.
 - Output: a page that reads state and sends commands; `openReleases` opens `releasesUrl` with `ACTION_VIEW` and ignores failures; installation is triggered by `AppShell`.
 
-### `feature/update/ReleaseNotes.kt` · 5456 B
+### `feature/update/ReleaseNotes.kt` · 7127 B
 - Entry: `UpdatePage` and `UpdateDialog` pass the release body into this composable.
 - Flow: parses the release body's `<a id="...">` anchors and its language-link block, displays a blue horizontal language selector, and renders only the selected language section with the native Markdown renderer. Headings use capped Material 3 typography, links use the blue underlined style, and bodies without language anchors fall back to rendering the whole text.
 - Output: scroll-neutral release-note content that participates in the parent page or dialog scroll.

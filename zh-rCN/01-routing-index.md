@@ -7,13 +7,13 @@
 | 路径 | 字节 | 职责 |
 |---|---:|---|
 | `MainActivity.kt` | 9165 | 唯一 Activity；启动、外部意图、主题与锁屏门 |
-| `StrataApp.kt` | 3214 | Application；全局初始化与 Coil 图片加载器 |
+| `StrataApp.kt` | 3345 | Application；全局初始化与 Coil 图片加载器 |
 | `core/security/AppLockPolicy.kt` | 1749 | 应用锁状态机（延迟、前后台、认证宽限） |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool 音效设备与铃声状态 |
 | `core/sound/UiSound.kt` | 2864 | 音效枚举、选择策略与节流 |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | 抽屉盒（已收纳组件）页面 |
-| `ui/ActionIcons.kt` | 7098 | 动作枚举到图标的映射 |
-| `ui/AppShell.kt` | 59314 | 外壳：路由、打开策略、弹层、页面装配 |
+| `ui/ActionIcons.kt` | 7279 | 动作枚举到图标的映射 |
+| `ui/AppShell.kt` | 60097 | 外壳：路由、打开策略、弹层、页面装配 |
 | `ui/Bidi.kt` | 1066 | RTL 文本隔离与路径样式 |
 | `ui/Incoming.kt` | 1535 | 外部文件打开模式与查看器物化 |
 | `ui/LocalUiDensity.kt` | 319 | UI 密度与设置的 CompositionLocal |
@@ -24,13 +24,13 @@
 | `ui/expressive/ExpressiveArt.kt` | 11509 | 表现力插画、Hero 与空状态 |
 | `ui/expressive/ExpressiveDialog.kt` | 5237 | 统一对话框骨架 |
 | `ui/expressive/ExpressiveMenu.kt` | 2862 | 分组下拉菜单 |
-| `ui/expressive/MorphShape.kt` | 6178 | 形状变形、加载器与画笔 |
+| `ui/expressive/MorphShape.kt` | 7730 | 形状变形、加载器与画笔 |
 | `ui/i18n/AppLocales.kt` | 3317 | 应用语言与 Android 字符串源 |
 | `ui/security/AppLock.kt` | 3538 | 应用锁门控与保险库定时 |
 | `ui/security/DeviceAuth.kt` | 4755 | 生物识别/设备凭据认证 |
 | `ui/security/LockScreen.kt` | 7208 | 锁屏界面与解锁流程 |
 | `ui/security/VaultKeystore.kt` | 2532 | 保险库 AndroidKeyStore 密钥 |
-| `ui/theme/KindColors.kt` | 2385 | 文件类型配色 |
+| `ui/theme/KindColors.kt` | 2415 | 文件类型配色 |
 | `ui/theme/Shape.kt` | 1453 | 形状缩放与图标形状 |
 | `ui/theme/Theme.kt` | 7257 | 主题、动态色、动效与密度 |
 | `ui/theme/Type.kt` | 362 | 默认排版与等宽样式 |
@@ -43,7 +43,7 @@
 | `core/color/RecentColors.kt` | 497 | 最近颜色列表 |
 | `core/i18n/AppLanguage.kt` | 1135 | 应用语言枚举 |
 | `core/i18n/L10n.kt` | 1126 | 全局字符串源抽象 |
-| `core/model/ActionLayout.kt` | 15379 | 动作分区、可用性与工具栏布局 |
+| `core/model/ActionLayout.kt` | 15835 | 动作分区、可用性与工具栏布局 |
 | `core/model/ActionMenu.kt` | 637 | 长按菜单动作模型 |
 | `core/model/Appearance.kt` | 3796 | 外观设置模型 |
 | `core/model/DrawerBox.kt` | 1669 | 抽屉盒条目模型 |
@@ -55,11 +55,11 @@
 | `core/open/IncomingFiles.kt` | 3524 | 外部文件 Uri 解析 |
 | `core/open/IncomingPaths.kt` | 3471 | 外部路径解析 |
 | `core/open/OpenDefaults.kt` | 1129 | 扩展名默认打开映射 |
-| `core/open/Opener.kt` | 5360 | 内置打开器枚举与解析 |
+| `core/open/Opener.kt` | 5470 | 内置打开器枚举与解析 |
 | `core/permission/StorageAccess.kt` | 2990 | 存储权限状态与请求 |
 | `core/util/AppIconLoader.kt` | 2703 | 应用图标加载 |
 | `core/util/DateTimeText.kt` | 818 | 日期时间文本 |
-| `core/util/FileKind.kt` | 7916 | 文件类型判定与扩展名集合 |
+| `core/util/FileKind.kt` | 8137 | 文件类型判定与扩展名集合 |
 | `core/util/Formatters.kt` | 7263 | 大小/日期/数字格式化 |
 | `core/util/HomeDir.kt` | 1047 | 首次启动建立 home 目录 |
 | `core/util/IntentUtils.kt` | 3856 | 打开/分享意图与 Provider |
@@ -69,14 +69,14 @@
 | `core/util/QrCode.kt` | 2403 | 二维码生成 |
 | `core/util/SharePolicy.kt` | 331 | 分享策略常量 |
 | `feature/color/ColorPicker.kt` | 20420 | 取色器页面 |
-| `feature/open/OpenWithDialog.kt` | 16072 | “用其他应用打开”选择器 |
+| `feature/open/OpenWithDialog.kt` | 16206 | “用其他应用打开”选择器 |
 
 ## 3. 文件浏览器（详见 `20`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 60200 | 浏览器主屏：布局、手势、菜单与弹层装配 |
-| `feature/explorer/ExplorerState.kt` | 7933 | 浏览器状态与 UI 模型 |
-| `feature/explorer/ExplorerViewModel.kt` | 94813 | 双窗格、目录加载与文件操作队列 |
+| `feature/explorer/ExplorerScreen.kt` | 61388 | 浏览器主屏：布局、手势、菜单与弹层装配 |
+| `feature/explorer/ExplorerState.kt` | 7089 | 浏览器状态与 UI 模型 |
+| `feature/explorer/ExplorerViewModel.kt` | 95454 | 双窗格、目录加载与文件操作队列 |
 
 ## 4. 浏览器组件与拖拽（详见 `22`）
 | 路径 | 字节 | 职责 |
@@ -84,15 +84,15 @@
 | `feature/explorer/components/BatchRenameDialog.kt` | 13521 | 批量重命名预览与执行 |
 | `feature/explorer/components/BookmarksSheet.kt` | 14053 | 书签底部弹层 |
 | `feature/explorer/components/ChecksumDialog.kt` | 6597 | 校验和计算与比对 |
-| `feature/explorer/components/ExplorerBottomBar.kt` | 19956 | 浏览/选择两态底栏 |
+| `feature/explorer/components/ExplorerBottomBar.kt` | 20085 | 浏览/选择两态底栏 |
 | `feature/explorer/components/ExplorerDialogs.kt` | 12033 | 输入、确认、删除、排序对话框 |
-| `feature/explorer/components/FileRow.kt` | 29280 | 列表行与网格块 |
-| `feature/explorer/components/ItemActionSheet.kt` | 15318 | 条目动作面板 |
+| `feature/explorer/components/FileRow.kt` | 30508 | 列表行与网格块 |
+| `feature/explorer/components/ItemActionSheet.kt` | 15553 | 条目动作面板 |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | 列表与网格可拖动滚动条 |
-| `feature/explorer/components/PaneColumn.kt` | 34137 | 单窗格：路径头、列表/网格、空态 |
+| `feature/explorer/components/PaneColumn.kt` | 33859 | 单窗格：路径头、列表/网格、空态 |
 | `feature/explorer/components/PaneTransferSlider.kt` | 6295 | 中间窗格复制/移动的目标滑块 |
-| `feature/explorer/components/TaskOverlay.kt` | 3373 | 任务进度浮层 |
-| `feature/explorer/components/ToolDialogs.kt` | 34807 | 压缩/解压/加密/链接/拆分/合并对话框 |
+| `feature/explorer/components/TaskOverlay.kt` | 3366 | 任务进度浮层 |
+| `feature/explorer/components/ToolDialogs.kt` | 34815 | 压缩/解压/加密/链接/拆分/合并对话框 |
 | `feature/explorer/components/TransferDialog.kt` | 7282 | 复制移动冲突与改名冲突 |
 | `feature/explorer/dnd/DragLayer.kt` | 12167 | 拖影层与边缘滚动 |
 | `feature/explorer/dnd/DropVisuals.kt` | 5188 | 放置区光晕与吸附时序 |
@@ -122,7 +122,7 @@
 | `core/tools/FileSplitter.kt` | 7979 | 文件分割/合并 |
 | `feature/compare/CompareScreen.kt` | 12051 | 比较界面 |
 | `feature/compare/CompareViewModel.kt` | 5113 | 比较状态 |
-| `feature/export/ExportListDialog.kt` | 16838 | 列表导出对话框 |
+| `feature/export/ExportListDialog.kt` | 16831 | 列表导出对话框 |
 | `feature/picker/PickerActivity.kt` | 5384 | 选取器 Activity |
 | `feature/picker/PickerBridgeActivity.kt` | 3034 | 文档选择器桥接与内容 URI 返回 |
 | `feature/picker/PickerContract.kt` | 3144 | 选取器契约与 Launcher |
@@ -179,7 +179,7 @@
 |---|---:|---|
 | `core/apk/ApkCloner.kt` | 10471 | APK 克隆（包名/名称/组件） |
 | `core/apk/ApkExtractor.kt` | 2625 | 安装包提取 |
-| `core/apk/ApkIconExtractor.kt` | 2325 | 读取 APK 内原始图标位图 |
+| `core/apk/ApkIconExtractor.kt` | 3512 | 读取 APK 内原始图标位图 |
 | `core/apk/ApkManifestInfo.kt` | 1759 | APK manifest 信息读取 |
 | `core/apk/ApkSignature.kt` | 2319 | 签名/证书模型 |
 | `core/apk/ApkSignatureInspector.kt` | 977 | 验签 |
@@ -201,8 +201,8 @@
 | `core/apk/install/InstallResult.kt` | 4466 | 安装结果与失败映射 |
 | `core/apk/install/InstallResultReceiver.kt` | 2186 | 安装结果广播 |
 | `core/apk/install/PmInstall.kt` | 2457 | pm 安装命令 |
-| `feature/apk/ApkDialog.kt` | 29933 | APK 操作对话框 |
-| `feature/apk/ApkDialogViewModel.kt` | 15394 | APK 对话框状态 |
+| `feature/apk/ApkDialog.kt` | 30484 | APK 操作对话框 |
+| `feature/apk/ApkDialogViewModel.kt` | 16349 | APK 对话框状态 |
 | `feature/apk/ApkInfoScreen.kt` | 11290 | APK 信息页 |
 | `feature/apk/SignApkDialog.kt` | 13428 | 签名对话框 |
 | `feature/apk/SplitInstallDialog.kt` | 13726 | 分卷安装对话框 |
@@ -219,7 +219,7 @@
 | `core/res/BinaryResources.kt` | 4360 | 二进制资源表解析 |
 | `feature/apps/AppControlSheet.kt` | 7524 | 应用控制面板 |
 | `feature/apps/AppsScreen.kt` | 35539 | 应用管理界面 |
-| `feature/apps/AppsViewModel.kt` | 21384 | 应用列表/筛选/提取状态 |
+| `feature/apps/AppsViewModel.kt` | 21377 | 应用列表/筛选/提取状态 |
 | `feature/arsc/ArscEditorScreen.kt` | 20576 | ARSC 编辑器界面 |
 | `feature/arsc/ArscEditorViewModel.kt` | 7741 | ARSC 编辑状态 |
 | `feature/build/BuildDialog.kt` | 18946 | 构建进度对话框 |
@@ -241,8 +241,8 @@
 | `feature/settings/DrawerBoxPage.kt` | 6603 | 抽屉盒设置页 |
 | `feature/settings/SecurityPages.kt` | 13711 | 安全/保险库/语言设置页 |
 | `feature/settings/SettingsComponents.kt` | 19857 | 设置通用组件 |
-| `feature/settings/SettingsPages.kt` | 59882 | 各设置页集合 |
-| `feature/settings/SettingsScreen.kt` | 27805 | 设置首页与页面分发 |
+| `feature/settings/SettingsPages.kt` | 60009 | 各设置页集合 |
+| `feature/settings/SettingsScreen.kt` | 27886 | 设置首页与页面分发 |
 | `feature/settings/StartLocationPage.kt` | 8911 | 启动位置设置 |
 | `feature/settings/SupportPage.kt` | 9708 | 支持与捐赠页 |
 | `feature/settings/ToolbarPage.kt` | 19353 | 工具栏设置 |
@@ -259,7 +259,7 @@
 | `core/donate/Donation.kt` | 1366 | 捐赠钱包数据 |
 | `core/update/UpdateInstaller.kt` | 656 | 更新包安装 |
 | `core/update/UpdateRepository.kt` | 6893 | GitHub Release 检查与下载 |
-| `feature/update/ReleaseNotes.kt` | 5456 | 更新说明语言切换与 Markdown |
+| `feature/update/ReleaseNotes.kt` | 7127 | 更新说明语言切换与 Markdown |
 | `feature/update/UpdatePage.kt` | 24492 | 更新页 |
 | `feature/update/UpdateDialog.kt` | 5623 | 自动更新弹窗 |
 | `feature/update/UpdateViewModel.kt` | 6768 | 更新状态 |
@@ -267,18 +267,18 @@
 ## 11. 归档（详见 `60`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `core/archive/ArchiveCreator.kt` | 19687 | 创建归档（格式/级别/密码/分卷） |
-| `io/github/disbishxb/dshz/` | 133812 | vendored 纯 Java DSHZ 容器：头、帧、分卷、Reed–Solomon 恢复 |
+| `core/archive/ArchiveCreator.kt` | 21042 | 创建归档（格式/级别/密码/分卷） |
+| `io/github/disbishxb/dshz/` | 130192 | vendored 纯 Java DSHZ 容器：头、帧、分卷、Reed–Solomon 恢复 |
 | `core/archive/DshzArchive.kt` | 7662 | DSHZ 读写（zstd 块、xxh3 校验、中央目录） |
-| `core/archive/ArchiveManager.kt` | 18135 | 解压、创建与冲突处理 |
-| `core/archive/ArchiveReader.kt` | 10184 | 归档列表、读取与树 |
+| `core/archive/ArchiveManager.kt` | 18927 | 解压、创建与冲突处理 |
+| `core/archive/ArchiveReader.kt` | 10331 | 归档列表、读取与树 |
 | `core/archive/ArchiveVolumes.kt` | 2008 | 分卷命名与识别 |
 | `core/archive/RarArchive.kt` | 4723 | RAR 的 native 封装 |
 | `core/archive/SevenZHeaderCrypto.kt` | 5261 | 7z 头加密 |
 | `core/archive/SevenZKeys.kt` | 2566 | 7z 密钥派生与缓存 |
 | `core/archive/ZipEditor.kt` | 4060 | zip 内增删改名 |
-| `feature/archive/ArchiveScreen.kt` | 30742 | 归档界面 |
-| `feature/archive/ArchiveViewModel.kt` | 22411 | 归档操作状态 |
+| `feature/archive/ArchiveScreen.kt` | 31392 | 归档界面 |
+| `feature/archive/ArchiveViewModel.kt` | 24087 | 归档操作状态 |
 
 ## 12. DEX、十六进制与数据库（详见 `62`）
 | 路径 | 字节 | 职责 |
@@ -343,10 +343,11 @@
 | `core/ninepatch/NinePatch.kt` | 13150 | NinePatch 解析与渲染 |
 | `feature/media/FontViewerScreen.kt` | 7363 | 字体查看 |
 | `feature/media/ImageViewerScreen.kt` | 15051 | 图片查看 |
-| `feature/media/MusicPlayerSheet.kt` | 8923 | 音乐播放弹层 |
+| `feature/media/MusicPlayerSheet.kt` | 9572 | 音乐播放弹层 |
+| `feature/media/MediaNotification.kt` | 2509 | 本地视频播放的常驻通知 |
 | `feature/media/PlaybackService.kt` | 2569 | 媒体播放服务 |
 | `feature/media/SystemBars.kt` | 925 | 系统栏控制 |
-| `feature/media/VideoPlayerScreen.kt` | 9823 | 视频播放 |
+| `feature/media/VideoPlayerScreen.kt` | 11475 | 视频播放 |
 | `feature/ninepatch/NinePatchScreen.kt` | 21273 | NinePatch 编辑界面 |
 | `feature/ninepatch/NinePatchViewModel.kt` | 9484 | NinePatch 状态 |
 
@@ -382,20 +383,20 @@
 | `core/plugin/PluginActions.kt` | 5044 | 插件打开处理与卸载操作 |
 | `core/plugin/PluginContext.kt` | 2071 | 插件文本覆写上下文 |
 | `core/plugin/PluginFiles.kt` | 1327 | 插件文件 |
-| `core/plugin/PluginManifest.kt` | 8370 | 插件清单与配置模型 |
+| `core/plugin/PluginManifest.kt` | 9273 | 插件清单与配置模型 |
 | `core/plugin/PluginPins.kt` | 1518 | pin 管理 |
 | `core/plugin/PluginProtocol.kt` | 3698 | 插件协议 |
 | `core/plugin/PluginRuntime.kt` | 17369 | 插件运行时覆写与代码加载 |
 | `core/plugin/PluginShare.kt` | 2175 | 插件分享/FileProvider |
 | `core/plugin/PluginSignature.kt` | 5239 | Ed25519 插件签名校验 |
-| `core/plugin/PluginStore.kt` | 17495 | 插件包存储与安装 |
+| `core/plugin/PluginStore.kt` | 20839 | 插件包存储与安装 |
 | `core/plugin/Plugins.kt` | 4742 | 插件发现与信任 |
 | `plugin/api/PluginApi.kt` | 1555 | 代码插件 API |
 | `core/share/LanFtpServer.kt` | 3461 | 局域网 FTP |
 | `core/share/LanGuards.kt` | 1955 | 访问守卫 |
 | `core/share/LanHttpServer.kt` | 13842 | 局域网 HTTP |
 | `core/share/ShareFs.kt` | 6645 | 共享文件视图 |
-| `feature/plugin/PluginPackageSheet.kt` | 11195 | 插件包安装弹层 |
+| `feature/plugin/PluginPackageSheet.kt` | 14245 | 插件包安装弹层 |
 | `feature/plugin/PluginRunViewModel.kt` | 7508 | 插件运行状态 |
 | `feature/plugin/PluginRunner.kt` | 11861 | 插件运行器 |
 | `feature/plugin/PluginScreenHost.kt` | 2383 | 插件界面宿主 |
@@ -446,7 +447,7 @@
 | `core/vault/VaultStore.kt` | 19305 | 保险库创建/解锁/读写/锁定 |
 | `core/vault/VaultTransfers.kt` | 8501 | 保险库导入与还原 |
 | `feature/trash/RecycleBinScreen.kt` | 12146 | 回收站界面 |
-| `feature/trash/RecycleBinViewModel.kt` | 4406 | 回收站状态 |
+| `feature/trash/RecycleBinViewModel.kt` | 4399 | 回收站状态 |
 | `feature/vault/VaultAccess.kt` | 5828 | 保险库创建/解锁/生物识别 |
 | `feature/vault/VaultDialogs.kt` | 15853 | 保险库对话框 |
 
@@ -469,31 +470,51 @@
 | `settings.gradle.kts` | 734 | 模块与仓库 |
 | `gradle.properties` | 338 | 构建属性与版本号 |
 | `local.properties` | 26 | 本机 SDK 路径 |
-| `gradle/libs.versions.toml` | 10718 | 版本目录 |
-| `app/build.gradle.kts` | 10570 | 应用构建、签名与依赖 |
+| `gradle/libs.versions.toml` | 10848 | 版本目录 |
+| `app/build.gradle.kts` | 10611 | 应用构建、签名与依赖 |
 | `app/proguard-rules.pro` | 3284 | R8 保留规则 |
 | `app/proguard-minified-test.pro` | 373 | 混淆测试规则 |
-| `app/src/main/AndroidManifest.xml` | 14461 | Manifest 与组件声明 |
+| `app/src/main/AndroidManifest.xml` | 14497 | Manifest 与组件声明 |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku 文件服务接口 |
 | `app/src/main/res/` | 见 A0 | 文案、颜色、图标、插画、音效与 XML |
 | `app/src/main/assets/` | 见 A0 | TextMate 语法（104）与许可证（22） |
 | `app/src/main/jniLibs/` | 见 A0 | 每 ABI 的 native 与 pdfium 库 |
-| `.github/workflows/build.yml` | 5168 | CI 构建与签名 |
+| `.github/workflows/build.yml` | 5309 | CI 构建与签名 |
 
 ## 20. 文件 API、任务与 SO 编辑器（详见 `95`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
 | `core/api/ApiFileOps.kt` | 11314 | 文件 API 的操作执行器：列表、读写、增删与复制移动 |
 | `core/api/ApiPermissionBroker.kt` | 1173 | API 请求弹窗的等待与结果转交 |
-| `core/api/StrataApiProvider.kt` | 4315 | 导出的 ContentProvider，鉴权、总开关与按应用策略 |
-| `core/elf/ElfParser.kt` | 10814 | ELF 文件头、节区、符号与字符串解析 |
+| `core/api/StrataApiProvider.kt` | 4730 | 导出的 ContentProvider，鉴权、总开关与按应用策略 |
+| `core/elf/ElfParser.kt` | 14655 | ELF 文件头、节区、符号与字符串解析 |
 | `core/task/TaskNotifier.kt` | 6669 | 文件任务的前台通知与取消广播接收 |
 | `core/text/Base64Tool.kt` | 913 | Base64 文件名识别与编解码 |
 | `core/update/UpdateDownloader.kt` | 6801 | 更新包单流断点续传下载器 |
-| `feature/api/ApiPermissionActivity.kt` | 2174 | API 请求弹窗 Activity |
+| `feature/api/ApiPermissionActivity.kt` | 1705 | API 请求弹窗 Activity |
 | `feature/explorer/components/Base64Dialog.kt` | 4489 | Base64 结果弹窗，支持复制与保存 |
-| `feature/settings/ApiPage.kt` | 26031 | 设置中的文件 API 页：开关、权限、示例与按应用策略 |
-| `feature/so/SoEditorScreen.kt` | 11928 | SO 编辑器界面（仅仿照 MT 界面） |
+| `feature/settings/ApiPage.kt` | 31300 | 设置中的文件 API 页：开关、权限、示例与按应用策略 |
+| `feature/so/SoEditorScreen.kt` | 17590 | SO 编辑器界面（仅仿照 MT 界面） |
 | `feature/so/SoEditorViewModel.kt` | 2535 | SO 文件加载与受限目录复制 |
 | `feature/update/UpdateHistoryPage.kt` | 4787 | 设置中的更新历史页 |
 | `feature/update/UpdateHistoryViewModel.kt` | 1529 | 更新历史列表加载状态 |
+
+## 21. v2.2.0 新增模块
+
+> 新增媒体、归档、任务、插件、API 与 CHM 模块的路由入口；工具与界面分别见 `68`、`60`、`72`、`95`、`A0`。
+
+| 路径 | 字节 | 职责 |
+|---|---:|---|
+| `core/media/FfmpegCommands.kt` | 13096 | FFmpeg 参数构建、格式/滤镜/裁剪/拼接命令 |
+| `core/media/FfmpegEngine.kt` | 3116 | FFmpegKit 执行、取消与 FFprobe 封装（带 ABI 检查） |
+| `feature/ffmpeg/FfmpegScreen.kt` | 21958 | FFmpeg 媒体处理界面 |
+| `feature/ffmpeg/FfmpegViewModel.kt` | 7362 | FFmpeg 媒体物化、命令执行与探测状态 |
+| `feature/chm/ChmReaderScreen.kt` | 13146 | CHM 阅读器界面与 WebView 资源拦截 |
+| `feature/chm/ChmReaderViewModel.kt` | 5033 | CHM 文件打开、目录解析与条目读取 |
+| `core/archive/GshzArchive.kt` | 2478 | GSHZ 归档列表与解压桥接 |
+| `core/task/TaskBoard.kt` | 3703 | 归档等外部 ViewModel 的共享任务面板 |
+| `core/task/TaskState.kt` | 963 | 任务状态模型与进度折算 |
+| `core/plugin/PluginIconLoader.kt` | 3258 | 从 .strp 包读取内置图标 |
+| `feature/api/ApiPermissionUi.kt` | 8638 | API 授权浮层卡片与界面构建 |
+| `io/github/disbishxb/gshz/` | 260279 | vendored 官方 GSHZ 1.0 索引归档库，内置 Zstd 编解码；应用只使用索引格式 |
+| `org/jchmlib/` | 124624 | vendored 纯 Java CHM(ITSF/LZX) 解析库 |

@@ -6,9 +6,9 @@
 
 ## 10.1 Process and app entry
 
-### `StrataApp.kt` · 3214 B
+### `StrataApp.kt` · 3345 B
 - Entry: the system instantiates `StrataApp` when the process is created; `attachBaseContext` runs before `onCreate`.
-- Flow: `attachBaseContext` wraps the base context with `AppLocales.wrap` and adds `PluginContext` when text overrides or code plugins exist; `onCreate` initializes in a fixed order — reload the STGX grammar registry, install the app language (`AppLocales.install`), reload the plugin runtime (`PluginRuntime.reload`), set `Formatters` locale, `Vault.init`, `HomeDir.ensure` (creates the sdcard link inside `files/home`), `PasswordStore.init`, `AppLock.track`, `RootManager.init`, `SafFileSystem.appContext`, and finally, each in `runCatching`, Shizuku, Dhizuku and `SoundPoolDevice` (preloads sounds and tracks foreground activities).
+- Flow: `attachBaseContext` wraps the base context with `AppLocales.wrap` and adds `PluginContext` when text overrides or code plugins exist; `onCreate` initializes in a fixed order — reload the STGX grammar registry, initialize the MTSX catalog, point `DshzArchive.stagingRoot` and `GshzArchive.stagingRoot` at `cacheDir`, install the app language (`AppLocales.install`), reload the plugin runtime (`PluginRuntime.reload`), set `Formatters` locale, `Vault.init`, `HomeDir.ensure` (creates the sdcard link inside `files/home`), `PasswordStore.init`, `AppLock.track`, `RootManager.init`, `TaskBoard.init`, `SafFileSystem.appContext`, and finally, each in `runCatching`, Shizuku, Dhizuku and `SoundPoolDevice` (preloads sounds and tracks foreground activities).
 - Output: global singletons are ready; `newImageLoader` installs the video-frame, GIF/APNG and SVG decoders plus the APK icon fetcher/keyer for Coil, so every image request in the app uses this loader.
 
 ### `MainActivity.kt` · 9165 B
@@ -19,13 +19,13 @@
 
 ## 10.2 Routing, shell and drawer
 
-### `ui/AppShell.kt` · 59314 B
+### `ui/AppShell.kt` · 60097 B
 - Entry: called by `MainActivity` after the theme and lock gate; parameters carry the initial settings, settings repository, start paths, an external PDF `ReaderSource`, an external file Uri, `IncomingMode` and an incrementing sequence number.
 - Flow: it first checks storage access — when denied it shows `PermissionScreen`, except for an external PDF, which opens a read-only `PdfReaderScreen` directly. It then creates the `ExplorerViewModel`, `RouteStack`, drawer state, snackbar, `TermuxViewModel` and the saveable-state holder, and subscribes to explorer bookmarks and storages for the drawer.
 - Intents and lifecycle: `LaunchedEffect`s handle the external PDF (clear then push `Route.Pdf(external = true)`), start paths (active/inactive pane) and the external file (by sequence and `IncomingMode`: locate clears the stack and calls `locateIncoming`; image/video/audio/text/Markdown are materialised through `IncomingContent.viewerItem` and push the matching route or open the music sheet); returning to `Route.Files` triggers `refreshAll` and `checkRemoteEdits`; `ON_RESUME` registers package-install/media-mount broadcasts and refreshes, `ON_PAUSE` unregisters.
-- Opening files: `.stgx` opens the grammar action sheet and `.strp` opens the plugin package action menu (install/preview package, view as archive, open as text, open with); an explicit user default comes first, then plugin `actions.open` handlers, code-plugin file openers (restricted files are copied through `MediaFiles.readable`) and `OpenResolver.resolve`'s built-in opener (dispatched by `Opener` to APK, split install, archive, editor, Markdown, NinePatch, hex, image, video, music, font, PDF, DEX, ARSC, database) or an external app, falling back to `OpenWithDialog` when that fails.
+- Opening files: `.stgx` opens the grammar action sheet and `.strp` opens the plugin package action menu (install/preview package, view as archive, open as text, open with); an explicit user default comes first, then plugin `actions.open` handlers, code-plugin file openers (restricted files are copied through `MediaFiles.readable`) and `OpenResolver.resolve`'s built-in opener (dispatched by `Opener` to APK, split install, archive, CHM reader, editor, Markdown, NinePatch, hex, image, video, music, font, PDF, DEX, ARSC, database) or an external app, falling back to `OpenWithDialog` when that fails.
 - Navigation: `RouteStack` holds pages and `AnimatedContent` slides/fades by stack order; each entry owns a separate `ViewModelStore` and saveable state, cleared after popping. `BackHandler`s close the drawer and handle back for settings/recycle bin/search/APK info and similar pages. The drawer itself is `StrataDrawerContent`, and every callback goes through `DrawerActions` (shortcut folders, bookmarks, storages, recycle bin, apps, settings, sharing, vault, plugin menus, and so on); a shared event flow lets plugin code request a plugin screen or a message, and plugin menus open a URL, an intent or a registered screen.
-- Screen dispatch: `Screen()` is one large `when` that maps a `Route` to its screen and injects settings, the view model and action callbacks; `Route.Files` is served by the always-present `ExplorerScreen`, and other pages overlay it.
+- Screen dispatch: `Screen()` is one large `when` that maps a `Route` to its screen and injects settings, the view model and action callbacks; `Route.Files` is served by the always-present `ExplorerScreen`, and other pages overlay it. v2.2 adds `Route.Chm(path)` (CHM reader) and `Route.Ffmpeg(paths)` (pushed from explorer `onOpenFfmpeg` for local media).
 - Dialogs: `openDialog` manages the STGX install/replace sheet, plugin package, APK dialog, split install, open-with, signing, music and key import; `InstallPolicy` is composed from the root mode, install-with-root and verify-before-install settings.
 - Output: this file owns routing, open-policy and dialog hosting for the whole app; it implements no file operations itself and forwards actions to features and view models.
 
@@ -61,7 +61,7 @@
 - Flow: it reads `PluginRuntime.revision` and merges plugin accent and wallpaper colors via `PluginRuntime.appearance`; `ThemeMode` plus the system setting decides dark; `StrataColors.scheme` uses dynamic colors when wallpaper colors are available and supported, otherwise generates a scheme from seed/style/contrast via material-kolor, with pure-black mode pulling the surface ramp toward black. It also builds a `Density` with text scaling, `Shapes` scaled by the corner setting, a `MotionScheme` chosen by `MotionStyle` (all `snap` for reduced motion), and an empty `HapticFeedback` when haptics are off.
 - Output: `MaterialExpressiveTheme` around the content, `LocalAppearance` provided, and status/navigation bar icon contrast following dark mode.
 
-### `ui/theme/KindColors.kt` · 2385 B
+### `ui/theme/KindColors.kt` · 2415 B
 - Entry: file rows, icons and other components that color by file type call `KindPalette.colors`.
 - Flow: `FileKind` maps to a fixed hue (folders map to `null`); when `colorful` is off or the hue is null it falls back to a neutral container color; otherwise `TonalPalette` generates container/content colors for the current light/dark mode, cached per kind and per hue.
 - Output: `KindColors(container, content)` used by `FileRow`, the drawer and other file-type coloring.
@@ -91,12 +91,12 @@
 - Flow: groups `MenuEntry` items into `DropdownMenuPopup`, giving each group a `DropdownMenuGroup` segmented shape; first/middle/last items take the matching corner shape, with optional leading icon and supporting text.
 - Output: a grouped dropdown menu.
 
-### `ui/expressive/MorphShape.kt` · 6178 B
+### `ui/expressive/MorphShape.kt` · 7730 B
 - Entry: expressive illustrations, loaders and icon backgrounds.
 - Flow: `PolygonMorph` interpolates a `Morph` between two `RoundedPolygon`s, scales by bounds and rotates the resulting path; `MorphShape` exposes it as a Compose `Shape` and `MorphPainter` draws it on a Canvas; `MorphLoader` cycles through the seven shapes of `LoaderShapes.cycle` while rotating, stopping at the middle frame under reduced motion.
 - Output: reusable shape morphing and loading animation.
 
-### `ui/ActionIcons.kt` · 7098 B
+### `ui/ActionIcons.kt` · 7279 B
 - Entry: the explorer toolbar, selection menu and item action sheet.
 - Flow: three extension properties map every `BrowseAction`, `SelectionAction` and `SheetAction` enum value to a Material icon.
 - Output: the single action-to-icon mapping, so UI only refers to the enums.

@@ -60,7 +60,7 @@
 - Flow (restore and purge): restore recreates the parent from the original path, resolves conflicts as skip/keep-both/overwrite, and deletes the metadata on success; permanent deletion removes payload and metadata and calls `PasswordStore.forgetForFile`; auto-clean only touches entries older than the cutoff.
 - Output: `list()` returns entries newest-first (orphan metadata is cleaned on the way), `totalSize()` sums sizes; move-in/restore/purge all emit `Flow<OpProgress>`, and `contains()` lets callers test whether a path already lives in the bin.
 
-### `feature/trash/RecycleBinViewModel.kt` · 4406 B
+### `feature/trash/RecycleBinViewModel.kt` · 4399 B
 - Entry: built by `RecycleBinScreen` via `viewModel()`, defaulting to the external storage root; `init` calls `load()` immediately.
 - Flow: `load` fetches the list on IO and drops selections that no longer exist; selection operations only touch the set; restore/purge/empty all funnel into `run`, which sets an indeterminate task, converts `Running` into a file fraction, and on `Finished` plays the matching sound, joins the message, clears the selection and reloads.
 - Output: `RecycleBinUiState` (entries, selection, loading, task, message and derived total size); the screen clears `message` via `consumeMessage()` after showing it.

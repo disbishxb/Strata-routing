@@ -6,7 +6,7 @@
 
 ## 45.1 应用管理
 
-### `feature/apps/AppsViewModel.kt` · 21384 B
+### `feature/apps/AppsViewModel.kt` · 21377 B
 - 入口：`AppsScreen` 用 `viewModel()` 取实例；构造时写入 `selfPackage`、持续收集 `DhizukuBridge.state`，再调 `checkAppsPermissionAndRefresh`。
 - 流程：`reload` 先检查 `com.android.permission.GET_INSTALLED_APPS` 是否声明并被授予，未授予就置 `showPermissionDialog` 返回；通过后 `InstalledApps(pm).list(includeSystem = true)`。可见列表由 `AppsUiState.visible` 计算：`filters`（ALL/USER/SYSTEM/LAUNCHABLE/RESTRICTED/DEBUG_SIGNED，RESTRICTED 再看 `restrictedKinds` 的 DISABLED/HIDDEN/SUSPENDED）与 `query`（标签或包名）取交集，再按 `AppSort` 排序并受 `ascending` 反转。
 - 流程：首次勾选 `DEBUG_SIGNED` 时 `loadSigners` 逐包生成 `SignerSummary`（platform/debug/rotated/multiple），选 `SIZE` 排序时 `loadSizes` 求和 `apkPaths` 长度；`reloadAndSync` 在控制操作后重取列表并重算隐藏/挂起集合。

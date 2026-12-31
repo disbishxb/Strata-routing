@@ -8,9 +8,9 @@
 
 可安装的 `.strp` 插件包层在 `core/plugin/`；外部 APK 文件协议继续供独立应用使用，代码插件 API 在 `plugin/api/`。
 
-### `core/plugin/PluginManifest.kt` · 8370 B
+### `core/plugin/PluginManifest.kt` · 9273 B
 - 入口：`PluginManifest.parse`、`PluginJson.strings/ui/actions` 与清单/界面/动作/卸载操作模型。
-- 流程：校验 id、name、version、api、必填 minApp（至少 20000 且不超过当前版本）与可选 entry 与每条 `preUninstall` 操作（`delete`/`broadcast`/`start`）；把文本键规范为资源名并检查颜色、长度上限、快捷入口目标和打开处理类型；未知 JSON 字段忽略。
+- 流程：校验 id、name、version、api、必填 minApp（至少 20000 且不超过当前版本）、可选 entry 与每条 `preUninstall` 操作（`delete`/`broadcast`/`start`）；检查可选 `icon`、`previewImages`（最多 20 张）与 `previewVideos`（最多 5 个）为包内安全相对路径，同时把文本键规范为资源名并检查颜色、长度上限、快捷入口目标和打开处理类型；未知 JSON 字段忽略。
 - 产出：供存储、运行时和界面使用的可序列化模型。
 
 ### `core/plugin/PluginSignature.kt` · 5239 B
@@ -18,10 +18,16 @@
 - 流程：把除 `signature.json` 外的每个文件按路径排序生成 `<sha256>  <path>\n`；用 BouncyCastle 验证 Ed25519 签名，按内置官方公钥判定官方或第三方；缺少签名文件视为未签名。
 - 产出：`PluginSigner(kind/publicKey/fingerprint)`；应用只内置官方公钥，不含任何密钥。
 
-### `core/plugin/PluginStore.kt` · 17495 B
+### `core/plugin/PluginStore.kt` · 20839 B
 - 入口：`preview`、`install`、`uninstall`、`setEnabled`、`list`、`find` 与 `grammarsOwnedBy`。
 - 流程：带路径/条目/大小限制地解压 ZIP，在根目录或单个顶层目录中定位清单，安装前读取清单/配置并验证签名；替换时固定签名公钥，公钥变化直接拒绝；写入 `.plugin-meta`，把插件 id 注入自带的 `.stgx` 后复制到 `stgx_extensions`，停用/卸载时删除归属该插件的语法；卸载先调用代码钩子和声明的操作，再删除插件目录与 plugin-data 目录。
+- 流程：`preview` 不安装只收集图标与预览媒体——图标取 `manifest.icon` 或顶层 `icon.*` 图片，预览优先用清单列表，否则回退到 `preview/` 下（或文件名以 `preview` 开头）的图片/视频，并暂存到 `cache/plugin-preview`；`resolveAsset` 拒绝跳出插件根目录的路径。
 - 产出：`InstalledPlugin` 列表/预览与插件变更；失败以 `PluginException(PluginError)` 返回。
+
+### `core/plugin/PluginIconLoader.kt` · 3258 B
+- 入口：`FileRow` 在列表与网格中为 `.strp` 文件调用，未安装也能显示插件包内置图标。
+- 流程：打开 ZIP，在根目录或下一层找 `manifest.json`（上限 256 KiB）并解析清单，取 `manifest.icon` 或顶层 `icon.png/webp/jpg/jpeg/bmp/gif`，以 2 MiB 上限读取后用 `BitmapFactory` 解码；结果按路径、长度与修改时间戳缓存在 48 项 LRU 中。
+- 产出：解码后的图标位图；包无效或没有图标时为 null。
 
 ### `core/plugin/PluginRuntime.kt` · 17369 B
 - 入口：应用启动与插件变更后调用 `reload`；界面读取外观、开屏、文本、菜单、打开处理、归档后缀、界面与文件处理器；`runUninstallHook` 调用代码清理。
@@ -81,9 +87,10 @@
 - 流程：`Choose` 是底部弹层（加载/无匹配/列表）；`Confirm` 显示包名与签名摘要（强制 LTR 等宽），`CHANGED` 时用红字并显示上次信任的摘要；`Running` 不可关闭；`Said` 只读可复制。
 - 产出：`Ready` 显示消息、文件名与大小、可选预览，并提供“替换原文件”（二次确认）与“另存为新文件”，都交给 `onSave`。
 
-### `feature/plugin/PluginPackageSheet.kt` · 11195 B
+### `feature/plugin/PluginPackageSheet.kt` · 14245 B
 - 入口：文件列表点击 `.strp` 后的操作菜单、或插件页的选择器进入。
 - 流程：在 IO 线程预览插件包，显示签名类别/指纹、能力、卸载步骤数量与签名变化警告；签名变化时禁用安装；安装/替换调用 `PluginStore.install` 并显示本地化错误。
+- 流程：预览提供时同时显示内置图标、预览图缩略图与预览视频，点击视频打开 `VideoPlayerScreen`。
 - 产出：安装弹层，安装后刷新管理页，文本覆写变化时重建 Activity。
 
 ### `feature/plugin/PluginScreenHost.kt` · 2383 B

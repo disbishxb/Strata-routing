@@ -126,3 +126,14 @@
 | 更新下载续传与更新历史 | `95` · `UpdateDownloader.kt`、`UpdateHistoryPage.kt`；`52` · `UpdateViewModel.kt` |
 | Base64 | `95` · `Base64Tool.kt`、`Base64Dialog.kt`；`20` · `ExplorerViewModel.kt`、`ExplorerScreen.kt` |
 | SO 编辑器（仅仿照界面） | `95` · `ElfParser.kt`、`SoEditorScreen.kt`、`SoEditorViewModel.kt` |
+## 新增流程（v2.2.0）
+
+| 功能 | 去向 |
+|---|---|
+| FFmpeg 媒体处理 | `68` · `FfmpegCommands.kt`、`FfmpegEngine.kt`、`FfmpegScreen.kt`、`FfmpegViewModel.kt` |
+| CHM 阅读 | `68` · `ChmReaderScreen.kt`、`ChmReaderViewModel.kt`、`org/jchmlib/` |
+| GSHZ 压缩/解压 | `60` · `GshzArchive.kt`、`ArchiveCreator.kt`、`ArchiveManager.kt`、`io/github/disbishxb/gshz/` |
+| 归档任务面板 | `95` · `TaskBoard.kt`、`TaskState.kt`、`ArchiveViewModel.kt` |
+| 插件内置图标与预览 | `72` · `PluginIconLoader.kt`、`PluginStore.kt`、`PluginManifest.kt` |
+| API 授权浮层与 ROM 权限 | `95` · `ApiPermissionUi.kt`、`ApiPermissionActivity.kt` |
+| 媒体播放通知 | `68` · `MediaNotification.kt`、`VideoPlayerScreen.kt` |

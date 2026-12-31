@@ -63,7 +63,7 @@
 - 流程：`SettingsPageScaffold` 内先显示当前版本名与版本号，再用一张卡片按状态切换（检查中、检查失败、无发布、已最新或新版本及 tag/日期/说明/下载状态）。更新说明通过 `ReleaseNotes` 以原生 Markdown 和语言选择器渲染，不再显示原文。手动检查与下载会传入已启用的检查/下载镜像地址。卡片下方是自动检查/自动下载开关和两组镜像设置（下载镜像与检测更新镜像）：每组含开关、显示当前镜像并用下拉菜单选择默认镜像/已添加镜像/添加入口的组件，以及校验 `http(s)://` 并规范化的添加镜像对话框。
 - 产出：只读状态、只发命令的页面；`openReleases` 用 `ACTION_VIEW` 打开 `releasesUrl`，失败静默忽略；安装由 `AppShell` 统一触发。
 
-### `feature/update/ReleaseNotes.kt` · 5456 B
+### `feature/update/ReleaseNotes.kt` · 7127 B
 - 入口：`UpdatePage` 与 `UpdateDialog` 把 release 正文传进来。
 - 流程：解析 release 正文中的 `<a id="...">` 锚点和顶部语言链接，显示蓝色横向语言选择器，只用原生 Markdown 渲染当前语言段落；标题使用收窄的 Material 3 字号，链接使用蓝色下划线样式，没有语言锚点时回退为渲染全文。
 - 产出：不自行滚动的发行说明内容，由父页面或弹窗负责滚动。

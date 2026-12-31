@@ -6,7 +6,7 @@
 
 ## 22.1 行、栏与底栏
 
-### `feature/explorer/components/FileRow.kt` · 29280 B
+### `feature/explorer/components/FileRow.kt` · 30508 B
 - 入口：`PaneColumn` 在列表模式逐项渲染 `FileRow`、在网格模式渲染 `FileTile`；两者只差布局，参数集一致，都由窗格提供条目、选中态与四个回调。
 - 状态：`selected` 来自窗格选区；`flashKey`/`flashPulses` 驱动定位后的闪烁；`showThumbnail` 在远程路径下被宿主关掉；`hasApkInDir` 决定 APK 用真实图标还是类型图标；`drop: DropLook` 与 `onDragStart` 由拖拽层注入，`DropLook.NONE` 表示不可放置。
 - 流程：按下经 `MutableInteractionSource` 收集，行缩放 0.96、块缩放 0.95；点击、长按、拖拽三种手势统一交给 `fileGestures`，同时提供无障碍 `onClick`/`onLongClick`；`rememberFlash` 按 200/280 ms 进出一共脉冲 `flashDurationMs` 时长；图标区 `Leading` 按“选中勾选→缩略图→APK 图标→STGX 语法图标→类型色板”依次降级，STGX 命中时改用其色板与自定义图标。
@@ -18,7 +18,7 @@
 - 流程：读取 `LazyListState.layoutInfo` 或 `LazyGridState.layoutInfo`，仅在条目数超过可见数时绘制纵向轨道与滑块，并把右侧拖动映射到 `scrollToItem`；`enabled` 为假时禁止拖动。
 - 产出：无可拖动状态自有存储的纵向滚动条。
 
-### `feature/explorer/components/PaneColumn.kt` · 34137 B
+### `feature/explorer/components/PaneColumn.kt` · 33859 B
 - 更新：全局加载（含应用自发/启动导航）在 0.5 秒阈值后同时显示路径卡片回旋动画、变形加载动画、遮罩与窗格顶部线性加载条；打开书签立即显示。窗格列表与网格在内容溢出时显示可拖动的纵向滚动条，加载期间禁用拖动。
 - 更新：窗格加载超过一秒阻塞时，灰/白遮罩覆盖整个窗格（包括路径卡片圆角外区域），路径卡片在遮罩上方重绘，并在非启动加载时恢复圆形加载指示器；拖拽放置区同时移除。
 - 入口：`ExplorerScreen` 为每个可见窗格各调一次，传入 `PaneState`、过滤后的 `visible`、活动态、根路径，以及 `onActivate`/`onUp`/`onOpen`/`onToggleSelect`/`onItemMenu`/`onJumpTo`/`onRefresh`。
@@ -27,7 +27,7 @@
 - 流畅度：列表与网格的条目都不再挂 `animateItem`，去掉放置/淡入淡出布局动画，降低快速滚动时的每项动画开销；拖拽、闪烁与定位逻辑不变。
 - 网格与空态：`FolderGrid` 用 `LazyVerticalGrid(GridCells.Adaptive(92.dp))` 复刻同一套闪烁、滚动与拖拽逻辑，父目录项换成方形的 `ParentTile`；`EmptyFolder` 对受限的 `Android/data` 给出 `ExpressiveEmptyState` 加本应用私有目录入口（点击即打开），其余错误与空目录各用一套插画与色调。
 
-### `feature/explorer/components/ExplorerBottomBar.kt` · 19956 B
+### `feature/explorer/components/ExplorerBottomBar.kt` · 20085 B
 - 入口：`ExplorerScreen` 的 `bottomBar`，把选区数、前进/后退可用性、剪贴板计数与是否移动、窗格模式与是否中间窗格、远程/项目/保险库/回收站标记，以及 `browse`/`selection` 两套 `Zoned<Action>` 布局一起传入；回调集中为 `BottomBarActions`。
 - 流程：`FlexibleBottomAppBar` 内用 `AnimatedContent` 按 `selectionCount > 0` 在浏览态与选择态之间上下滑动切换；整条底栏还接住上滑手势，累计位移超过 48 dp 即打开书签。
 - 浏览态：按 `browse.zones[0]` 依次渲染按钮，粘贴按钮带角标且仅在剪贴板非空时出现，新建按钮弹 `ExpressiveMenu`；其余动作先过 `available(context)`；`zones[1]` 收进“更多”菜单并追加清空剪贴板与自定义工具栏。
@@ -40,7 +40,7 @@
 
 ## 22.2 菜单、对话框与浮层
 
-### `feature/explorer/components/ItemActionSheet.kt` · 15318 B
+### `feature/explorer/components/ItemActionSheet.kt` · 15553 B
 - 入口：长按条目后由 `ExplorerScreen` 以 `Dialog.ItemSheet` 打开，参数是条目、`ItemActions`、`smaliFolder` 与 `Zoned<SheetAction>` 布局。
 - 流程：先由条目属性合成 `SheetContext`（是否文件、是否本地、可编辑、可解包、APK、JAR、smali 目录、符号链接、保险库），再用 `available` 过滤两段布局；`SheetAction` 逐个映射为 `SheetEntry`（图标、文案、回调），已加密文件把加密切换为解密，非本地条目不给缩略图。
 - 产出：`ModalBottomSheet` 内是头部（图标或缩略图、名称、类型、大小、日期、可选调参按钮）、主操作横排、按 `SheetGroup` 分组的四列宫格，底部固定删除按钮；所有点击只回调 `ItemActions`，由 `ExplorerScreen` 转给 ViewModel 或打开器。
@@ -51,7 +51,7 @@
 - 删除：`DeleteDialog` 用 `ExpressiveDialog`，勾选移入回收站时切到回收站插画与主色，取消勾选则换成永久删除的警示插画、错误色与额外警告，`onConfirm(toRecycleBin)` 带回最终选择。
 - 排序：`SortSheet` 是底部弹层，`SortBy` 四枚 chip、升降序、目录优先、显示隐藏；`thisFolderOnly` 非空时追加“仅此文件夹”开关与说明，`onChange` 直接回传新的 `SortOrder`。
 
-### `feature/explorer/components/ToolDialogs.kt` · 34807 B
+### `feature/explorer/components/ToolDialogs.kt` · 34815 B
 - 入口：压缩、解压口令、加密、建软链、拆分、合并等工具对话框，以及共享的 `PasswordField`。
 - 流程：`CreateArchiveDialog` 维护格式、压缩级别、密码、加密文件名、逐个压缩与分卷方式等本地状态，随 `ArchiveFormat` 的能力实时禁用不支持项并给出提示；确认前把分卷文本解析成字节、按格式补扩展名，产出 `ArchiveOptions` 与 `independent`。
 - 校验：`SplitDialog` 用 `FileSplitter.parseSize`、`partCount`、`partNames` 预估段数并预览首末文件名，任何不合法都落成一条错误提示且禁用确认；`MergeDialog` 用 `NaturalOrder` 排序、可上下移动，全为 PDF 时可在“拼接页面”和“拼接字节”之间切换并据此改写建议名，输出名再用 `FsUtil.uniqueName` 避开已有文件，与分片同名或已被占用都判为错误。
@@ -77,7 +77,7 @@
 - 流程：用 `Bookmarks.groups`/`inGroup` 按组分区，多组时插组头（默认组没有重命名与删除菜单）；每行点击打开，溢出菜单提供编辑、上移/下移（首末项隐藏）与删除；空列表显示 `ExpressiveEmptyState`，一个不带文字的带加号文件夹图标按钮打开系统 `ACTION_OPEN_DOCUMENT_TREE` 选择器以添加目录树书签，文字按钮把当前目录加为书签。目录树书签在 `BookmarkTrees.isAuthorized` 为假时以红字显示“需要重新授权目录”，点击该行改为请求目录树选择器（`onReauthorize`）而不是打开。
 - 产出：编辑用 `BookmarkEditDialog`（名称、路径、分组，`FlowRow` 提供已有分组 chip），删除与改分组名复用 `ConfirmDialog`、`InputDialog`；结果经 `onUpdate`/`onMove`/`onDelete`/`onRenameGroup`/`onDeleteGroup` 回到 ViewModel 持久化。
 
-### `feature/explorer/components/TaskOverlay.kt` · 3373 B
+### `feature/explorer/components/TaskOverlay.kt` · 3366 B
 - 入口：`ExplorerScreen`、回收站、应用、归档等页面在任务态非空时渲染，数据是 `TaskState`（标题、详情、进度、是否不确定）。
 - 流程：一个既不能取消也不能确认的 `AlertDialog`，标题为任务名，详情单行省略，进度用 `LinearWavyProgressIndicator`——不确定时走循环波浪，否则读 `fraction`。
 - 产出：纯只读进度浮层；任务的起始、完成与收起都在持有 `TaskState` 的 ViewModel 侧，宿主页面另按设置决定是否常亮屏幕。

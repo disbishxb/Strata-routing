@@ -26,10 +26,11 @@
 - 流程：`SortOrder.comparator` 按名称（忽略大小写）/大小/时间/类型生成比较器，`descending` 反转、`dirsFirst` 再包一层目录优先；`FolderSorts` 用规范化路径作键保存目录覆盖，上限 500 条并淘汰最早的，`encode`/`decode` 走 JSON。
 - 产出：`StrataSettings.sortFor(path)` 合并全局与目录覆盖。
 
-### `core/model/ActionLayout.kt` · 15379 B
+### `core/model/ActionLayout.kt` · 15835 B
 - 入口：`actions` 从 `ACTION_LAYOUT` 键经 `ActionLayout.decode` 还原，设置页 `ToolbarPage` 改完经 `editActions` 存回。
 - 流程：`BrowseAction`（浏览工具栏）、`SelectionAction`（多选栏，`asks` 标记需二次确认）、`SheetAction`（条目面板，带 `SheetGroup`）三套枚举各配一个 `Zoned<T>` 保存分区与区内顺序；`encode` 拼成 `b=…|s=…|q=…`，`decode` 按名字解析、丢弃未知项并补回缺失项；`moveTo`/`dropAt` 拖动改位，`spill` 在首区超过 6/5/4 槽位时把溢出项挤进下一区；`available` 依上下文判定可点性，`hint` 说明原因。
 - 产出：`DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` 三份出厂布局，供 `ExplorerBottomBar`、`ItemActionSheet` 与长按菜单渲染。
+- 更新：v2.2 的出厂布局在 `SelectionAction` 与 `SheetAction` 中加入 `FFMPEG`；它位于长按菜单的第二区（默认可见）和选择栏的第三区（“更多”，默认隐藏），`available` 只对本地媒体开放。
 
 ### `core/model/Appearance.kt` · 3796 B
 - 入口：`StrataTheme` 与外观设置页。
@@ -69,10 +70,10 @@
 - 流程：逐字符比较，同为数字时取连续数字段、去前导零后先比长度再比值，其余按小写字符比，末了用长度与原始串打破平局。
 - 产出：`file_2` 排在 `file_10` 之前的比较器。
 
-### `core/util/FileKind.kt` · 7916 B
-- 更新：`FileKind` 现有十九个值，新增 `DB`（数据库图标与标签）用于 `.db`、`.sqlite`、`.sqlite3`、`.db3`，以及 `PLUGIN`（拼图图标与插件标签）用于 `.strp` 插件包。
+### `core/util/FileKind.kt` · 8137 B
+- 更新：`FileKind` 现有二十个值，新增 `DB`（数据库图标与标签）用于 `.db`、`.sqlite`、`.sqlite3`、`.db3`，`PLUGIN`（拼图图标与插件标签）用于 `.strp` 插件包，以及 `CHM`（书本图标与 CHM 标签）用于 `.chm` 帮助文件。
 - 入口：文件行图标、拖拽层、动作面板、回收站与 `OpenResolver`。
-- 流程：`FileKind` 十九个枚举各带 Material 图标与标签；`FileKinds.of` 按扩展名集合加特例（`.apk.1`、`strp`、`db`/`sqlite`/`sqlite3`/`db3`、`senc`、密钥文件、数字分卷、插件声明的归档后缀）判定，未命中落 `BINARY`；`getCustomIcon` 先查 `customFileIcons` 再查 STGX。
+- 流程：`FileKind` 二十个枚举各带 Material 图标与标签；`FileKinds.of` 按扩展名集合加特例（`.apk.1`、`strp`、`db`/`sqlite`/`sqlite3`/`db3`、`.chm`、`senc`、密钥文件、数字分卷、插件声明的归档后缀）判定，未命中落 `BINARY`；`getCustomIcon` 先查 `customFileIcons` 再查 STGX。
 - 产出：`isImage`/`isVideo`/`isThumbnailable`/`isTextEditable`/`isArchive` 决定是否加载缩略图、能否进编辑器。
 
 ### `core/util/AppIconLoader.kt` · 2703 B
@@ -120,9 +121,9 @@
 
 ## 15.4 打开方式
 
-### `core/open/Opener.kt` · 5360 B
+### `core/open/Opener.kt` · 5470 B
 - 入口：文件列表决定内置打开器、插件后端解析打开器名、`OpenWithDialog` 列候选。
-- 流程：`builtIn` 优先按扩展名判定（`apk`/`.apk.1`、分卷、`dex`、`arsc`、归档及插件声明的归档后缀、字体、Markdown、PDF、`.9.png`、密钥），其余借 `FileKinds` 落到编辑器、图片、音乐或视频；`resolve` 先查默认项再退回内置；`candidates` 给出内置在前的去重全集。
+- 流程：`builtIn` 优先按扩展名判定（`apk`/`.apk.1`、分卷、`dex`、`arsc`、归档及插件声明的归档后缀（含 `.gshz`）、字体、Markdown、PDF、`.9.png`、密钥，以及 `.chm` → `CHM_READER`），其余借 `FileKinds` 落到编辑器、图片、音乐或视频；`resolve` 先查默认项再退回内置；`candidates` 给出内置在前的去重全集。
 - 产出：`OpenTarget.BuiltIn` 或 `OpenTarget.App(packageName, activity)`，可编解码为 `builtin:`/`app:`；`NO_EXTENSION`（`*`）作无扩展名键；`OpenAs` 把“作为文本／图片／音频／视频／任意”映射成 MIME。
 
 ### `core/open/IncomingFiles.kt` · 3524 B
@@ -140,7 +141,7 @@
 - 流程：以扩展名（去点、小写，空则 `*`）为键、`OpenTarget.encode` 为值存 JSON，坏数据整体退回空表；`set`/`remove` 返回新表。
 - 产出：扩展名到打开目标的映射，落盘走 `OPEN_DEFAULTS` 键。
 
-### `feature/open/OpenWithDialog.kt` · 16072 B
+### `feature/open/OpenWithDialog.kt` · 16206 B
 - 入口：`AppShell` 打开失败时兜底，或用户主动选“打开方式”。
 - 流程：头部图标优先 STGX 自定义图标、再落 `FileKind`，配文件名；上半是 `Strata` 内置打开器瓦片（来自 `OpenResolver.candidates`，长按设默认）；下半“其他应用”用 `OpenAs` 筛选片切 MIME 后重查能处理该 Uri 的 Activity，排除自身并按包名去重排序。
 - 产出：`onBuiltIn`、`onApp(target, mime)`、`onSetDefault(target)` 三个回调，由 `AppShell` 拉起目标或持久化默认项；`Opener.icon` 提供图标映射。

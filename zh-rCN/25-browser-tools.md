@@ -73,7 +73,7 @@
 - 流程：目录递归用 `visited` 去重、上限 300000 项、每 512 项报进度，读不到的目录记进 `skipped`；选择模式另处理分卷（`.001` 起连号才合并）与压缩包展开；`renderTo` 写头部后把行还原成树形文本。
 - 产出：`FileListExport(rows, skipped, notes, sourceRoot)`；`preview` 截前 400 行，`renderCsvTo` 输出 `path,is_directory,size,modified` 并转义引号逗号。
 
-### `feature/export/ExportListDialog.kt` · 16838 B
+### `feature/export/ExportListDialog.kt` · 16831 B
 - 入口：浏览器条目动作与多选菜单的「导出列表」，即 `Dialog.ExportList` / `Dialog.ExportSelection`。
 - 流程：第一步收集选项（绝对/相对路径、仅一层或递归、目录补斜杠、展开压缩包与合并分卷、Markdown/CSV、UTF-8/GBK、BOM），确认后在 IO 上收集并用 `TaskState` 显示扫描数，再渲染预览。
 - 流程：第二步用 `rememberStrataPicker` 选目标，`writeTo` 按编码与 BOM 写入 Uri；也可写进 `cacheDir` 交给 `IntentUtils.share`。

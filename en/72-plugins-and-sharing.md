@@ -8,9 +8,9 @@
 
 The installable `.strp` plugin package layer lives in `core/plugin/`; the external-APK file protocol remains for separate apps and code-plugin API types live in `plugin/api/`.
 
-### `core/plugin/PluginManifest.kt` · 8370 B
+### `core/plugin/PluginManifest.kt` · 9273 B
 - Entry: `PluginManifest.parse`, `PluginJson.strings/ui/actions` and the manifest/UI/action/operation models.
-- Flow: validates id, name, version, api, required minApp (at least 20000 and not above the current version) and optional entry and every `preUninstall` operation (`delete`/`broadcast`/`start`); normalizes text keys to resource names and checks colors, limits, shortcut targets and open-handler types; unknown JSON fields are ignored.
+- Flow: validates id, name, version, api, required minApp (at least 20000 and not above the current version), optional entry and every `preUninstall` operation (`delete`/`broadcast`/`start`); checks optional `icon`, `previewImages` (at most 20) and `previewVideos` (at most 5) as relative safe asset paths, normalizes text keys to resource names and checks colors, limits, shortcut targets and open-handler types; unknown JSON fields are ignored.
 - Output: serialized models consumed by the store, runtime and UI.
 
 ### `core/plugin/PluginSignature.kt` · 5239 B
@@ -18,10 +18,16 @@ The installable `.strp` plugin package layer lives in `core/plugin/`; the extern
 - Flow: hashes every file except `signature.json` into sorted `<sha256>  <path>\n` lines; verifies the Ed25519 signature with BouncyCastle; classifies the key as the embedded official key or third-party; returns unsigned when the file is absent.
 - Output: `PluginSigner(kind/publicKey/fingerprint)`; the app only embeds the official public key and no secret.
 
-### `core/plugin/PluginStore.kt` · 17495 B
+### `core/plugin/PluginStore.kt` · 20839 B
 - Entry: `preview`, `install`, `uninstall`, `setEnabled`, `list`, `find` and `grammarsOwnedBy`.
 - Flow: extracts ZIPs with path/entry/size limits, locates the manifest at the root or a single top-level folder, reads manifests/configs and verifies the signature before install; pins the signer on replace and rejects a key change; writes `.plugin-meta`, injects the plugin id into bundled `.stgx` files copied to `stgx_extensions`, and removes owned grammars on disable/uninstall; uninstall calls the code hook and declared operations first, then deletes the plugin and plugin-data folders.
+- Flow: `preview` collects the bundled icon and preview media without installing — the icon comes from `manifest.icon` or a top-level `icon.*` image, previews from the manifest lists or fall back to images/videos under `preview/` (or names starting with `preview`), staged into `cache/plugin-preview`; `resolveAsset` rejects paths that escape the plugin root.
 - Output: `InstalledPlugin` lists/previews and plugin mutations; failures surface as `PluginException(PluginError)`.
+
+### `core/plugin/PluginIconLoader.kt` · 3258 B
+- Entry: `FileRow` calls it for `.strp` files in lists and grids so a package shows its bundled icon before installation.
+- Flow: opens the ZIP, finds `manifest.json` at the root or one level down (at most 256 KiB), parses the manifest, takes `manifest.icon` or a top-level `icon.png/webp/jpg/jpeg/bmp/gif`, reads the entry with a 2 MiB cap and decodes it with `BitmapFactory`; results are cached in a 48-entry LRU keyed by path, length and modification stamp.
+- Output: the decoded icon bitmap or null when the package is invalid or has no icon.
 
 ### `core/plugin/PluginRuntime.kt` · 17369 B
 - Entry: `reload` at app start and after plugin changes; UI reads appearance, splash, texts, menus, open handlers, archive suffixes, screens and file openers; `runUninstallHook` invokes code cleanup.
@@ -81,9 +87,10 @@ The installable `.strp` plugin package layer lives in `core/plugin/`; the extern
 - Flow: `Choose` is a bottom sheet (loading / no match / list); `Confirm` shows the package name and signer digest (forced LTR monospace), with a red warning and the previously trusted digest on `CHANGED`; `Running` cannot be dismissed; `Said` is read-only and copyable.
 - Output: `Ready` shows the message, file name and size, an optional preview, and offers "replace original" (confirmed twice) and "save as new", handing both to `onSave`.
 
-### `feature/plugin/PluginPackageSheet.kt` · 11195 B
+### `feature/plugin/PluginPackageSheet.kt` · 14245 B
 - Entry: opened from the `.strp` action menu in the file list or from the Plugins screen picker.
 - Flow: previews the package on IO, shows signer kind/fingerprint, capabilities, uninstall step count and a signer-change warning; disables install when the signer differs; install/replace runs `PluginStore.install` and reports localized errors.
+- Flow: when the preview provides them, the sheet shows the bundled icon, preview image thumbnails and preview videos; tapping a video opens `VideoPlayerScreen`.
 - Output: an installation sheet that refreshes the manager and recreates the activity when text overrides changed.
 
 ### `feature/plugin/PluginScreenHost.kt` · 2383 B

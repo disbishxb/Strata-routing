@@ -60,7 +60,7 @@
 - 流程（还原/清除）：还原按原路径重建父目录，冲突按跳过/保留两者/覆盖处理，成功后删元数据；彻底删除同时删除实体、元数据并调用 `PasswordStore.forgetForFile`；自动清理只处理早于阈值的条目。
 - 产出：`list()` 返回按删除时间倒序的条目（孤儿元数据顺手清掉），`totalSize()` 汇总大小；移入/还原/清除都输出 `Flow<OpProgress>`，`contains()` 供上层判断路径是否已在回收站。
 
-### `feature/trash/RecycleBinViewModel.kt` · 4406 B
+### `feature/trash/RecycleBinViewModel.kt` · 4399 B
 - 入口：`RecycleBinScreen` 用 `viewModel()` 构造，默认指向外部存储根；`init` 立即 `load()`。
 - 流程：`load` 在 IO 上取列表并清空不存在的选中项；选中操作只改集合；还原/清除/清空统一进 `run`——先设不定进度任务，收到 `Running` 换算文件比例，收到 `Finished` 播放对应音效、拼接提示、清空选择并重新加载。
 - 产出：`RecycleBinUiState`（条目、选中、加载、任务、提示及派生总大小）；提示由界面消费后调用 `consumeMessage()` 清空。

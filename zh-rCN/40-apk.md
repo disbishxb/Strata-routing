@@ -133,20 +133,21 @@
 
 ## 40.5 APK 界面
 
-### `feature/apk/ApkDialog.kt` · 29933 B
+### `feature/apk/ApkDialog.kt` · 30484 B
 - 入口：`AppShell` 在 `OpenDialog.Apk` 时弹 `ApkDialog(path, policy, actions)`，`policy` 由 root 模式、root 安装、安装前验签三项设置合成；`ApkDialogActions` 的回调为（可读路径, 原始路径）。
 - 流程：`LaunchedEffect(path)` 加载，`LifecycleResumeEffect` 回前台 `refreshInstalled`；正文给包名、版本、大小、SDK、签名、加固、已安装版本与可跳转路径。
 - 流程：底部“功能”菜单给克隆共存、签名、应用信息、DEX 工具、提取图标，已安装再加启动/信息/卸载；主按钮按 `VersionRelation` 在安装/更新/重新安装间切换；结果交 `InstallResultDialog`，失败时可按 `viaRoot` 降级重试。
-- 产出：`CloneApkDialog`（建议包名 `原包名.clone`、选图走 `rememberStrataPicker`）与 `BuildDialog`；长按图标可另存 PNG。
+- 产出：`CloneApkDialog`（建议包名 `原包名.clone`、选图走 `rememberStrataPicker`）与 `BuildDialog`；点击或长按图标会弹出 PNG / WEBP / ZIP 导出菜单，功能菜单的“提取图标”默认保存 PNG。
 
-### `core/apk/ApkIconExtractor.kt` · 2325 B
+### `core/apk/ApkIconExtractor.kt` · 3512 B
 - 入口：`ApkDialogViewModel.loadIcon` 加载 APK 图标时先调用它，失败才退回系统 `loadIcon`。
 - 流程：用 `PackageManager.getPackageArchiveInfo` 取 `applicationInfo.icon` 的资源 id，经 `ArscDocument` 解析 APK 内 `resources.arsc` 找到该资源各配置的文件路径，筛出 png/webp/jpg 并按密度（xxxhdpi 到 ldpi）降序，从 zip 读取并解码。
-- 产出：APK 内打包的原始位图（无系统圆角/遮罩），供对话框显示与“提取图标”另存 PNG。
+- 产出：APK 内打包的原始位图（无系统圆角/遮罩），供对话框显示与 PNG/WEBP 导出；`writeIconZip` 把 APK 内全部原始图标图（各密度）打进 ZIP，找不到时退回 PNG 位图。
 
-### `feature/apk/ApkDialogViewModel.kt` · 15394 B
+### `feature/apk/ApkDialogViewModel.kt` · 16349 B
 - 入口：`ApkDialog` 与 `SplitInstallDialog` 共用其 `ApkDialogState`、`InstallPhase`。
 - 流程：`load` 先判可读，不可读时按 `RootManager.access()`（不可用时退回 `ShizukuManager.access()`）/`LocalFileAccess` 物化到 `cache/apk_view` 并在 `onCleared` 清理；清单与图标同步取（图标优先由 `ApkIconExtractor.rawIcon` 读取 APK 内原始位图，失败再退回系统 `loadIcon`），验签丢 `async(Default)`，加固检测并行 IO。
+- 流程：`extractIcon` 在 APK 同目录写 PNG 或 WEBP（Android 11+ 用无损 WEBP），目录不可写时回退 Downloads，并用 `uniqueSibling` 避开重名；ZIP 选项调用 `ApkIconExtractor.writeIconZip`，包内没有图标图片时退回 PNG 位图。
 - 流程：`install` 在 `verifyFirst` 且未强制时先验签，不通过进 `NeedsSignature`；`runInstall` 先给 `.apk.1` 改名，第三方生效则移交，否则 `probe()` + `policyOf` 解析后端再调 `ApkInstaller`。
 - 流程：`cloneAndInstall` 用 `runBuild` 串七步（读、改名、换包名、图标、写盘、签名、校验），克隆到 `cache/clones` 后安装并另存 `<名>-clone.apk`。
 

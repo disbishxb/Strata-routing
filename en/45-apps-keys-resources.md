@@ -6,7 +6,7 @@
 
 ## 45.1 App management
 
-### `feature/apps/AppsViewModel.kt` · 21384 B
+### `feature/apps/AppsViewModel.kt` · 21377 B
 - Entry: `AppsScreen` obtains it with `viewModel()`; the constructor stores `selfPackage`, collects `DhizukuBridge.state`, and calls `checkAppsPermissionAndRefresh`.
 - Flow: `reload` first checks whether `com.android.permission.GET_INSTALLED_APPS` is declared and granted; when not, it sets `showPermissionDialog` and returns, otherwise it calls `InstalledApps(pm).list(includeSystem = true)`. The visible list is computed by `AppsUiState.visible`: `filters` (ALL/USER/SYSTEM/LAUNCHABLE/RESTRICTED/DEBUG_SIGNED, where RESTRICTED also consults `restrictedKinds` DISABLED/HIDDEN/SUSPENDED) intersects with `query` (label or package), then `AppSort` orders it and `ascending` reverses it.
 - Flow: the first `DEBUG_SIGNED` selection runs `loadSigners` to build a `SignerSummary` per package (platform/debug/rotated/multiple); choosing the `SIZE` sort runs `loadSizes` to sum `apkPaths` lengths; `reloadAndSync` reloads the list after a control action and recomputes the hidden/suspended sets.

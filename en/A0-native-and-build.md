@@ -1,6 +1,6 @@
 # A0 · Native and Build Resources
 
-> Scope: `native/`, the Gradle configuration at the repository root and in `app`, `AndroidManifest.xml`, `res/`, `assets/`, `aidl/`, `jniLibs/`, `.github/workflows/build.yml`; the Kotlin side of `core/nativebridge/` is also covered here.
+> Scope: `native/`, the Gradle configuration at the repository root and in `app`, `AndroidManifest.xml`, `res/`, `assets/`, `aidl/`, `jniLibs/`, `.github/workflows/build.yml`, `.github/scripts/`; the Kotlin side of `core/nativebridge/` is also covered here.
 > Meta-rule: after changing source or resources, update the byte sizes in this volume (`stat -c '%s %n' <path>`).
 
 ## A0.1 Rust native core
@@ -81,7 +81,7 @@
 
 ### `gradle.properties` · 338 B
 - Entry: read by Gradle and the Android plugin.
-- Flow: sets JVM args and the JDK path, configuration and build caching, AndroidX, non-transitive R classes, R8 full mode and the Kotlin code style; `strata.versionName` / `strata.versionCode` are read by `app/build.gradle.kts`; `android.aapt2FromMavenOverride` points at the local aapt2; resource optimizations are off.
+- Flow: sets JVM args, configuration and build caching, AndroidX, non-transitive R classes, R8 full mode and the Kotlin code style; `strata.versionName` / `strata.versionCode` are read by `app/build.gradle.kts`. Local-only overrides such as `android.aapt2FromMavenOverride` or JDK paths are not part of this file; the CI step strips them if a local checkout has added them.
 - Output: build behavior and the version source.
 
 ### `local.properties` · 26 B
@@ -89,14 +89,14 @@
 - Flow: only writes `sdk.dir` pointing at the local Android SDK.
 - Output: the local SDK path (not meant for version control).
 
-### `app/build.gradle.kts` · 10570 B
+### `app/build.gradle.kts` · 10611 B
 - Entry: builds the `app` module.
-- Flow: sets `namespace` / `applicationId` to `dev.cluvex.strata`, `compileSdk 37`, `minSdk 24`, `targetSdk 36`, with versions from gradle.properties; when `keystore.properties` exists it creates release and legacy29 signing configs; defines debug, release, minified and legacy29 build types (legacy29 overrides targetSdk to 29); ABI splits depend on `strata.splitApks`; Java 17 plus desugaring; enables Compose, BuildConfig and AIDL; sets packaging excludes; registers `cargoHostBuild` so JVM tests build the host native library and pass `java.library.path` and the pdfium path; finally declares Compose, Coil, SMB/SFTP/FTP/WebDAV, media playback, jadx/smali/apksig, BouncyCastle, the editor, libsu/Shizuku/Dhizuku/Ackpine and other dependencies.
+- Flow: sets `namespace` / `applicationId` to `dev.cluvex.strata`, `compileSdk 37`, `minSdk 24`, `targetSdk 36`, with versions from gradle.properties; when `keystore.properties` exists it creates the release signing config (otherwise release falls back to debug signing); defines debug, release (minified, resources shrunk) and minified build types; ABI splits depend on `strata.splitApks`; Java 17 plus desugaring; enables Compose, BuildConfig and AIDL; sets packaging excludes; registers `cargoHostBuild` so JVM tests build the host native library and pass `java.library.path` and the pdfium path; finally declares Compose, Coil, SMB/SFTP/FTP/WebDAV, media playback including FFmpegKit full, jadx/smali/apksig, BouncyCastle, the editor, libsu/Shizuku/Dhizuku/Ackpine and other dependencies.
 - Output: APK build, signing, splits, tests and the dependency set.
 
-### `gradle/libs.versions.toml` · 10718 B
+### `gradle/libs.versions.toml` · 10848 B
 - Entry: the Gradle version catalog.
-- Flow: centrally declares AGP, Kotlin, the Compose BOM/Material3 Expressive, AndroidX, coroutines, serialization, Coil, compression and network libraries, apksig/BouncyCastle, the Sora editor, jadx/smali, libsu/Shizuku and their versions and coordinates.
+- Flow: centrally declares AGP, Kotlin, the Compose BOM/Material3 Expressive, AndroidX, coroutines, serialization, Coil, compression and network libraries, Media3, FFmpegKit full, apksig/BouncyCastle, the Sora editor, jadx/smali, libsu/Shizuku and their versions and coordinates.
 - Output: the shared dependency version source for all modules.
 
 ### `app/proguard-rules.pro` · 3284 B
@@ -111,11 +111,11 @@
 
 ## A0.4 Manifest and components
 
-### `AndroidManifest.xml` · 14461 B
+### `AndroidManifest.xml` · 14497 B
 - Entry: install-time and system component resolution.
 - Flow: declares storage, media-read, package install/uninstall, query-all-packages, network and Wi-Fi state, foreground services (specialUse / mediaPlayback), notifications, vibrate, wake lock, Termux command, component enable/force-stop/suspend-app and installed-app permissions; `queries` lists Termux, plugin file intents and text processing; `application` uses `StrataApp`, enables the large heap, RTL, the locale list, back callbacks and the modern theme, and keeps the legacy external-storage flag.
 - Aliases: `OpenFileActivity` (label "Locate file") handles `VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`; `ImageViewerActivity`, `VideoPlayerActivity`, `MusicPlayerActivity`, `TextEditorActivity`, `MarkdownPreviewActivity` and `PdfViewerActivity` register per-MIME open handlers so the system resolver groups them with the locate entry into a dropdown.
-- Components: `MainActivity` handles LAUNCHER; external file entry points live in the activity aliases above; `PickerActivity` is not exported; `PlaybackService` is exported as a media session service; `ShareService` is an exported specialUse foreground service with a purpose property; the install-result and Termux-result receivers are registered; three providers are declared — Shizuku, plugin share and FileProvider — each with its own permission and authority.
+- Components: `MainActivity` handles LAUNCHER; external file entry points live in the activity aliases above; `PickerActivity` is not exported; `ApiPermissionActivity` is not exported, excludes itself from recents and sets an empty task affinity so its fallback card does not join the caller's task; `PlaybackService` is exported as a media session service; `ShareService` is an exported specialUse foreground service with a purpose property; the install-result and Termux-result receivers are registered; three providers are declared — Shizuku, plugin share and FileProvider — each with its own permission and authority.
 - Output: the app's permission surface, entry points and exposed components.
 
 ### `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` · 179 B
@@ -126,16 +126,17 @@
 ## A0.5 Resource and asset index
 
 ### `app/src/main/res/` · see the directories
-- `values/`: 18 files with strings split by feature (common, explorer, files, apk, pdf, editor, grammar, network, security, settings, export, format, model, devtools, and so on) plus `colors.xml`, `colors_python.xml` and `themes.xml`.
-- `values-zh-rCN/`, `values-ru/`, `values-fa/`, `values-ja/`: 15 string files each, matching the default locale item by item.
+- `values/`: 20 XML files — 17 string files (common, explorer, files, apk, pdf, editor, grammar, network, security, settings, export, format, model, devtools, ffmpeg and so on) plus `colors.xml`, `colors_python.xml` and `themes.xml`.
+- `values-zh-rCN/`, `values-ru/`, `values-fa/`, `values-ja/`: 17 string files each, including `strings_ffmpeg.xml`, matching the default locale item by item.
 - `values-night/`: 2 files for the dark palette.
 - `xml/`: `backup_rules.xml`, `data_extraction_rules.xml`, `file_paths.xml`, `locales_config.xml` (en/fa/ru/zh-CN/ja), `network_security_config.xml` (cleartext allowed for LAN services) and `plugin_share_paths.xml`.
-- `drawable/`: 4 vectors — launcher foreground/monochrome, Python icon and share notification icon; `drawable-nodpi/`: 5 illustrations (welcome, empty folder, empty bin, unknown, warning); `mipmap-anydpi-v26/`: 2 adaptive icons; `raw/`: 11 UI sound ogg files.
+- `drawable/`: 4 vectors — launcher foreground/monochrome, Python icon and share notification icon; `drawable-nodpi/`: 6 illustrations (welcome, empty folder, empty bin, unknown, warning, donation QR); `mipmap-anydpi-v26/`: 2 adaptive icons; `raw/`: 11 UI sound ogg files.
 - Output: the source of all copy, colors, themes, icons, illustrations, sounds and XML config.
 
-### `app/src/main/assets/` · 130 files
+### `app/src/main/assets/` · 186 files
 - `textmate/`: 40 language directories and 104 TextMate grammar/language-configuration files (including themes), loaded by the editor for syntax highlighting.
-- `licenses/`: 22 license texts, including pdfium and its dependencies plus R8.
+- `mtsx/`: 52 `.mtsx` grammar files; `preview/`: `preview.css` and `preview.js`.
+- `licenses/`: 24 files, including the pdfium and R8 license trees plus the Aircompressor LICENSE/NOTICE for the GSHZ-bundled Zstd codec.
 - `github_contributors.json` and `github_contributors/avatars/`: the About-page contributor roster and 3 local avatars.
 - Output: runtime-readable grammar definitions and license notices.
 
@@ -145,7 +146,12 @@
 
 ## A0.6 CI build
 
-### `.github/workflows/build.yml` · 5168 B
-- Entry: pushes to main, `v*` tags, pull requests or manual dispatch.
-- Flow: checks out, installs JDK 17, Gradle caching, Rust with three Android targets and cargo-ndk; runs `fetch-pdfium.sh` and `build.sh`; builds and uploads a debug APK for non-tag branches; for non-PR events it restores the keystore from secrets and writes `keystore.properties`, verifies the tag matches `strata.versionName`, then builds both the `release` and `legacy29` variants with four ABIs each for 8 APKs, generates a SHA-256 list and uploads them; tag builds create or update the published release directly, overwriting assets and notes when one already exists and never creating a draft; finally it deletes the signing files.
-- Output: debug and signed release artifacts, checksums and a published release.
+### `.github/scripts/update_contributors.py` · 5017 B
+- Entry: the workflow's "Refresh contributors roster and avatars" step runs it before Gradle.
+- Flow: requests the repository contributors API with `GITHUB_TOKEN`/`GH_TOKEN` (default repo `disbishxb/Strata`), drops bot accounts, sorts by contribution count, fetches profiles and 160 px avatars for up to 100 contributors, retries 403/429/5xx errors, and rewrites `app/src/main/assets/github_contributors.json` plus `github_contributors/avatars/`.
+- Output: refreshed roster assets in the build workspace (not committed); an empty API response keeps the existing assets.
+
+### `.github/workflows/build.yml` · 5309 B
+- Entry: pushes to `main` and `v*` tags (no pull_request or workflow_dispatch triggers); concurrency cancels an in-progress non-tag run for the same ref.
+- Flow: checks out, runs the contributor refresh, tunes Gradle properties, installs JDK 17 with Gradle caching, Rust with the three Android targets plus cargo-ndk, fetches PDFium and builds the native core; non-tag pushes build and upload the debug APK; tag pushes restore `release.jks` and `keystore.properties` from secrets, verify the tag equals `v${strata.versionName}`, run `:app:assembleRelease -Pstrata.splitApks=true`, copy the four APKs (arm64-v8a, armeabi-v7a, x86_64, universal) to `dist/Strata-v{version}-{abi}.apk`, write `SHA256SUMS.md`, upload the release artifact plus mapping, and create or update the GitHub release with title `Strata v...` and notes from `docs/release-notes/{version}/RELEASE_NOTES.md`; signing files are removed at the end in all cases.
+- Output: a debug APK on main pushes; on tags, signed release APKs, a checksum list and a published GitHub release.

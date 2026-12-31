@@ -6,7 +6,7 @@
 
 ## 22.1 Rows, panes and the bottom bar
 
-### `feature/explorer/components/FileRow.kt` · 29280 B
+### `feature/explorer/components/FileRow.kt` · 30508 B
 - Entry: `PaneColumn` renders `FileRow` per item in list mode and `FileTile` in grid mode; the two differ only in layout and share the same parameter set, with the pane supplying the item, selection state and four callbacks.
 - State: `selected` comes from the pane selection; `flashKey`/`flashPulses` drive the blink after a reveal; `showThumbnail` is turned off by the host on remote paths; `hasApkInDir` decides between a real APK icon and a kind icon; `drop: DropLook` and `onDragStart` are injected by the drag layer, and `DropLook.NONE` means the row is not a drop target.
 - Flow: presses are collected through a `MutableInteractionSource` (rows scale to 0.96, tiles to 0.95); tap, long-press and drag are all handled by `fileGestures`, which also exposes accessibility `onClick`/`onLongClick`; `rememberFlash` blinks at 200/280 ms per pulse for `flashDurationMs`; the `Leading` icon degrades through "selection check → thumbnail → APK icon → STGX grammar icon → kind palette", and an STGX hit switches to its palette and custom icon.
@@ -18,7 +18,7 @@
 - Flow: reads `LazyListState.layoutInfo` or `LazyGridState.layoutInfo`, shows a vertical track and thumb only when the item count exceeds the visible count, and maps a drag on the right edge to `scrollToItem`; the `enabled` flag prevents dragging while loading.
 - Output: a draggable vertical scrollbar with no internal state of its own.
 
-### `feature/explorer/components/PaneColumn.kt` · 34137 B
+### `feature/explorer/components/PaneColumn.kt` · 33859 B
 - Update: global loads (including app-initiated/startup navigations) reveal the path-card spinner, morphing indicator, veil and pane-top linear bar together after the 0.5-second threshold; bookmark opens are immediate. The pane list and grid also show draggable vertical scrollbars only when content overflows, disabled while the pane is loading.
 - Update: when a pane blocks after one second, the gray/white veil covers the whole pane including the path card surroundings, the path card is redrawn above the veil and shows its circular loading indicator again for non-initial loads; drag and drop spots are removed.
 - Entry: `ExplorerScreen` calls it once per visible pane, passing the `PaneState`, the filtered `visible` list, the active flag, the root path and `onActivate`/`onUp`/`onOpen`/`onToggleSelect`/`onItemMenu`/`onJumpTo`/`onRefresh`.
@@ -27,7 +27,7 @@
 - Smoothness: list and grid items no longer attach `animateItem`, dropping placement/fade layout animations to cut per-item animation cost during fast scrolling; drag, flash and reveal logic is unchanged.
 - Grid and empty state: `FolderGrid` reproduces the same flash, scroll and drag logic on a `LazyVerticalGrid(GridCells.Adaptive(92.dp))`, with a square `ParentTile` for the parent entry; `EmptyFolder` shows an `ExpressiveEmptyState` for the restricted `Android/data` case with this app's own folders as tappable entries, and separate art and tones for errors and genuinely empty folders.
 
-### `feature/explorer/components/ExplorerBottomBar.kt` · 19956 B
+### `feature/explorer/components/ExplorerBottomBar.kt` · 20085 B
 - Entry: the `bottomBar` of `ExplorerScreen`, receiving the selection count, back/forward availability, clipboard count and move flag, the pane mode and whether the active pane is the middle one, remote/project/vault/trash markers, and both the `browse` and `selection` `Zoned<Action>` layouts; callbacks are grouped into `BottomBarActions`.
 - Flow: inside a `FlexibleBottomAppBar`, an `AnimatedContent` slides between browse and selection mode on `selectionCount > 0`; the whole bar also catches an upward drag and opens bookmarks once the accumulated distance passes 48 dp.
 - Browse mode: buttons follow `browse.zones[0]`; the paste button is badged and only appears with a non-empty clipboard, the new-file button opens an `ExpressiveMenu`, and the rest are filtered by `available(context)`; `zones[1]` goes into the "more" menu together with clear-clipboard and customize-toolbar.
@@ -40,7 +40,7 @@
 
 ## 22.2 Menus, dialogs and overlays
 
-### `feature/explorer/components/ItemActionSheet.kt` · 15318 B
+### `feature/explorer/components/ItemActionSheet.kt` · 15553 B
 - Entry: opened by `ExplorerScreen` as `Dialog.ItemSheet` after a long-press, with the item, an `ItemActions`, `smaliFolder` and a `Zoned<SheetAction>` layout.
 - Flow: item properties are first folded into a `SheetContext` (file, local, editable, extractable, APK, JAR, smali folder, symlink, vault) and used with `available` to filter both layout segments; each `SheetAction` maps to a `SheetEntry` (icon, label, callback), encrypted files turn encrypt into decrypt, and non-local items skip the thumbnail.
 - Output: the `ModalBottomSheet` holds a header (icon or thumbnail, name, kind, size, date, optional customize button), a row of primary actions, four-column groups by `SheetGroup`, and a fixed delete button at the bottom; every tap only calls `ItemActions`, which `ExplorerScreen` forwards to the view model or an opener.
@@ -51,7 +51,7 @@
 - Delete: `DeleteDialog` is an `ExpressiveDialog`; ticking "move to recycle bin" switches to the bin illustration and primary tone, unticking swaps in a permanent-delete illustration, error tone and an extra warning, and `onConfirm(toRecycleBin)` reports the final choice.
 - Sort: `SortSheet` is a bottom sheet with the four `SortBy` chips, ascending/descending, folders-first and show-hidden; when `thisFolderOnly` is not null it appends a "this folder only" switch with an explanatory line, and `onChange` returns the new `SortOrder` directly.
 
-### `feature/explorer/components/ToolDialogs.kt` · 34807 B
+### `feature/explorer/components/ToolDialogs.kt` · 34815 B
 - Entry: the tool dialogs for compressing, extraction and decryption passwords, encrypting, creating links, splitting and merging, plus the shared `PasswordField`.
 - Flow: `CreateArchiveDialog` keeps format, level, password, name encryption, per-item compression and split mode as local state, disabling unsupported options per `ArchiveFormat` and explaining why; on confirm it parses the split text into bytes, appends the format's extension and emits `ArchiveOptions` with `independent`.
 - Validation: `SplitDialog` predicts the part count with `FileSplitter.parseSize`, `partCount` and `partNames` and previews the first and last names, turning any problem into one error line and a disabled confirm; `MergeDialog` sorts by `NaturalOrder` with moving up/down, offers "join pages" versus "join bytes" when everything is PDF and rewrites the suggested name accordingly, then avoids existing names through `FsUtil.uniqueName`, flagging a name that equals a part or is already taken.
@@ -77,7 +77,7 @@
 - Flow: sections come from `Bookmarks.groups`/`inGroup`, headers appear only with more than one group (the default group has no rename or delete menu); a row tap opens the bookmark, its overflow menu offers edit, move up/down (hidden at the ends) and delete; an empty list shows an `ExpressiveEmptyState`, a folder-plus icon button (no text) opens the system `ACTION_OPEN_DOCUMENT_TREE` picker to add a tree bookmark, and the text button adds the current folder. A tree bookmark row shows its supporting path in red plus the re-authorization hint when `BookmarkTrees.isAuthorized` is false, and tapping it requests the tree picker (`onReauthorize`) instead of opening.
 - Output: editing uses `BookmarkEditDialog` (name, path, group, with existing groups as `FlowRow` chips), while deletion and group rename reuse `ConfirmDialog` and `InputDialog`; results return through `onUpdate`/`onMove`/`onDelete`/`onRenameGroup`/`onDeleteGroup` to the view model for persistence.
 
-### `feature/explorer/components/TaskOverlay.kt` · 3373 B
+### `feature/explorer/components/TaskOverlay.kt` · 3366 B
 - Entry: rendered by `ExplorerScreen`, the recycle bin, apps and archive pages while a task state is present, with a `TaskState` (title, detail, fraction, indeterminate).
 - Flow: an `AlertDialog` that can neither be dismissed nor confirmed, titled with the task name, with a single-line elided detail and a `LinearWavyProgressIndicator` — looping when indeterminate, otherwise driven by `fraction`.
 - Output: a read-only progress overlay; starting, finishing and closing a task belong to the view model that owns `TaskState`, and the host page separately decides whether to keep the screen on.

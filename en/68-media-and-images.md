@@ -1,6 +1,6 @@
 # 68 · Media, Images and NinePatch
 
-> Scope: all of `core/media/`, `core/image/`, `core/ninepatch/`, `feature/media/`, `feature/ninepatch/`.
+> Scope: all of `core/media/`, `core/image/`, `core/ninepatch/`, `feature/media/`, `feature/ffmpeg/`, `feature/chm/`, `feature/ninepatch/`.
 > Open policy and screen assembly are in `10`, file-row icons in `22`, APK and split reading in `40`, the file-access abstraction in `30`.
 > Meta-rule: after changing source, update the byte sizes in this volume (`stat -c '%s %n' <path>`).
 
@@ -48,13 +48,14 @@
 - Flow: an IO thread builds the sibling image list, and a `HorizontalPager` starts at the current index with one preloaded neighbour. Each page resolves a local file through `MediaFiles.readable`; `BitmapFactory` reads bounds only for the size, and `ImageZoom.drawsDirectly` decides between decoding the full bitmap into a self-drawn `PixelPainter` and handing the file to `ZoomableAsyncImage`. `ViewerZoom` implements both `DynamicZoomSpec` and the double-click listener, toggling between base scale and 2.5×; unsettled pages reset zoom with `snap`; a tap toggles the top and bottom overlays, which show name, `n / total`, resolution and the current percentage plus share, open-with and info buttons.
 - Output: a full-screen black pager; above 3× zoom `PixelPainter` turns filtering off to keep pixels crisp; the info dialog lists resolution, size, modified time and path; sharing goes through `IntentUtils`.
 
-### `feature/media/VideoPlayerScreen.kt` · 9823 B
+### `feature/media/VideoPlayerScreen.kt` · 11475 B
 - Entry: `Opener.VIDEO_PLAYER` pushes `Route.Video(item)` and `VideoPlayerViewModel` is created with the page.
 - Flow: `open` builds the sibling video list on first open or path change, maps each file to a `MediaItem` (Uri pointing at the readable copy), builds an `ExoPlayer`, calls `setMediaItems` at the current item, prepares and plays; `onMediaItemTransition` updates the title. The UI is media3's Compose `Player`, with back, title, speed, repeat and a fill/fit toggle in the top bar.
 - Flow: tapping the picture toggles the controls, which auto-hide after 3.5 s of playback and switch to immersive mode; `ON_STOP` pauses and `onCleared` releases the player.
+- Flow: while playing it posts an ongoing `MediaNotification` with the title and playback text, and clears it on pause, end and dispose; posting is skipped until notification permission is granted.
 - Output: a video page with its own playlist; `LightSystemBarIcons` forces light system-bar icons and restores them on exit.
 
-### `feature/media/MusicPlayerSheet.kt` · 8923 B
+### `feature/media/MusicPlayerSheet.kt` · 9572 B
 - Entry: `Opener.MUSIC_PLAYER` does not push a route; `AppShell` opens the `OpenDialog.Music(item)` bottom sheet instead.
 - Flow: `rememberMediaController` connects to `PlaybackService` with a `SessionToken` and releases on dispose; once the controller exists and the current `mediaId` is not this file, it builds the sibling audio list, maps it to `MediaItem`s, calls `setMediaItems` at the current index and plays; a `Player.Listener` follows `onMediaMetadataChanged` to update the title and embedded artwork (decoded from `artworkData`).
 - Output: a control panel sharing the session with out-of-app playback — artwork, title, artist/album, progress and times, shuffle/previous/play/next/repeat, speed, and Stop (`stop`, `clearMediaItems`, then dismiss).
@@ -74,7 +75,44 @@
 - Flow: `MediaFiles.readable` gives a local path, and one IO task runs `FontInfoReader.read` for the metadata and builds `FontFamily(Font(local))` to load the font. A top card lists family, style, format (with the count for collections), glyph count, version, designer and copyright; below it an editable sample is rendered at 12/16/20/28/36/48/64 sp, and Latin upper/lower case, digits and punctuation, and Persian letters follow to show coverage.
 - Output: font metadata plus a live type specimen; a parse or load failure replaces the page with the error text and falls back to the file name in the title.
 
-## 68.3 PNG and NinePatch
+## 68.3 FFmpeg, CHM and media notifications
+
+### `core/media/FfmpegCommands.kt` · 13096 B
+- Entry: `FfmpegScreen` builds an `FfmpegRequest` and calls `outputExtension`, `imageSequence` and `arguments`; custom command text is split by `tokenize`.
+- Flow: `FfmpegFormat` covers video, audio, image and subtitle outputs plus `KEEP`; `arguments` maps the format, stream copy, resolution, quality, speed, rotate/flip, crop, fps, audio extraction, mute, audio bitrate/channels/volume, trim start/end/duration, concatenation list and custom arguments to FFmpeg argv. Audio-only or image inputs adjust the generated flags (video filters are omitted for audio, images produce a single output), and the request keeps `audioOnlyInput` / `imageInput` for that decision.
+- Output: an argument list, output extension and image-sequence flag; failures to tokenize are reported as command errors.
+
+### `core/media/FfmpegEngine.kt` · 3116 B
+- Entry: `FfmpegViewModel` calls `supported`, `execute`, `cancelCurrent`, `probe` and `describe`.
+- Flow: only `arm64-v8a` and `x86_64` are accepted, keeping FFmpegKit class loading behind the ABI check; `execute` cancels the previous session, runs FFmpegKit asynchronously with statistics and routes success/output text to the callback; `probe` runs FFprobeKit; `describe` formats format, duration, bitrate, size, tags and per-stream details.
+- Output: completion callbacks and media-info text; unsupported ABIs fail cleanly without loading the native library.
+
+### `feature/ffmpeg/FfmpegScreen.kt` · 21958 B
+- Entry: `AppShell` maps `Route.Ffmpeg(paths)` here; system back is handled by `BackHandler(onBack)` and returns directly.
+- Flow: the screen exposes format, stream copy, resolution, quality, speed, rotate/flip, crop, fps, mute, audio bitrate/channels/volume, trimming, audio extraction, merging, output name and custom arguments, hiding or disabling options that do not apply to audio-only or image inputs; it shows the staged input list, probe info, progress, output path and FFmpeg's last output, and offers run and cancel.
+- Output: a scrollable tool form; it only edits local request state and delegates probe/run/cancel to the view model, showing messages through a snackbar.
+
+### `feature/ffmpeg/FfmpegViewModel.kt` · 7362 B
+- Entry: created by `FfmpegScreen`; `load(paths)` stages the selected files.
+- Flow: inputs are made readable through `MediaFiles.readable` using local, root or Shizuku access and copied under `cache/ffmpeg-inputs`; audio-only and image-only input flags are derived once. `run` computes the target name and extension, writes a concat list when merging, chooses the source directory or Downloads as destination, keeps the first image of a sequence, calls `FfmpegEngine.execute` and records the output or a localized error; `cancel` and `onCleared` cancel the engine.
+- Output: `FfmpegUiState` with loading, inputs, running, output, info, message and progress fields; temporary concat files are deleted after completion.
+
+### `feature/chm/ChmReaderScreen.kt` · 13146 B
+- Entry: `Opener.CHM_READER` pushes `Route.Chm(path)`; `AppShell` passes the path, root-enabled flag and back callback.
+- Flow: the reader opens a modal drawer listing the flattened topic tree (indented by depth) and shows a WebView for the home page or first topic. Requests to `https://chm.local/` are intercepted and served from `ChmReaderViewModel` with extension-based MIME types and the CHM encoding for text, CSS, JS and XML; missing objects return 404, and links to other hosts are opened with `ACTION_VIEW`.
+- Output: a read-only CHM browser with a table of contents; WebView file and content access are disabled.
+
+### `feature/chm/ChmReaderViewModel.kt` · 5033 B
+- Entry: `ChmReaderScreen` calls `load(path, rootEnabled)` and `read(requestPath)` while serving intercepted requests.
+- Flow: `ChmFile` from `org.jchmlib` is opened on IO, staging unreadable files through root, Shizuku or `FileAccess` into `cache/chm-reader`; the topics tree is flattened (up to 5000 entries) and objects are resolved and read under a lock.
+- Output: `ChmUiState` (title, home path, encoding, topics) and object bytes; the book is closed in `onCleared`.
+
+### `feature/media/MediaNotification.kt` · 2509 B
+- Entry: `VideoPlayerScreen` shows it while a local video plays and clears it on pause, end or dispose.
+- Flow: creates the low-importance `strata_media` channel, checks `POST_NOTIFICATIONS` on Android 13+, posts an ongoing transport-category notification with the video title and playback text, and opens `MainActivity` with single-top flags when tapped.
+- Output: update/clear notifications only; it holds no playback state.
+
+## 68.4 PNG and NinePatch
 
 ### `core/image/PngChunks.kt` · 4397 B
 - Entry: the NinePatch editor reads through it and writes back through it.
@@ -99,5 +137,5 @@
 - Flow: edits go through `edit`, which refills the default padding from the stretch ranges when padding is no longer explicit and tracks `dirty` by structural comparison; `save` encodes in the current form — the source form writes the bordered pixels, the compiled form writes the borderless pixels plus `npTc`/`npLb` — and saving as the other form produces a unique `.source.9.png`/`.compiled.9.png` sibling through the same `FileAccess`.
 - Output: `NinePatchUiState` drives the screen; a successful save clears the dirty flag and posts a message, a failure only posts a message and keeps the edits.
 
-## 68.4 Cross-volume note
+## 68.5 Cross-volume note
 The readable copies from `MediaFiles` also serve file rows, sharing and search (`22`, `30`); `ApkIcons`/`BundleIconLoader` only draw icons, while APK and split recognition live in `45`; viewers are dispatched by `Opener` in `10`.

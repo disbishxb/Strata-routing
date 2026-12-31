@@ -1,6 +1,6 @@
 # 68 · 媒体、图像与 NinePatch
 
-> 范围：`core/media/`、`core/image/`、`core/ninepatch/`、`feature/media/`、`feature/ninepatch/` 全部文件。
+> 范围：`core/media/`、`core/image/`、`core/ninepatch/`、`feature/media/`、`feature/ffmpeg/`、`feature/chm/`、`feature/ninepatch/` 全部文件。
 > 打开策略与页面装配见 `10`，文件行图标见 `22`，APK 与分卷读取见 `40`，文件访问抽象见 `30`。
 > 元规则：改源码后同步本册字节数（`stat -c '%s %n' <path>`）。
 
@@ -48,13 +48,14 @@
 - 流程：先用 IO 线程算同目录图片列表，`HorizontalPager` 以当前下标为初始页并预取相邻一页；每页经 `MediaFiles.readable` 取本地文件，`BitmapFactory` 只读边界拿宽高，再按 `ImageZoom.drawsDirectly` 决定直接解码成 `PixelPainter` 自绘还是交给 `ZoomableAsyncImage`；`ViewerZoom` 同时实现 `DynamicZoomSpec` 与双击监听，双击在底图比例与放大 2.5 倍间切换；未停稳页用 `snap` 重置缩放；点按切换上下浮层，浮层显示文件名、`n / 总数`、分辨率与当前百分比，底部是分享、打开方式、信息。
 - 产出：全屏黑底翻页查看器；缩放超过 3 倍时 `PixelPainter` 关闭过滤质量保证像素清晰；信息对话框给分辨率、大小、修改时间与路径；分享走 `IntentUtils`。
 
-### `feature/media/VideoPlayerScreen.kt` · 9823 B
+### `feature/media/VideoPlayerScreen.kt` · 11475 B
 - 入口：`Opener.VIDEO_PLAYER` 压入 `Route.Video(item)`，`VideoPlayerViewModel` 随页面创建。
 - 流程：`open` 在首次或路径变化时取同目录视频列表，把每个文件映射成 `MediaItem`（Uri 指向可读副本），构建 `ExoPlayer`、`setMediaItems` 定位当前项、`prepare` 后自动播放；`onMediaItemTransition` 同步标题；界面用 media3 的 Compose `Player`，顶栏是返回、标题、倍速、循环与“铺满/适应”切换。
 - 流程：点画面切换控件，播放中控件 3.5 秒后自动隐藏并进入沉浸模式；`ON_STOP` 暂停，`onCleared` 释放播放器。
+- 流程：播放期间发出带标题和播放状态的常驻 `MediaNotification`，暂停、播完与销毁时清除；未授予通知权限时不发通知。
 - 产出：自带播放列表的视频页；`LightSystemBarIcons` 强制浅色系统栏图标，离开时恢复。
 
-### `feature/media/MusicPlayerSheet.kt` · 8923 B
+### `feature/media/MusicPlayerSheet.kt` · 9572 B
 - 入口：`Opener.MUSIC_PLAYER` 不压路由，而是让 `AppShell` 打开 `OpenDialog.Music(item)` 底部弹层。
 - 流程：`rememberMediaController` 用 `SessionToken` 连到 `PlaybackService`，销毁时释放；控制器就绪且当前 `mediaId` 不是本条时，取同目录音频列表、映射成 `MediaItem`、`setMediaItems` 定位并 `play`；监听 `onMediaMetadataChanged` 更新标题与内嵌封面（`artworkData` 解码成位图）。
 - 产出：与应用外播放共用同一会话的面板——封面、标题、艺术家/专辑、进度与时间、随机/上一首/播放/下一首/循环、倍速，以及“停止”（`stop` 并 `clearMediaItems` 后关闭）。
@@ -74,7 +75,44 @@
 - 流程：经 `MediaFiles.readable` 取本地路径，同一 IO 任务里 `FontInfoReader.read` 解析元数据并构造 `FontFamily(Font(local))` 直接加载字体；顶部卡列 family、样式、格式（集合时带数量）、字形数、版本、设计者与版权，下面可编辑示例文本，按 12/16/20/28/36/48/64 sp 七档预览，末尾用拉丁大小写、数字符号与波斯字母展示覆盖范围。
 - 产出：字体信息加实时排样预览；解析或加载失败时整页显示错误文案，标题回退到文件名。
 
-## 68.3 PNG 与 NinePatch
+## 68.3 FFmpeg、CHM 与媒体通知
+
+### `core/media/FfmpegCommands.kt` · 13096 B
+- 入口：`FfmpegScreen` 构造 `FfmpegRequest` 并调用 `outputExtension`、`imageSequence` 和 `arguments`；自定义命令文本由 `tokenize` 拆分。
+- 流程：`FfmpegFormat` 覆盖视频、音频、图片与字幕输出以及 `KEEP`；`arguments` 把格式、流复制、分辨率、质量、倍速、旋转/翻转、裁剪、fps、抽音频、静音、音频码率/声道/音量、起止时间与时长、拼接列表和自定义参数映射成 FFmpeg argv。纯音频或图片输入会调整生成的参数（音频省略视频滤镜，图片输出单张），请求里的 `audioOnlyInput` / `imageInput` 用于该判断。
+- 产出：参数列表、输出扩展名与图片序列标记；分词失败按命令错误报告。
+
+### `core/media/FfmpegEngine.kt` · 3116 B
+- 入口：`FfmpegViewModel` 调用 `supported`、`execute`、`cancelCurrent`、`probe` 与 `describe`。
+- 流程：只接受 `arm64-v8a` 与 `x86_64`，把 FFmpegKit 类加载放在 ABI 判断之后；`execute` 先取消上一个会话，再异步执行并带回统计回调与结果文本；`probe` 用 FFprobeKit；`describe` 整理格式、时长、码率、大小、标签与各流信息。
+- 产出：完成回调与媒体信息文本；不支持的 ABI 直接失败，不加载原生库。
+
+### `feature/ffmpeg/FfmpegScreen.kt` · 21958 B
+- 入口：`AppShell` 把 `Route.Ffmpeg(paths)` 映射到这里；系统返回由 `BackHandler(onBack)` 直接退出。
+- 流程：界面提供格式、流复制、分辨率、质量、倍速、旋转/翻转、裁剪、fps、静音、音频码率/声道/音量、裁剪时段、抽音频、拼接、输出名与自定义参数，对纯音频或图片输入隐藏或禁用无关选项；同时显示已暂存输入列表、探测信息、进度、输出路径与 FFmpeg 最后输出，并提供运行与取消。
+- 产出：可滚动的工具表单；只维护本地请求状态并把探测/运行/取消交给视图模型，消息用 snackbar 显示。
+
+### `feature/ffmpeg/FfmpegViewModel.kt` · 7362 B
+- 入口：由 `FfmpegScreen` 创建；`load(paths)` 暂存所选文件。
+- 流程：输入经 `MediaFiles.readable` 以本地、root 或 Shizuku 访问复制到 `cache/ffmpeg-inputs`，并记录纯音频/图片标记。`run` 计算目标名和扩展名，拼接时写 concat 列表，优先写到源目录否则 Downloads，图片序列取首张，调用 `FfmpegEngine.execute` 并记录输出或本地化错误；`cancel` 与 `onCleared` 取消引擎。
+- 产出：包含加载、输入、运行、输出、信息、消息与进度的 `FfmpegUiState`；完成后删除临时 concat 文件。
+
+### `feature/chm/ChmReaderScreen.kt` · 13146 B
+- 入口：`Opener.CHM_READER` 压入 `Route.Chm(path)`；`AppShell` 传入路径、root 开关与返回回调。
+- 流程：阅读器用侧抽屉列出扁平化的目录树（按深度缩进），WebView 显示首页或首个主题。发往 `https://chm.local/` 的请求被拦截并由 `ChmReaderViewModel` 提供字节，按扩展名给出 MIME，文本、CSS、JS、XML 使用 CHM 编码；不存在的对象返回 404，站外链接用 `ACTION_VIEW` 打开。
+- 产出：带目录的只读 CHM 浏览器；WebView 关闭文件与内容访问。
+
+### `feature/chm/ChmReaderViewModel.kt` · 5033 B
+- 入口：`ChmReaderScreen` 调用 `load(path, rootEnabled)`，提供拦截请求时调用 `read(requestPath)`。
+- 流程：在 IO 上打开 `org.jchmlib` 的 `ChmFile`，不可读文件先经 root、Shizuku 或 `FileAccess` 暂存到 `cache/chm-reader`；目录树展开（上限 5000 条），对象解析与读取加锁进行。
+- 产出：`ChmUiState`（标题、主页路径、编码、目录）与对象字节；`onCleared` 关闭书本。
+
+### `feature/media/MediaNotification.kt` · 2509 B
+- 入口：`VideoPlayerScreen` 在本地视频播放时显示，暂停、播完或销毁时清除。
+- 流程：创建低优先级的 `strata_media` 通知渠道，Android 13+ 检查 `POST_NOTIFICATIONS`，发出带视频标题与播放状态的常驻 transport 类通知，点击时以 singleTop 标记打开 `MainActivity`。
+- 产出：只负责更新/清除通知，不保存播放状态。
+
+## 68.4 PNG 与 NinePatch
 
 ### `core/image/PngChunks.kt` · 4397 B
 - 入口：NinePatch 编辑器的读取与保存都经它拆包和封装。
@@ -99,5 +137,5 @@
 - 流程：编辑统一走 `edit`——若内边距不再显式设置，就按拉伸区间回填默认内边距，并用结构比较维护 `dirty`；`save` 按当前形式编码，源图写加框像素，已编译写去框像素加 `npTc`/`npLb`，另存时生成 `.source.9.png`/`.compiled.9.png` 唯一边名并写回同一 `FileAccess`。
 - 产出：`NinePatchUiState` 驱动界面；保存成功清脏标记并发消息，失败只发消息，不丢改动。
 
-## 68.4 跨册说明
+## 68.5 跨册说明
 `MediaFiles` 的可读副本同时服务文件行、分享与搜索（`22`、`30`）；`ApkIcons`/`BundleIconLoader` 只管图标，APK 与分卷识别在 `45`；查看器由 `10` 的 `Opener` 分发。

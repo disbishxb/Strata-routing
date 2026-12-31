@@ -1,12 +1,12 @@
 # 50 · 设置
 
-> 范围：`feature/settings/` 全部 10 个文件。
+> 范围：`feature/settings/` 下的 15 个设置文件（`ApiPage.kt` 见 `95`）。
 > 设置的读写实现见 `52`，设置模型与 `Zoned`/`ActionLayout` 见 `15`，主题生成见 `10.3`，抽屉本体见 `10.2`，保险库实现见 `90`。
 > 元规则：改源码后同步本册字节数（`stat -c '%s %n' <path>`）。
 
 ## 50.1 设置首页与页面分发
 
-### `feature/settings/SettingsScreen.kt` · 27805 B
+### `feature/settings/SettingsScreen.kt` · 27886 B
 - 入口：`AppShell.Screen()` 在 `Route.Settings` 与 `Route.Customize(tab)` 时调用，参数带首屏设置、`SettingsRepository`、root 状态、当前活动目录、返回与打开保险库回调；定制路由另传 `startPage`/`startTab`，直接落到工具栏页的对应标签。
 - 流程：`rememberSaveable` 持有当前页，两个 `AnimatedVisibility` 在首页与子页之间淡入淡出；直接进入时返回键交回外层，否则先清空当前页；一个 `when` 把 `SettingsPage` 枚举（20 项，各带标题、图标与 `Tint.PRIMARY`/`SECONDARY`/`TERTIARY`/`NEUTRAL` 色调）映射到具体页面，并注入 `SettingsActions`、起始标签页、回收站、保险库与 root 回调。
 - 流程：首页搜索框非空时列出命中页（同时滤掉插件用 `isSettingsPageHidden` 隐藏的页），为空时先放 `SupportCard` 再按 `settings_home_look`、`settings_home_files`、`settings_home_system` 三组列入口；每行摘要由 `summary()` 按设置拼成，如主题 + 种子 + 文字比例、视图 + 密度、底栏与快捷按钮数、左右窗格起始位置。
@@ -39,7 +39,7 @@
 - 流程：从 `assets/github_contributors.json` 读取贡献者（login/name/profileUrl/本地头像路径/贡献次数），打乱后交给 `ContributorWallCanvas`；标题旁显示人数徽章；点击头像弹 `ExpressiveDialog`，展示大头像、@login 与贡献次数，确认按钮用系统意图打开 GitHub 主页。
 - 产出：关于页底部的贡献者区；无数据时整段隐藏。
 
-### `feature/settings/SettingsPages.kt` · 59882 B
+### `feature/settings/SettingsPages.kt` · 60009 B
 - 入口：`SettingsScreen` 的 `when` 逐页分发；每页接收设置快照、`SettingsActions` 与返回回调，只做取值与呈现，副标题与分组标题都取自资源。
 - 流程：列表页顶部复用 `ThemePreview`，布局组设 `ViewMode`、`UiDensity`（走 `setUiDensity`）与文件名换行，文件组管隐藏文件、扩展名、文件夹优先、`SortBy` 与降序，其后是缩略图/APK 图标组与日期、大小、`DateStyle`、`SizeUnits`、24 小时制组；行为页给启动位置入口（跳 `StartLocationPage`）、窗格模式步进卡、双击返回退出、点图标即选中与任务期间常亮。
 - 流程：操作页设 `ConflictChoice`（ASK/KEEP_BOTH/OVERWRITE/SKIP，对话框里带 `photo (1).jpg` 式示例）、保留修改时间、默认进回收站、自动清理天数（0 为从不）、打开回收站链接，以及备份开关与时间戳；阅读器只设 `ReaderTheme`、阅读常亮，并把“忘记阅读位置”做成一次性动作，触发后原地换成已完成的说明；编辑器主题从 `assets/textmate/themes.json` 解析且首项为跟随应用，清单只在进页时读一次、解析失败就退化为只有跟随应用，字号滑杆外还有行号、固定行号、当前行、括号、缩进参考与空白符，输入组管 `EditorPrefs.TAB_WIDTHS`、自动缩进、自动闭合、换行与符号栏，滚动组管粘性滚动、双指缩放、光标动画与常亮，字号与 Tab 宽度都按整数提交。
@@ -87,7 +87,7 @@
 ### `feature/settings/StartLocationPage.kt` · 8911 B
 - 入口：行为页的“起始位置”链接进入，参数带当前活动目录。
 - 流程：左右窗格各一组，点开后在 `StartFolder.HOME`/`LAST`/`CUSTOM` 之间选择，选自定义时弹单行对话框填路径，可一键填入当前活动目录，选定即写回、没有独立的保存按钮；`applyPane` 分别写 `leftStart`/`leftPath` 与 `rightStart`/`rightPath`，路径留空时按自定义项显示。
-- 流程（窗格模式）：原先的双窗格开关改成 `SettingsGroupScope.stepper` 行——模式名在尾侧、下方叠着上下箭头，点击整行或箭头即经 `SettingsActions.paneMode` 在 SINGLE/DUAL/TRIPLE 间切换，值写进 DataStore 的 `pane_mode`，文件浏览器从设置流里取到新模式。
+- 流程（窗格模式）：窗格模式是 `SettingsGroupScope.stepper` 行——模式名在尾侧、下方叠着上下箭头，点击整行或箭头即经 `SettingsActions.paneMode` 在 SINGLE/DUAL/TRIPLE 间切换，值写进 DataStore 的 `pane_mode`，文件浏览器从设置流里取到新模式。
 - 产出：`describeStart` 把单窗格设置还原成文字摘要，未单独设置时回落到全局起始位置，路径过长时摘要省略显示，行为页与设置首页共用这段摘要。
 
 ## 50.5 组件
@@ -99,4 +99,4 @@
 - 产出：`SettingIcon` 用 `MaterialShapes.Cookie9Sided` 形状加色调容器，`Tint` 五档映射到主题容器色；`SettingNote` 提供脚注式说明；各页只描述自己的内容，骨架、图标底、分段形状与色调都由本文件统一，分组标题用 `titleSmall` 并带标题语义，动作区与 snackbar 都可选，组内条目按顺序取分段形状，`item` 是唯一的底层入口。
 
 ## 50.6 说明
-本册页面只负责把设置项映射到 `SettingsActions`，真正的读写、默认值与迁移在 `52` 的 `SettingsRepository`；`SettingsPage` 与 `ToolbarTab` 是页面分发的唯一依据，接入新页面时要在枚举、首页分组、搜索条目与 `when` 中同时登记。外观类页面只写偏好，主题计算与生效在 `10.3`；工具栏与抽屉盒共用 `ZoneEditor` 与 `Zoned` 分区模型，模型定义与编解码在 `15`；本册不重复枚举定义与存储细节。
+本册页面只负责把设置项映射到 `SettingsActions`，真正的读写、默认值与迁移在 `52` 的 `SettingsRepository`；`SettingsPage` 与 `ToolbarTab` 是页面分发的唯一依据，接入新页面时要在枚举、首页分组、搜索条目与 `when` 中同时登记。外观类页面只写偏好，主题计算与生效在 `10.3`；工具栏与抽屉盒共用 `ZoneEditor` 与 `Zoned` 分区模型，模型定义与编解码在 `15`；文件 API 页（`ApiPage.kt`，含应用策略搜索与厂商后台弹窗权限行）在 `95` 说明；本册不重复枚举定义与存储细节。

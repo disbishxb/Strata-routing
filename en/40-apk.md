@@ -133,20 +133,21 @@
 
 ## 40.5 APK UI
 
-### `feature/apk/ApkDialog.kt` · 29933 B
+### `feature/apk/ApkDialog.kt` · 30484 B
 - Entry: `AppShell` shows `ApkDialog(path, policy, actions)` on `OpenDialog.Apk`; `policy` is composed from root mode, install-with-root and verify-before-install, and `ApkDialogActions` callbacks all take (readable path, original path).
 - Flow: `LaunchedEffect(path)` loads and `LifecycleResumeEffect` refreshes the installed app on return; the body lists package, version, size, SDK, signature, protection, the installed version and jumpable paths.
 - Flow: the "functions" menu offers clone, sign, app info, DEX tools and icon extraction, plus launch/info/uninstall once installed; the main button switches between install, update and reinstall by `VersionRelation`; results go to `InstallResultDialog`, which offers a downgrade retry when `viaRoot`.
-- Output: `CloneApkDialog` (suggesting `package.clone` and picking the picture through `rememberStrataPicker`) and `BuildDialog`; a long press on the icon saves it as PNG.
+- Output: `CloneApkDialog` (suggesting `package.clone` and picking the picture through `rememberStrataPicker`) and `BuildDialog`; tapping or long-pressing the icon opens a PNG / WEBP / ZIP export menu, and the functions menu's icon extraction saves PNG by default.
 
-### `core/apk/ApkIconExtractor.kt` · 2325 B
+### `core/apk/ApkIconExtractor.kt` · 3512 B
 - Entry: called first by `ApkDialogViewModel.loadIcon`, falling back to system `loadIcon` only on failure.
 - Flow: reads the `applicationInfo.icon` resource id through `PackageManager.getPackageArchiveInfo`, resolves each configuration's file path for that resource with `ArscDocument` over the APK's `resources.arsc`, filters png/webp/jpg files, sorts by density (xxxhdpi down to ldpi), and reads and decodes them from the zip.
-- Output: the original bitmap packaged in the APK (without system rounding/masking), used for the dialog display and for exporting PNG through "Extract icon".
+- Output: the original bitmap packaged in the APK (without system rounding/masking), used for the dialog display and for PNG/WEBP export; `writeIconZip` packs every original icon image (all densities) from the APK into a ZIP, falling back to a PNG bitmap when none are found.
 
-### `feature/apk/ApkDialogViewModel.kt` · 15394 B
+### `feature/apk/ApkDialogViewModel.kt` · 16349 B
 - Entry: `ApkDialog` and `SplitInstallDialog` share its `ApkDialogState` and `InstallPhase`.
 - Flow: `load` checks readability first and, when unreadable, materialises through `RootManager.access()` (falling back to `ShizukuManager.access()`)/`LocalFileAccess` into `cache/apk_view`, cleaning up in `onCleared`; manifest and icon load together (the icon first comes from `ApkIconExtractor.rawIcon` reading the original bitmap inside the APK, falling back to system `loadIcon`), verification goes to `async(Default)` and protection detection runs on IO.
+- Flow: `extractIcon` writes PNG or WEBP (lossless WEBP on Android 11+) beside the APK, falling back to Downloads when the folder is not writable, using a unique sibling name; the ZIP option calls `ApkIconExtractor.writeIconZip` and falls back to a PNG bitmap if the archive contains no icon images.
 - Flow: `install` verifies first when `verifyFirst` is set and the call is not forced, moving to `NeedsSignature` on failure; `runInstall` renames `.apk.1` copies, hands over to the third-party installer when active, and otherwise resolves a backend through `probe()` + `policyOf`.
 - Flow: `cloneAndInstall` drives `runBuild` through seven steps (read, rename, rebase, icon, write, sign, verify), installs from `cache/clones` and keeps a `<name>-clone.apk`.
 

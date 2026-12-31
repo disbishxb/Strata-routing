@@ -73,7 +73,7 @@
 - Flow: the directory walk dedupes with `visited`, caps at 300000 entries, reports progress every 512 and records unreadable folders in `skipped`; selection mode additionally handles split volumes (merged only when `.001` onward is contiguous) and expands archives; `renderTo` writes the header and folds the rows back into a tree.
 - Output: `FileListExport(rows, skipped, notes, sourceRoot)`; `preview` truncates at 400 rows and `renderCsvTo` emits `path,is_directory,size,modified`, escaping quotes and commas.
 
-### `feature/export/ExportListDialog.kt` · 16838 B
+### `feature/export/ExportListDialog.kt` · 16831 B
 - Entry: the explorer's item action and multi-select menu entry "export list", that is `Dialog.ExportList` / `Dialog.ExportSelection`.
 - Flow: step one collects options (absolute/relative paths, one level or recursive, trailing slash for folders, expand archives and merge split volumes, Markdown/CSV, UTF-8/GBK, BOM); on confirm it collects on IO, shows the scanned count through `TaskState`, and renders the preview.
 - Flow: step two picks a target with `rememberStrataPicker`, and `writeTo` writes the Uri in the chosen encoding with an optional BOM; the same text can also go to `cacheDir` for `IntentUtils.share`.

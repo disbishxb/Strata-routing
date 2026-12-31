@@ -26,10 +26,11 @@
 - Flow: `SortOrder.comparator` compares by name (case-insensitive), size, date or type, `descending` reverses it and `dirsFirst` wraps it with folders first; `FolderSorts` keeps per-folder overrides keyed by the normalized path, capped at 500 entries and evicting the oldest, with `encode`/`decode` over JSON.
 - Output: `StrataSettings.sortFor(path)` merges the global order with the folder override, and the list sorts with it.
 
-### `core/model/ActionLayout.kt` · 15379 B
+### `core/model/ActionLayout.kt` · 15835 B
 - Entry: the repository's `actions` is restored from the `ACTION_LAYOUT` key via `ActionLayout.decode`, and `ToolbarPage` writes it back through `editActions`.
 - Flow: `BrowseAction` (browse toolbar), `SelectionAction` (selection bar, `asks` marks items needing confirmation) and `SheetAction` (item sheet, grouped by `SheetGroup`) each pair with a `Zoned<T>` holding its zones and order; `encode` writes `b=…|s=…|q=…`, `decode` resolves by name, drops unknown items and appends missing ones; `moveTo`/`dropAt` reorder by drag, and `spill` pushes overflow into the next zone once the first zone exceeds 6/5/4 slots. `available` decides clickability from context, `hint` explains why not.
 - Output: the `DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` factory layouts that `ExplorerBottomBar`, `ItemActionSheet` and the long-press menu render.
+- Update: the v2.2 defaults add `FFMPEG` to `SelectionAction` and `SheetAction`; it sits in the second sheet zone (visible in the long-press menu) and in the third selection zone (the "more" area, hidden by default), while `available` exposes it only for local media.
 
 ### `core/model/Appearance.kt` · 3796 B
 - Entry: `StrataTheme` and the appearance settings page.
@@ -69,10 +70,10 @@
 - Flow: character by character; when both sides are digits it takes the digit run, strips leading zeros, compares by length then value, compares other characters case-insensitively, and breaks ties by remaining length and the raw string.
 - Output: a comparator that puts `file_2` before `file_10`.
 
-### `core/util/FileKind.kt` · 7916 B
-- Update: `FileKind` now has nineteen values including `DB` (database icon and label) for `.db`, `.sqlite`, `.sqlite3` and `.db3`, and `PLUGIN` (puzzle icon and Plugin label) for `.strp` plugin packages.
+### `core/util/FileKind.kt` · 8137 B
+- Update: `FileKind` now has twenty values including `DB` (database icon and label) for `.db`, `.sqlite`, `.sqlite3` and `.db3`, `PLUGIN` (puzzle icon and Plugin label) for `.strp` plugin packages, and `CHM` (menu-book icon and CHM label) for `.chm` help files.
 - Entry: file-row icons, the drag layer, the action sheet, the recycle bin and `OpenResolver`.
-- Flow: the nineteen `FileKind` values each carry a Material icon and a label; `FileKinds.of` decides from extension sets plus special cases (`.apk.1`, `strp`, `db`/`sqlite`/`sqlite3`/`db3`, `senc`, key files, numeric volumes, plugin-declared archive suffixes) and falls back to `BINARY`; `getCustomIcon` checks `customFileIcons` first, then STGX.
+- Flow: the twenty `FileKind` values each carry a Material icon and a label; `FileKinds.of` decides from extension sets plus special cases (`.apk.1`, `strp`, `db`/`sqlite`/`sqlite3`/`db3`, `.chm`, `senc`, key files, numeric volumes, plugin-declared archive suffixes) and falls back to `BINARY`; `getCustomIcon` checks `customFileIcons` first, then STGX.
 - Output: `isImage`/`isVideo`/`isThumbnailable`/`isTextEditable`/`isArchive` decide whether a thumbnail loads and whether the editor opens.
 
 ### `core/util/AppIconLoader.kt` · 2703 B
@@ -120,9 +121,9 @@
 
 ## 15.4 Opening files
 
-### `core/open/Opener.kt` · 5360 B
+### `core/open/Opener.kt` · 5470 B
 - Entry: the file list picks a built-in opener, plugin backends resolve opener names, and `OpenWithDialog` lists candidates.
-- Flow: `builtIn` checks extensions first (`apk`/`.apk.1`, split bundles, `dex`, `arsc`, archives and plugin-declared archive suffixes, fonts, Markdown, PDF, `.9.png`, keys) and otherwise uses `FileKinds` to reach the editor, image, music or video opener; `resolve` consults the extension default before the built-in; `candidates` returns the deduplicated set with built-ins first.
+- Flow: `builtIn` checks extensions first (`apk`/`.apk.1`, split bundles, `dex`, `arsc`, archives and plugin-declared archive suffixes including `.gshz`, fonts, Markdown, PDF, `.9.png`, keys, and `.chm` → `CHM_READER`) and otherwise uses `FileKinds` to reach the editor, image, music or video opener; `resolve` consults the extension default before the built-in; `candidates` returns the deduplicated set with built-ins first.
 - Output: `OpenTarget.BuiltIn` or `OpenTarget.App(packageName, activity)`, encodable as `builtin:`/`app:` strings; `NO_EXTENSION` (`*`) keys the no-extension case and `OpenAs` maps text/image/audio/video/any to a MIME type.
 
 ### `core/open/IncomingFiles.kt` · 3524 B
@@ -140,7 +141,7 @@
 - Flow: keys are extensions (dot-stripped, lowercased, `*` when empty) and values are `OpenTarget.encode()` strings stored as JSON; malformed data degrades to an empty table and `set`/`remove` return new tables.
 - Output: the extension-to-target map, persisted through the repository's `OPEN_DEFAULTS` key.
 
-### `feature/open/OpenWithDialog.kt` · 16072 B
+### `feature/open/OpenWithDialog.kt` · 16206 B
 - Entry: `AppShell` falls back to it when opening fails, or the user picks open-with.
 - Flow: the header prefers the STGX custom icon, then the `FileKind` icon, next to the file name; the upper half tiles `Strata` built-in openers from `OpenResolver.candidates` (long-press sets a default); the lower half re-queries the Activities handling that Uri after an `OpenAs` chip changes the MIME, excludes the app itself and dedupes by package name.
 - Output: `onBuiltIn`, `onApp(target, mime)` and `onSetDefault(target)` callbacks, with `AppShell` launching the target or persisting the default; `Opener.icon` supplies the icon mapping.

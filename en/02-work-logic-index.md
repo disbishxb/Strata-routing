@@ -24,7 +24,7 @@
 | Topic | Where |
 |---|---|
 | Explorer screen layout, gestures, menus | `20` · `ExplorerScreen.kt` |
-| Two-pane state, directory loading, operation queue, tasks and clipboard | `20` · `ExplorerViewModel.kt`, `ExplorerState.kt` |
+| Pane state (single/dual/triple), directory loading, operation queue, tasks and clipboard | `20` · `ExplorerViewModel.kt`, `ExplorerState.kt` |
 | File rows, panes, bottom bar, action sheet, dialogs | `22` · `components/` |
 | Drag state, drag layer and drop visuals | `22` · `dnd/` |
 | File picker (result delivery, save, overwrite confirmation) | `25` · `PickerContract.kt`, `PickerActivity.kt`, `PickerBridgeActivity.kt`, `PickerScreen.kt` |
@@ -126,3 +126,14 @@
 | Resumable update download and update history | `95` · `UpdateDownloader.kt`, `UpdateHistoryPage.kt`; `52` · `UpdateViewModel.kt` |
 | Base64 | `95` · `Base64Tool.kt`, `Base64Dialog.kt`; `20` · `ExplorerViewModel.kt`, `ExplorerScreen.kt` |
 | SO editor (UI imitation only) | `95` · `ElfParser.kt`, `SoEditorScreen.kt`, `SoEditorViewModel.kt` |
+## New flows (v2.2.0)
+
+| Feature | Where |
+|---|---|
+| FFmpeg media tools | `68` · `FfmpegCommands.kt`, `FfmpegEngine.kt`, `FfmpegScreen.kt`, `FfmpegViewModel.kt` |
+| CHM reading | `68` · `ChmReaderScreen.kt`, `ChmReaderViewModel.kt`, `org/jchmlib/` |
+| GSHZ compress/extract | `60` · `GshzArchive.kt`, `ArchiveCreator.kt`, `ArchiveManager.kt`, `io/github/disbishxb/gshz/` |
+| Archive task board | `95` · `TaskBoard.kt`, `TaskState.kt`, `ArchiveViewModel.kt` |
+| Plugin bundled icon and previews | `72` · `PluginIconLoader.kt`, `PluginStore.kt`, `PluginManifest.kt` |
+| API overlay and ROM permissions | `95` · `ApiPermissionUi.kt`, `ApiPermissionActivity.kt` |
+| Media playback notification | `68` · `MediaNotification.kt`, `VideoPlayerScreen.kt` |
