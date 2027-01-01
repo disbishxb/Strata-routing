@@ -150,7 +150,7 @@
 | Hex editor multi-file | `80` · `HexWorkspace.kt`, `HexEditorScreen.kt` |
 | Font preview, import and library | `68` · `FontViewerScreen.kt`, `core/media/FontLibrary.kt`, `feature/media/FontsScreen.kt` |
 | Home-screen shortcuts | `22` · `ItemActionSheet.kt`; `15` · `core/util/Shortcuts.kt`; `10` · `MainActivity.kt` |
-| Fast delete (high-speed mode) | `22` · `ExplorerDialogs.kt`; `20` · `ExplorerViewModel.kt` |
+| Fast delete (high-speed mode) | `22` · `ExplorerDialogs.kt`; `20` · `ExplorerViewModel.kt`, `ExplorerScreen.kt` |
 | .url target text sharing | `10` · `AppShell.kt`; `80` · `core/text/UrlShortcut.kt` |
 | Custom su command | `50`/`52` · settings; `70` · `RootManager.kt` |
 | Database structure and filter UI | `62` · `DatabaseEditor.kt`, `DbViewModel.kt`, `DbEditorScreen.kt` |

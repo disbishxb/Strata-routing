@@ -150,7 +150,7 @@
 | 十六进制编辑器多文件 | `80` · `HexWorkspace.kt`、`HexEditorScreen.kt` |
 | 字体预览、导入与字体库 | `68` · `FontViewerScreen.kt`、`core/media/FontLibrary.kt`、`feature/media/FontsScreen.kt` |
 | 桌面快捷方式 | `22` · `ItemActionSheet.kt`；`15` · `core/util/Shortcuts.kt`；`10` · `MainActivity.kt` |
-| 快速删除（极速模式） | `22` · `ExplorerDialogs.kt`；`20` · `ExplorerViewModel.kt` |
+| 快速删除（极速模式） | `22` · `ExplorerDialogs.kt`；`20` · `ExplorerViewModel.kt`、`ExplorerScreen.kt` |
 | .url 内部网址分享 | `10` · `AppShell.kt`；`80` · `core/text/UrlShortcut.kt` |
 | 自定义 su 命令 | `50`/`52` · 设置；`70` · `RootManager.kt` |
 | 数据库结构与筛选界面 | `62` · `DatabaseEditor.kt`、`DbViewModel.kt`、`DbEditorScreen.kt` |

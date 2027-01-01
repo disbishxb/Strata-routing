@@ -77,9 +77,9 @@
 ## 3. 文件浏览器（详见 `20`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 73659 | 浏览器主屏：布局、手势、菜单与弹层装配 |
+| `feature/explorer/ExplorerScreen.kt` | 73872 | 浏览器主屏：布局、手势、菜单与弹层装配 |
 | `feature/explorer/ExplorerState.kt` | 7287 | 浏览器状态与 UI 模型 |
-| `feature/explorer/ExplorerViewModel.kt` | 97041 | 双窗格、目录加载与文件操作队列 |
+| `feature/explorer/ExplorerViewModel.kt` | 97918 | 双窗格、目录加载与文件操作队列 |
 
 ## 4. 浏览器组件与拖拽（详见 `22`）
 | 路径 | 字节 | 职责 |

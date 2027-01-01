@@ -77,9 +77,9 @@
 ## 3. Explorer (see `20`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 73659 | Explorer screen: layout, gestures, menus and dialogs |
+| `feature/explorer/ExplorerScreen.kt` | 73872 | Explorer screen: layout, gestures, menus and dialogs |
 | `feature/explorer/ExplorerState.kt` | 7287 | Explorer state and UI models |
-| `feature/explorer/ExplorerViewModel.kt` | 97041 | Dual panes, directory loading and operation queue |
+| `feature/explorer/ExplorerViewModel.kt` | 97918 | Dual panes, directory loading and operation queue |
 
 ## 4. Explorer Components and Drag-and-Drop (see `22`)
 | Path | Bytes | Responsibility |
