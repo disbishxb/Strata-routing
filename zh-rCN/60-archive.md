@@ -51,7 +51,7 @@
 - 流程：`ArchiveTree` 用规范化路径建索引，为缺失的父目录补合成目录项，真实条目与合成项互相顶替；`normalize` 统一反斜杠、去掉空段与 `.`。
 - 产出：`ArchiveEntry` 列表与树；树提供 `list` / `files` / `sizeOf` 供界面按目录分页、整目录解压与大小统计，`canUpdate` 只对 ZIP 系为真，界面据此决定是否给出编辑动作。
 
-### `core/archive/ArchiveManager.kt` · 19723 B
+### `core/archive/ArchiveManager.kt` · 20087 B
 - 入口：浏览器「解压」与归档界面「解压到」把归档路径、目标目录、可选密码、`ArchiveSelection` 与 `Conflict` 交给 `extract`；`ArchiveSelection(paths, base)` 里空 `paths` 表示整个归档，`base` 让解压落到当前目录而不带上层路径；`isExtractable` / `extractionFolderName` 供动作面板与默认目录名使用；`createZip` 是旧调用的薄封装。
 - 流程：按扩展名分派到 DSHZ / GSHZ / CHM / zip / 7z / rar / tar / 单流。DSHZ（含其分卷）带可选密码走 `DshzArchive.extract`；GSHZ 通过接到 `Output` 的 `Sink` 走 `GshzArchive.extract`，回报字节进度且不接受密码；CHM 经同一个 sink 走 `ChmArchive.extract`，只读。zip 先用 commons-compress 无密码扫描，发现条目带加密标志才要求密码并改用 zip4j 流式读；7z 把 commons-compress 的 `PasswordRequiredException` 与 IO 错误归一成 `PasswordRequiredException` / `WrongPasswordException`，结束时清空密钥缓存；rar 先经 `RarArchive.readable` 把不可读的分卷暂存到临时目录，再用 `NativeBridge.rarStream` 逐条回调写入（`RarSink` 的 begin/write/end），错误码交 `RarArchive.failure` 翻译；tar 与单流按后缀套 gzip/bzip2/xz/zstd/lz4，7z 与 rar 的进度总量未知时不报总数。
 - 流程：`Output` 是唯一写出口——先按选中规则映射条目名，再拼路径并校验规范路径仍在目标目录内，越界抛 `SecurityException` 挡住 zip-slip；冲突按 SKIP 跳过、KEEP_BOTH 取 `uniqueSibling`、OVERWRITE 直接覆盖，父目录按需创建；写目标失败包成 `DestinationException`，避免被误判成密码错误。
@@ -101,3 +101,12 @@
 
 ## 60.5 边界说明
 RAR 完全依赖原生桥，本册只做分卷归位、头部解析与错误码翻译；7z 的 AES 解码器由 `ArchiveManager` 初始化时 `StrataAesDecoder.install()` 打补丁装入。归档一旦超过 ZIP 能力（7z 头加密、RAR、tar 系、单流、分卷、CHM）即为只读，界面上的编辑动作随之隐藏。
+
+## 60.5 插件归档的后缀识别（v2.3.0）
+
+### `core/archive/ArchiveManager.kt` · 20087 B
+- 更新：`isExtractable`、`extract` 与 `extractionFolderName` 把 `PluginRuntime.isArchive` 声明的后缀按 ZIP 系容器处理，与 `ArchiveReader` 保持一致；插件声明的归档在浏览界面点击内容物时不再报“不支持的压缩包”。
+
+## 60.6 第二轮测试修正（v2.3.0）
+
+- `core/archive/ArchiveManager.kt`：`zipSuffixes` 补入 `.strp` 与 `.aar`，插件包作为压缩包查看时点击内容物不再因外层后缀未识别而报“不支持的压缩包”；插件 `actions.archives` 后缀继续按 ZIP 容器处理。

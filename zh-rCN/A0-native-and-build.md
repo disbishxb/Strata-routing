@@ -89,12 +89,12 @@
 - 流程：只写 `sdk.dir` 指向本机 Android SDK。
 - 产出：本机 SDK 路径（不入库的本地配置）。
 
-### `app/build.gradle.kts` · 10611 B
+### `app/build.gradle.kts` · 10649 B
 - 入口：`app` 模块构建。
 - 流程：配置 `namespace` / `applicationId` 为 `dev.cluvex.strata`，`compileSdk 37`、`minSdk 24`、`targetSdk 36`，版本号取 gradle.properties；若存在 `keystore.properties` 则创建 release 签名配置（否则 release 回退 debug 签名）；定义 debug、release（压缩混淆并裁剪资源）与 minified 三种构建类型；按 `strata.splitApks` 决定 ABI 分包；Java 17 与 desugaring；启用 Compose、BuildConfig、AIDL；设置打包排除项；注册 `cargoHostBuild` 供 JVM 测试构建宿主原生库，并给测试传 `java.library.path` 与 pdfium 路径；最后声明 Compose、Coil、SMB/SFTP/FTP/WebDAV、媒体播放（含 FFmpegKit full）、jadx/smali/apksig、BouncyCastle、编辑器、libsu/Shizuku/Dhizuku/Ackpine 等依赖。
 - 产出：APK 构建、签名、分包、测试与依赖组合。
 
-### `gradle/libs.versions.toml` · 10848 B
+### `gradle/libs.versions.toml` · 10964 B
 - 入口：Gradle 版本目录。
 - 流程：集中声明 AGP、Kotlin、Compose BOM/Material3 Expressive、AndroidX、协程、序列化、Coil、压缩与网络库、Media3、FFmpegKit full、apksig/BouncyCastle、Sora 编辑器、jadx/smali、libsu/Shizuku 等版本与坐标。
 - 产出：全模块共享的依赖版本来源。

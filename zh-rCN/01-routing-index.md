@@ -6,21 +6,22 @@
 ## 1. 入口与外壳（详见 `10`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `MainActivity.kt` | 9165 | 唯一 Activity；启动、外部意图、主题与锁屏门 |
+| `MainActivity.kt` | 10090 | 唯一 Activity；启动、外部意图、主题与锁屏门 |
 | `StrataApp.kt` | 3418 | Application；全局初始化与 Coil 图片加载器 |
 | `core/security/AppLockPolicy.kt` | 1749 | 应用锁状态机（延迟、前后台、认证宽限） |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool 音效设备与铃声状态 |
 | `core/sound/UiSound.kt` | 2864 | 音效枚举、选择策略与节流 |
-| `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | 抽屉盒（已收纳组件）页面 |
-| `ui/ActionIcons.kt` | 7279 | 动作枚举到图标的映射 |
-| `ui/AppShell.kt` | 63429 | 外壳：路由、打开策略、弹层、页面装配 |
+| `feature/drawerbox/DrawerBoxScreen.kt` | 7463 | 抽屉盒（已收纳组件）页面 |
+| `ui/ActionIcons.kt` | 7555 | 动作枚举到图标的映射 |
+| `ui/IconBitmap.kt` | 2122 | 图标位图渲染（文件列表图标转快捷方式图标） |
+| `ui/AppShell.kt` | 67413 | 外壳：路由、打开策略、弹层、页面装配 |
 | `ui/Bidi.kt` | 1066 | RTL 文本隔离与路径样式 |
 | `ui/Incoming.kt` | 1535 | 外部文件打开模式与查看器物化 |
 | `ui/LocalUiDensity.kt` | 319 | UI 密度与设置的 CompositionLocal |
 | `ui/RouteStack.kt` | 1739 | 路由栈与每页 ViewModelStore |
 | `ui/SheetStates.kt` | 715 | 底部弹层状态 |
 | `ui/TextClipboard.kt` | 1121 | 剪贴板读写封装 |
-| `ui/drawer/StrataDrawer.kt` | 28566 | 侧边抽屉内容与动作转发 |
+| `ui/drawer/StrataDrawer.kt` | 29357 | 侧边抽屉内容与动作转发 |
 | `ui/expressive/ExpressiveArt.kt` | 11509 | 表现力插画、Hero 与空状态 |
 | `ui/expressive/ExpressiveDialog.kt` | 5237 | 统一对话框骨架 |
 | `ui/expressive/ExpressiveMenu.kt` | 2862 | 分组下拉菜单 |
@@ -30,10 +31,10 @@
 | `ui/security/DeviceAuth.kt` | 4755 | 生物识别/设备凭据认证 |
 | `ui/security/LockScreen.kt` | 7208 | 锁屏界面与解锁流程 |
 | `ui/security/VaultKeystore.kt` | 2532 | 保险库 AndroidKeyStore 密钥 |
-| `ui/theme/KindColors.kt` | 2415 | 文件类型配色 |
+| `ui/theme/KindColors.kt` | 2445 | 文件类型配色 |
 | `ui/theme/Shape.kt` | 1453 | 形状缩放与图标形状 |
-| `ui/theme/Theme.kt` | 7257 | 主题、动态色、动效与密度 |
-| `ui/theme/Type.kt` | 362 | 默认排版与等宽样式 |
+| `ui/theme/Theme.kt` | 8232 | 主题、动态色、动效与密度 |
+| `ui/theme/Type.kt` | 1294 | 默认排版与等宽样式 |
 
 ## 2. 全局模型与工具（详见 `15`）
 | 路径 | 字节 | 职责 |
@@ -43,10 +44,10 @@
 | `core/color/RecentColors.kt` | 497 | 最近颜色列表 |
 | `core/i18n/AppLanguage.kt` | 1135 | 应用语言枚举 |
 | `core/i18n/L10n.kt` | 1126 | 全局字符串源抽象 |
-| `core/model/ActionLayout.kt` | 15835 | 动作分区、可用性与工具栏布局 |
+| `core/model/ActionLayout.kt` | 16427 | 动作分区、可用性与工具栏布局 |
 | `core/model/ActionMenu.kt` | 637 | 长按菜单动作模型 |
 | `core/model/Appearance.kt` | 3796 | 外观设置模型 |
-| `core/model/DrawerBox.kt` | 1669 | 抽屉盒条目模型 |
+| `core/model/DrawerBox.kt` | 1751 | 抽屉盒条目模型 |
 | `core/model/FileItem.kt` | 1535 | 文件条目模型 |
 | `core/model/Pane.kt` | 1283 | 三窗格枚举与模式，含可见性辅助 |
 | `core/model/Prefs.kt` | 3330 | 浏览/列表/远程等偏好模型 |
@@ -59,10 +60,11 @@
 | `core/permission/StorageAccess.kt` | 2990 | 存储权限状态与请求 |
 | `core/util/AppIconLoader.kt` | 2703 | 应用图标加载 |
 | `core/util/DateTimeText.kt` | 818 | 日期时间文本 |
-| `core/util/FileKind.kt` | 8137 | 文件类型判定与扩展名集合 |
+| `core/util/FileKind.kt` | 8452 | 文件类型判定与扩展名集合 |
 | `core/util/Formatters.kt` | 7263 | 大小/日期/数字格式化 |
 | `core/util/HomeDir.kt` | 1047 | 首次启动建立 home 目录 |
-| `core/util/IntentUtils.kt` | 3856 | 打开/分享意图与 Provider |
+| `core/util/IntentUtils.kt` | 4275 | 打开/分享意图与 Provider |
+| `core/util/Shortcuts.kt` | 11977 | 桌面快捷方式创建 |
 | `core/util/Jalali.kt` | 2915 | 波斯历转换 |
 | `core/util/LocaleCompat.kt` | 294 | 兼容取主 Locale |
 | `core/util/NaturalOrder.kt` | 1258 | 自然排序比较器 |
@@ -70,13 +72,14 @@
 | `core/util/SharePolicy.kt` | 331 | 分享策略常量 |
 | `feature/color/ColorPicker.kt` | 20420 | 取色器页面 |
 | `feature/open/OpenWithDialog.kt` | 16206 | “用其他应用打开”选择器 |
+| `feature/shortcuts/ShortcutsScreen.kt` | 7726 | 快捷方式管理页面 |
 
 ## 3. 文件浏览器（详见 `20`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 61388 | 浏览器主屏：布局、手势、菜单与弹层装配 |
+| `feature/explorer/ExplorerScreen.kt` | 72122 | 浏览器主屏：布局、手势、菜单与弹层装配 |
 | `feature/explorer/ExplorerState.kt` | 7089 | 浏览器状态与 UI 模型 |
-| `feature/explorer/ExplorerViewModel.kt` | 95454 | 双窗格、目录加载与文件操作队列 |
+| `feature/explorer/ExplorerViewModel.kt` | 95495 | 双窗格、目录加载与文件操作队列 |
 
 ## 4. 浏览器组件与拖拽（详见 `22`）
 | 路径 | 字节 | 职责 |
@@ -84,10 +87,10 @@
 | `feature/explorer/components/BatchRenameDialog.kt` | 13521 | 批量重命名预览与执行 |
 | `feature/explorer/components/BookmarksSheet.kt` | 14053 | 书签底部弹层 |
 | `feature/explorer/components/ChecksumDialog.kt` | 6597 | 校验和计算与比对 |
-| `feature/explorer/components/ExplorerBottomBar.kt` | 20085 | 浏览/选择两态底栏 |
-| `feature/explorer/components/ExplorerDialogs.kt` | 12033 | 输入、确认、删除、排序对话框 |
+| `feature/explorer/components/ExplorerBottomBar.kt` | 20224 | 浏览/选择两态底栏 |
+| `feature/explorer/components/ExplorerDialogs.kt` | 13239 | 输入、确认、删除、排序对话框 |
 | `feature/explorer/components/FileRow.kt` | 30508 | 列表行与网格块 |
-| `feature/explorer/components/ItemActionSheet.kt` | 15553 | 条目动作面板 |
+| `feature/explorer/components/ItemActionSheet.kt` | 15861 | 条目动作面板 |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | 列表与网格可拖动滚动条 |
 | `feature/explorer/components/PaneColumn.kt` | 33859 | 单窗格：路径头、列表/网格、空态 |
 | `feature/explorer/components/PaneTransferSlider.kt` | 6295 | 中间窗格复制/移动的目标滑块 |
@@ -123,7 +126,7 @@
 | `feature/compare/CompareScreen.kt` | 12051 | 比较界面 |
 | `feature/compare/CompareViewModel.kt` | 5113 | 比较状态 |
 | `feature/export/ExportListDialog.kt` | 16831 | 列表导出对话框 |
-| `feature/picker/PickerActivity.kt` | 5384 | 选取器 Activity |
+| `feature/picker/PickerActivity.kt` | 5418 | 选取器 Activity |
 | `feature/picker/PickerBridgeActivity.kt` | 3034 | 文档选择器桥接与内容 URI 返回 |
 | `feature/picker/PickerContract.kt` | 3144 | 选取器契约与 Launcher |
 | `feature/picker/PickerScreen.kt` | 25999 | 选取器 UI |
@@ -238,10 +241,10 @@
 | `feature/settings/ContributorWallGeometry.kt` | 4440 | 蜂巢排布、缩放与回弹几何 |
 | `feature/settings/ContributorWallMotion.kt` | 2695 | 蜂巢墙惯性滑动与边界回弹 |
 | `feature/settings/ContributorsSection.kt` | 6585 | 关于页贡献者区与详情弹窗 |
-| `feature/settings/DrawerBoxPage.kt` | 6603 | 抽屉盒设置页 |
+| `feature/settings/DrawerBoxPage.kt` | 6837 | 抽屉盒设置页 |
 | `feature/settings/SecurityPages.kt` | 13711 | 安全/保险库/语言设置页 |
 | `feature/settings/SettingsComponents.kt` | 19857 | 设置通用组件 |
-| `feature/settings/SettingsPages.kt` | 60009 | 各设置页集合 |
+| `feature/settings/SettingsPages.kt` | 61163 | 各设置页集合 |
 | `feature/settings/SettingsScreen.kt` | 27886 | 设置首页与页面分发 |
 | `feature/settings/StartLocationPage.kt` | 8911 | 启动位置设置 |
 | `feature/settings/SupportPage.kt` | 9708 | 支持与捐赠页 |
@@ -254,7 +257,7 @@
 | `core/data/BackupLocations.kt` | 892 | 备份存放位置 |
 | `core/data/PasswordStore.kt` | 2038 | 密码记忆存储 |
 | `core/data/SettingsBackup.kt` | 4389 | 设置备份编解码 |
-| `core/data/SettingsRepository.kt` | 46862 | 设置读写与 DataStore |
+| `core/data/SettingsRepository.kt` | 47514 | 设置读写与 DataStore |
 | `core/data/StartFolders.kt` | 1305 | 启动目录持久化 |
 | `core/donate/Donation.kt` | 1366 | 捐赠钱包数据 |
 | `core/update/UpdateInstaller.kt` | 656 | 更新包安装 |
@@ -270,7 +273,7 @@
 | `core/archive/ArchiveCreator.kt` | 21042 | 创建归档（格式/级别/密码/分卷） |
 | `io/github/disbishxb/dshz/` | 130192 | vendored 纯 Java DSHZ 容器：头、帧、分卷、Reed–Solomon 恢复 |
 | `core/archive/DshzArchive.kt` | 7662 | DSHZ 读写（zstd 块、xxh3 校验、中央目录） |
-| `core/archive/ArchiveManager.kt` | 19723 | 解压、创建与冲突处理 |
+| `core/archive/ArchiveManager.kt` | 20087 | 解压、创建与冲突处理 |
 | `core/archive/ArchiveReader.kt` | 10473 | 归档列表、读取与树 |
 | `core/archive/ArchiveVolumes.kt` | 2008 | 分卷命名与识别 |
 | `core/archive/RarArchive.kt` | 4723 | RAR 的 native 封装 |
@@ -283,9 +286,9 @@
 ## 12. DEX、十六进制与数据库（详见 `62`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `core/db/DatabaseEditor.kt` | 6644 | SQLite 表/行查询与编辑 |
-| `feature/db/DbEditorScreen.kt` | 23592 | 数据库编辑界面 |
-| `feature/db/DbViewModel.kt` | 12642 | 数据库编辑状态 |
+| `core/db/DatabaseEditor.kt` | 12947 | SQLite 表/行查询与编辑 |
+| `feature/db/DbEditorScreen.kt` | 39778 | 数据库编辑界面 |
+| `feature/db/DbViewModel.kt` | 15235 | 数据库编辑状态 |
 | `core/dex/DexConvert.kt` | 10197 | smali/jar 转 dex |
 | `core/dex/DexIndex.kt` | 4437 | DEX 类/方法索引 |
 | `core/dex/DexSearch.kt` | 11689 | DEX 搜索 |
@@ -303,8 +306,9 @@
 | `core/hex/HexDocument.kt` | 5726 | 十六进制文档 |
 | `feature/dex/DexScreen.kt` | 36310 | DEX 界面 |
 | `feature/dex/DexViewModel.kt` | 23031 | DEX 状态 |
-| `feature/hex/HexEditorScreen.kt` | 28551 | 十六进制编辑器 |
-| `feature/hex/HexEditorViewModel.kt` | 15787 | 十六进制状态 |
+| `feature/hex/HexEditorScreen.kt` | 37266 | 十六进制编辑器 |
+| `feature/hex/HexEditorViewModel.kt` | 15898 | 十六进制状态 |
+| `feature/hex/HexWorkspace.kt` | 1227 | 十六进制编辑器多文件会话 |
 
 ## 13. PDF（详见 `65`）
 | 路径 | 字节 | 职责 |
@@ -334,16 +338,22 @@
 |---|---:|---|
 | `core/image/PngChunks.kt` | 4397 | PNG 块解析 |
 | `core/media/ApkIcons.kt` | 1646 | APK 图标加载器 |
-| `core/media/AudioArtwork.kt` | 2365 | 音频内嵌封面读取与缓存 |
+| `core/media/AudioArtwork.kt` | 2845 | 音频内嵌封面读取与缓存 |
+| `core/media/Lyrics.kt` | 5338 | LRC 歌词解析与加载 |
+| `core/media/AudioTags.kt` | 7151 | 音频标签读取与写入 |
 | `core/media/BundleIconLoader.kt` | 1347 | 图标包加载 |
 | `core/media/FontInfo.kt` | 4575 | 字体信息 |
+| `core/media/FontLibrary.kt` | 1812 | 字体库导入与删除 |
 | `core/media/ImageZoom.kt` | 3512 | 图片缩放 |
 | `core/media/MediaFiles.kt` | 2674 | 媒体文件判断与可读性 |
 | `core/media/MediaSiblings.kt` | 1217 | 同目录媒体 |
 | `core/ninepatch/NinePatch.kt` | 13150 | NinePatch 解析与渲染 |
-| `feature/media/FontViewerScreen.kt` | 7363 | 字体查看 |
+| `feature/media/FontViewerScreen.kt` | 10298 | 字体查看 |
+| `feature/media/FontsScreen.kt` | 10779 | 字体管理页面 |
 | `feature/media/ImageViewerScreen.kt` | 15051 | 图片查看 |
-| `feature/media/MusicPlayerSheet.kt` | 9572 | 音乐播放弹层 |
+| `feature/media/MusicPlayerSheet.kt` | 18317 | 音乐播放弹层 |
+| `feature/media/AudioTagsViewModel.kt` | 4569 | 音频标签编辑状态 |
+| `feature/media/AudioTagsScreen.kt` | 12150 | 音频标签编辑界面 |
 | `feature/media/MediaNotification.kt` | 2509 | 本地视频播放的常驻通知 |
 | `feature/media/PlaybackService.kt` | 2569 | 媒体播放服务 |
 | `feature/media/SystemBars.kt` | 925 | 系统栏控制 |
@@ -356,10 +366,10 @@
 |---|---:|---|
 | `core/root/RootCommands.kt` | 1376 | root 命令 |
 | `core/root/RootFileAccess.kt` | 2153 | root 文件访问 |
-| `core/root/RootManager.kt` | 6138 | root 授权与状态 |
+| `core/root/RootManager.kt` | 8817 | root 授权与状态 |
 | `core/root/RootPaths.kt` | 525 | root 路径常量 |
-| `core/root/RootPosixApi.kt` | 1407 | root POSIX |
-| `core/root/RootShell.kt` | 3630 | root shell 目录列表回退 |
+| `core/root/RootPosixApi.kt` | 1411 | root POSIX |
+| `core/root/RootShell.kt` | 3591 | root shell 目录列表回退 |
 | `core/root/StrataRootService.kt` | 320 | root 服务 |
 | `core/shizuku/ShizukuFsService.kt` | 635 | Shizuku 文件服务 |
 | `core/shizuku/ShizukuManager.kt` | 5898 | Shizuku 管理 |
@@ -424,17 +434,19 @@
 | `core/text/StgxRegistry.kt` | 5182 | STGX 注册表 |
 | `core/text/TextEncoding.kt` | 9805 | 编码检测与转换 |
 | `core/text/TextPager.kt` | 5594 | 文本分页 |
-| `feature/editor/CodeEditorView.kt` | 1441 | 代码编辑视图 |
+| `core/text/UrlShortcut.kt` | 1380 | .url 内部网址解析 |
+| `feature/editor/CodeEditorView.kt` | 1920 | 代码编辑视图 |
 | `feature/editor/EditorColors.kt` | 4410 | 编辑器配色 |
 | `feature/editor/EditorController.kt` | 12216 | 编辑器控制器 |
-| `feature/editor/TextEditorScreen.kt` | 53256 | 编辑界面 |
-| `feature/editor/TextEditorViewModel.kt` | 23054 | 编辑状态 |
+| `feature/editor/EditorWorkspace.kt` | 1500 | 文本编辑器多文件会话 |
+| `feature/editor/TextEditorScreen.kt` | 63977 | 编辑界面 |
+| `feature/editor/TextEditorViewModel.kt` | 23124 | 编辑状态 |
 | `feature/editor/TextMateEngine.kt` | 9371 | TextMate 语法与主题 |
 | `feature/grammar/GrammarScreen.kt` | 30616 | 语法管理页 |
 | `feature/markdown/HtmlPreviewScreen.kt` | 5284 | HTML 文档预览页 |
 | `feature/markdown/MarkdownScreen.kt` | 13749 | Markdown 查看 |
 | `feature/markdown/MarkdownViewModel.kt` | 2869 | Markdown 状态 |
-| `feature/markdown/PreviewWebView.kt` | 11561 | 承载预览的 WebView，响应资源与本地文件 |
+| `feature/markdown/PreviewWebView.kt` | 13305 | 承载预览的 WebView，响应资源与本地文件 |
 
 ## 18. 保险库与回收站（详见 `90`）
 | 路径 | 字节 | 职责 |
@@ -470,11 +482,11 @@
 | `settings.gradle.kts` | 734 | 模块与仓库 |
 | `gradle.properties` | 402 | 构建属性与版本号 |
 | `local.properties` | 26 | 本机 SDK 路径 |
-| `gradle/libs.versions.toml` | 10848 | 版本目录 |
-| `app/build.gradle.kts` | 10611 | 应用构建、签名与依赖 |
+| `gradle/libs.versions.toml` | 10964 | 版本目录 |
+| `app/build.gradle.kts` | 10649 | 应用构建、签名与依赖 |
 | `app/proguard-rules.pro` | 3284 | R8 保留规则 |
 | `app/proguard-minified-test.pro` | 373 | 混淆测试规则 |
-| `app/src/main/AndroidManifest.xml` | 14497 | Manifest 与组件声明 |
+| `app/src/main/AndroidManifest.xml` | 14704 | Manifest 与组件声明 |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku 文件服务接口 |
 | `app/src/main/res/` | 见 A0 | 文案、颜色、图标、插画、音效与 XML |
 | `app/src/main/assets/` | 见 A0 | TextMate 语法（104）与许可证（22） |

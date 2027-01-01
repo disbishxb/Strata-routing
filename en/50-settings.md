@@ -39,7 +39,7 @@
 - Flow: loads contributors (login/name/profileUrl/local avatar path/contribution count) from `assets/github_contributors.json` and shuffles them into `ContributorWallCanvas`; a count badge sits next to the title; tapping an avatar opens an `ExpressiveDialog` with the large avatar, handle and contribution count, whose confirm button launches the GitHub profile with a system intent.
 - Output: the contributor section at the bottom of the About page; the whole block hides when there is no data.
 
-### `feature/settings/SettingsPages.kt` · 60009 B
+### `feature/settings/SettingsPages.kt` · 61163 B
 - Entry: dispatched page by page from `SettingsScreen`'s `when`; each page receives the settings snapshot, `SettingsActions` and a back callback, and only reads and renders, with subtitles and group titles taken from resources.
 - Flow: the list page reuses `ThemePreview` on top; its layout group sets `ViewMode`, `UiDensity` (via `setUiDensity`) and name wrapping, its files group covers hidden files, extensions, folders-first, `SortBy` and descending order, followed by thumbnail/APK-icon, date, size, `DateStyle`, `SizeUnits` and 24-hour groups; the behavior page offers the start-location entry (jumping to `StartLocationPage`), the pane mode stepper, double-back to exit, icon tap selects, and keep-screen-on during tasks.
 - Flow: the operations page sets `ConflictChoice` (ASK/KEEP_BOTH/OVERWRITE/SKIP with a `photo (1).jpg`-style example in the dialog), keep-modified-time, trash-by-default, the auto-clean interval in days (0 meaning never), an open-recycle-bin link, plus backup enable and timestamp; the reader sets only `ReaderTheme` and keep-screen-on and turns "forget reading spots" into a one-shot action that swaps itself for a done note; the editor parses themes from `assets/textmate/themes.json` with "follow app" first, reading the list once per visit and degrading to "follow app" only when parsing fails, then line numbers, pinned line numbers, current line, brackets, indent guides and whitespace, the typing group with `EditorPrefs.TAB_WIDTHS`, auto-indent, auto-close, word wrap and the symbol bar, and the scrolling group with sticky scroll, pinch zoom, cursor animation and keep-screen-on, with font size and tab width committed as integers.
@@ -79,7 +79,7 @@
 - Flow: an intro body first; the first group lists the `Donation` addresses as selectable monospace text with a copy button that writes the clipboard and confirms via snackbar; the second group gives notes and a QR button, leaving a blank placeholder when a wallet has no note; copy and QR are independent, and addresses are display-only with no jump.
 - Output: the QR code is generated live by `QrCode.generate` and shown in an `ExpressiveDialog`, and `QrCode.saveToGallery` saves it to the gallery with success/failure feedback; the page writes no settings and does not touch the tray or notifications.
 
-### `feature/settings/DrawerBoxPage.kt` · 6603 B
+### `feature/settings/DrawerBoxPage.kt` · 6837 B
 - Entry: the drawer-box entry on the settings home; it converts the `DrawerBoxEntry` list into a two-zone `Zoned` (released / stowed).
 - Flow: it uses the same `ZoneEditor` with unlimited capacity and a single directional button per row (`MoveToInbox` to stow, `Outbox` to release); dragging and buttons both change the layout, changes go straight to `repo.setDrawerBox` on an IO coroutine with pending guarding against jumps, relative order is kept inside each group, and reset goes through the same submission path.
 - Output: the layout persists and resets to `DrawerBoxEntry.defaults()` in one tap; every `DrawerComponent` (languages, command, apps, color picker, signing keys, plugins, grammar, drawer box) has a fixed icon, each empty group has its own placeholder, and the drawer generates its tool links from the saved order.
@@ -100,3 +100,7 @@
 
 ## 50.6 Note
 These pages only map settings to `SettingsActions`; the actual reads, writes, defaults and migrations live in `52`'s `SettingsRepository`. `SettingsPage` and `ToolbarTab` are the sole basis of dispatch, so wiring in a new page means registering it in the enum, the home groups, the search entries and the `when` together. Appearance pages write preferences only, with theme computation in `10.3`; the toolbar and drawer box share the `ZoneEditor` and the `Zoned` zone model, whose definition and encoding live in `15`. The File API page (`ApiPage.kt`, including its app-policy search and vendor background-pop-up row) is documented in `95`. This volume does not repeat enum definitions or storage details.
+
+## 50.7 Toolbar "Selection" tab crash fix (v2.3.0)
+
+- `core/model/ActionLayout.kt`: `AUDIO_TAGS` had been appended as a fourth zone of `DEFAULT_SELECTION`, so `ZoneEditor` read out of bounds and the Selection tab crashed; it is now moved into the hidden zone of the fixed three-zone layout.

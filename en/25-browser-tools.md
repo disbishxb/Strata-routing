@@ -16,7 +16,7 @@
 - Flow: it forwards the request to the internal `PickerActivity` in FILE/FILES mode with the MIME filter, then turns `PickerResult` into content URIs; multiple URIs go into `ClipData`, and only URIs are returned, never file paths.
 - Output: `RESULT_OK` with one or more read-granted `content://` URIs (open-document requests also carry the persistable flag); cancel or failure returns `RESULT_CANCELED`.
 
-### `feature/picker/PickerActivity.kt` · 5384 B
+### `feature/picker/PickerActivity.kt` · 5418 B
 - Entry: a non-exported Activity in the manifest, started through that contract or by `PickerBridgeActivity`; `attachBaseContext` first applies the app language and plugin text context.
 - Flow: it reads `EXTRA_MODE`/`EXTRA_MIME`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`, takes the first settings frame with a 500 ms timeout, provides density and settings inside `StrataTheme`, and mounts a `PickerScreen` driven by the shared `ExplorerViewModel`; without a start path it falls back to the external-storage root, then to `filesDir`.
 - Output: `finishWith` drops blank entries and returns `EXTRA_PATHS`; outside directory mode it also builds `EXTRA_URIS` through `FileProvider`, with read/write grants and `ClipData`.

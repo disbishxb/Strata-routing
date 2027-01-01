@@ -27,7 +27,7 @@
 - Smoothness: list and grid items no longer attach `animateItem`, dropping placement/fade layout animations to cut per-item animation cost during fast scrolling; drag, flash and reveal logic is unchanged.
 - Grid and empty state: `FolderGrid` reproduces the same flash, scroll and drag logic on a `LazyVerticalGrid(GridCells.Adaptive(92.dp))`, with a square `ParentTile` for the parent entry; `EmptyFolder` shows an `ExpressiveEmptyState` for the restricted `Android/data` case with this app's own folders as tappable entries, and separate art and tones for errors and genuinely empty folders.
 
-### `feature/explorer/components/ExplorerBottomBar.kt` · 20085 B
+### `feature/explorer/components/ExplorerBottomBar.kt` · 20224 B
 - Entry: the `bottomBar` of `ExplorerScreen`, receiving the selection count, back/forward availability, clipboard count and move flag, the pane mode and whether the active pane is the middle one, remote/project/vault/trash markers, and both the `browse` and `selection` `Zoned<Action>` layouts; callbacks are grouped into `BottomBarActions`.
 - Flow: inside a `FlexibleBottomAppBar`, an `AnimatedContent` slides between browse and selection mode on `selectionCount > 0`; the whole bar also catches an upward drag and opens bookmarks once the accumulated distance passes 48 dp.
 - Browse mode: buttons follow `browse.zones[0]`; the paste button is badged and only appears with a non-empty clipboard, the new-file button opens an `ExpressiveMenu`, and the rest are filtered by `available(context)`; `zones[1]` goes into the "more" menu together with clear-clipboard and customize-toolbar.
@@ -40,12 +40,12 @@
 
 ## 22.2 Menus, dialogs and overlays
 
-### `feature/explorer/components/ItemActionSheet.kt` · 15553 B
+### `feature/explorer/components/ItemActionSheet.kt` · 15861 B
 - Entry: opened by `ExplorerScreen` as `Dialog.ItemSheet` after a long-press, with the item, an `ItemActions`, `smaliFolder` and a `Zoned<SheetAction>` layout.
 - Flow: item properties are first folded into a `SheetContext` (file, local, editable, extractable, APK, JAR, smali folder, symlink, vault) and used with `available` to filter both layout segments; each `SheetAction` maps to a `SheetEntry` (icon, label, callback), encrypted files turn encrypt into decrypt, and non-local items skip the thumbnail.
 - Output: the `ModalBottomSheet` holds a header (icon or thumbnail, name, kind, size, date, optional customize button), a row of primary actions, four-column groups by `SheetGroup`, and a fixed delete button at the bottom; every tap only calls `ItemActions`, which `ExplorerScreen` forwards to the view model or an opener.
 
-### `feature/explorer/components/ExplorerDialogs.kt` · 12033 B
+### `feature/explorer/components/ExplorerDialogs.kt` · 13239 B
 - Entry: the basic input and confirmation dialogs for new folder/file, rename, path jump, delete and sort; `InputDialog` and `ConfirmDialog` are also reused by bookmarks, archive and the file picker.
 - Flow: `InputDialog` requests focus and shows the keyboard, `InputSelection` picks the initial selection (end, all, or base name only via `baseNameEnd` finding the last dot), and confirmation trims whitespace and rejects blanks; `ConfirmDialog` is the minimal confirm box.
 - Delete: `DeleteDialog` is an `ExpressiveDialog`; ticking "move to recycle bin" switches to the bin illustration and primary tone, unticking swaps in a permanent-delete illustration, error tone and an extra warning, and `onConfirm(toRecycleBin)` reports the final choice.
@@ -103,3 +103,20 @@
 
 ## 22.4 How the pieces fit
 The three `dnd` files form one chain: `FileDrag` owns the session and hit-testing, `DragLayer` owns the ghost card that follows the pointer and the edge scrolling, and `DropVisuals` owns each target's halo and spring timing. The `components` files only consume the `DropLook`, `FileDragState` and callbacks they expose, which is why rows, panes and grids behave identically; the actual file move is `onDrop`, injected by `ExplorerScreen` into the view model's `dropInto`, and conflicts come back through `TransferDialog`.
+
+## 22.x Shortcuts (v2.3.0)
+
+- `feature/explorer/ExplorerScreen.kt`: the long-press shortcut action first shows a choice dialog with "Home screen shortcut" and "Sidebar bookmark shortcut"; the home-screen path checks the MIUI install-shortcut AppOps on Xiaomi devices and guides to permission settings when denied; after a successful request it checks `pinnedShortcuts` after 900 ms and hints about the permission if not pinned.
+- `core/util/Shortcuts.kt`: uses `ShortcutManagerCompat.requestPinShortcut` with a `ShortcutResultReceiver` callback, falls back to the legacy broadcast below API 26, and the manifest declares `com.android.launcher.permission.INSTALL_SHORTCUT`.
+
+## 22.y Shortcut fixes round 3 (v2.3.0)
+
+- `core/util/Shortcuts.kt`: adds `createIconShortcut` (API 25+ writes app-icon-menu shortcuts via `ShortcutManagerCompat.setDynamicShortcuts`, API 24 falls back to desktop shortcuts only), the `ShortcutIcon` enum, tap-action constants (open/locate/text/hex) and `EXTRA_SHORTCUT_ACTION`; desktop shortcuts use the selected icon and action.
+- `feature/explorer/ExplorerScreen.kt`: the shortcut dialog now lets users pick type (only shown on API 25+), tap action and icon; adds `res/drawable/ic_shortcut_*.xml` resources.
+- `MainActivity.kt` / `ui/AppShell.kt`: receive the shortcut action and route open/locate/text/hex accordingly.
+
+## 22.z Shortcut fixes round 4 (v2.3.0)
+
+- `core/util/Shortcuts.kt`: shortcuts can carry a file-list icon bitmap (`IconCompat.createWithBitmap`, legacy broadcast uses `EXTRA_SHORTCUT_ICON`); `ShortcutIcon.FILE_KIND` is rendered from the file-type icon and colors by `rememberTileIconBitmap` in `ui/IconBitmap.kt`; adds `entries`/`remove`/`removeAll` management APIs.
+- `feature/shortcuts/ShortcutsScreen.kt`: shortcut manager listing app-icon and home-screen shortcuts with individual or bulk deletion.
+- `feature/explorer/ExplorerScreen.kt`: the icon chooser gains "File/folder icon" and the dialog links to the shortcut manager.

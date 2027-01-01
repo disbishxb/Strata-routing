@@ -26,7 +26,7 @@
 - Flow: `SortOrder.comparator` compares by name (case-insensitive), size, date or type, `descending` reverses it and `dirsFirst` wraps it with folders first; `FolderSorts` keeps per-folder overrides keyed by the normalized path, capped at 500 entries and evicting the oldest, with `encode`/`decode` over JSON.
 - Output: `StrataSettings.sortFor(path)` merges the global order with the folder override, and the list sorts with it.
 
-### `core/model/ActionLayout.kt` · 15835 B
+### `core/model/ActionLayout.kt` · 16427 B
 - Entry: the repository's `actions` is restored from the `ACTION_LAYOUT` key via `ActionLayout.decode`, and `ToolbarPage` writes it back through `editActions`.
 - Flow: `BrowseAction` (browse toolbar), `SelectionAction` (selection bar, `asks` marks items needing confirmation) and `SheetAction` (item sheet, grouped by `SheetGroup`) each pair with a `Zoned<T>` holding its zones and order; `encode` writes `b=…|s=…|q=…`, `decode` resolves by name, drops unknown items and appends missing ones; `moveTo`/`dropAt` reorder by drag, and `spill` pushes overflow into the next zone once the first zone exceeds 6/5/4 slots. `available` decides clickability from context, `hint` explains why not.
 - Output: the `DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` factory layouts that `ExplorerBottomBar`, `ItemActionSheet` and the long-press menu render.
@@ -37,7 +37,7 @@
 - Flow: six enums — `ThemeMode`, `ThemeStyle` (nine), `ContrastLevel`, `CornerStyle` (with scale), `IconShape`, `MotionStyle` — plus `ThemeSeeds` with eleven seeds (default `STRATA`, `named` reverse lookup) and the aggregate `AppearancePrefs`.
 - Output: the full appearance parameter set the theme builder reads; `textScale` clamps text scaling to 0.85–1.3 in 0.05 steps.
 
-### `core/model/DrawerBox.kt` · 1669 B
+### `core/model/DrawerBox.kt` · 1751 B
 - Entry: the drawer tools area, the drawer-box page and the settings item; the repository persists it under `DRAWER_BOX`.
 - Flow: `DrawerComponent`'s eight entries render in declaration order; `decode` parses the `name:0|1` string, drops unknown components and appends missing ones unstowed, `encode` writes it back.
 - Output: a `DrawerBoxEntry` list; `StrataDrawer` shows only entries that are not stowed and not hidden by a plugin, and `DrawerBoxPage` uses `toZoned` to reorder by drag.
@@ -70,7 +70,7 @@
 - Flow: character by character; when both sides are digits it takes the digit run, strips leading zeros, compares by length then value, compares other characters case-insensitively, and breaks ties by remaining length and the raw string.
 - Output: a comparator that puts `file_2` before `file_10`.
 
-### `core/util/FileKind.kt` · 8137 B
+### `core/util/FileKind.kt` · 8452 B
 - Update: `FileKind` now has twenty values including `DB` (database icon and label) for `.db`, `.sqlite`, `.sqlite3` and `.db3`, `PLUGIN` (puzzle icon and Plugin label) for `.strp` plugin packages, and `CHM` (menu-book icon and CHM label) for `.chm` help files.
 - Entry: file-row icons, the drag layer, the action sheet, the recycle bin and `OpenResolver`.
 - Flow: the twenty `FileKind` values each carry a Material icon and a label; `FileKinds.of` decides from extension sets plus special cases (`.apk.1`, `strp`, `db`/`sqlite`/`sqlite3`/`db3`, `.chm`, `senc`, key files, numeric volumes, plugin-declared archive suffixes) and falls back to `BINARY`; `getCustomIcon` checks `customFileIcons` first, then STGX.
@@ -86,7 +86,7 @@
 - Flow: it creates `files/home` (deleting a stale symlink first) and then `Os.symlink`s external storage as `home/sdcard`.
 - Output: `ensure` returns the home directory and `path` its canonical path, used as the default landing folder.
 
-### `core/util/IntentUtils.kt` · 3856 B
+### `core/util/IntentUtils.kt` · 4275 B
 - Entry: share, external open and open-with call sites.
 - Flow: `SharePolicy` decides whether a file may leave the app, then `FileProvider` yields a content Uri; `openWith` shows the chooser and `openIn` targets an explicit component; `share` first copies files it cannot read directly into `cache/share`, then sends `ACTION_SEND` or `SEND_MULTIPLE`.
 - Output: a success flag or a system UI launch; `mimeType` falls back to `*/*`.

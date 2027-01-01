@@ -26,7 +26,7 @@
 - 流程：`SortOrder.comparator` 按名称（忽略大小写）/大小/时间/类型生成比较器，`descending` 反转、`dirsFirst` 再包一层目录优先；`FolderSorts` 用规范化路径作键保存目录覆盖，上限 500 条并淘汰最早的，`encode`/`decode` 走 JSON。
 - 产出：`StrataSettings.sortFor(path)` 合并全局与目录覆盖。
 
-### `core/model/ActionLayout.kt` · 15835 B
+### `core/model/ActionLayout.kt` · 16427 B
 - 入口：`actions` 从 `ACTION_LAYOUT` 键经 `ActionLayout.decode` 还原，设置页 `ToolbarPage` 改完经 `editActions` 存回。
 - 流程：`BrowseAction`（浏览工具栏）、`SelectionAction`（多选栏，`asks` 标记需二次确认）、`SheetAction`（条目面板，带 `SheetGroup`）三套枚举各配一个 `Zoned<T>` 保存分区与区内顺序；`encode` 拼成 `b=…|s=…|q=…`，`decode` 按名字解析、丢弃未知项并补回缺失项；`moveTo`/`dropAt` 拖动改位，`spill` 在首区超过 6/5/4 槽位时把溢出项挤进下一区；`available` 依上下文判定可点性，`hint` 说明原因。
 - 产出：`DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` 三份出厂布局，供 `ExplorerBottomBar`、`ItemActionSheet` 与长按菜单渲染。
@@ -37,7 +37,7 @@
 - 流程：`ThemeMode`、`ThemeStyle`（九种）、`ContrastLevel`、`CornerStyle`（带缩放）、`IconShape`、`MotionStyle` 六组枚举，加 `ThemeSeeds` 十一个种子（默认 `STRATA`，`named` 反查）与 `AppearancePrefs`。
 - 产出：主题构建读取的整套参数；`textScale` 把文字缩放夹在 0.85–1.3 并按 0.05 取整。
 
-### `core/model/DrawerBox.kt` · 1669 B
+### `core/model/DrawerBox.kt` · 1751 B
 - 入口：抽屉工具区、收纳箱页面与设置项，仓库用 `DRAWER_BOX` 键持久化。
 - 流程：`DrawerComponent` 八个条目按声明顺序显示；`decode` 解析 `名称:0|1` 串，丢弃未知组件并补回缺失项，`encode` 写回。
 - 产出：`DrawerBoxEntry` 列表；`StrataDrawer` 只展示未收纳且未被插件隐藏的项，`DrawerBoxPage` 用 `toZoned` 拖动整理。
@@ -70,7 +70,7 @@
 - 流程：逐字符比较，同为数字时取连续数字段、去前导零后先比长度再比值，其余按小写字符比，末了用长度与原始串打破平局。
 - 产出：`file_2` 排在 `file_10` 之前的比较器。
 
-### `core/util/FileKind.kt` · 8137 B
+### `core/util/FileKind.kt` · 8452 B
 - 更新：`FileKind` 现有二十个值，新增 `DB`（数据库图标与标签）用于 `.db`、`.sqlite`、`.sqlite3`、`.db3`，`PLUGIN`（拼图图标与插件标签）用于 `.strp` 插件包，以及 `CHM`（书本图标与 CHM 标签）用于 `.chm` 帮助文件。
 - 入口：文件行图标、拖拽层、动作面板、回收站与 `OpenResolver`。
 - 流程：`FileKind` 二十个枚举各带 Material 图标与标签；`FileKinds.of` 按扩展名集合加特例（`.apk.1`、`strp`、`db`/`sqlite`/`sqlite3`/`db3`、`.chm`、`senc`、密钥文件、数字分卷、插件声明的归档后缀）判定，未命中落 `BINARY`；`getCustomIcon` 先查 `customFileIcons` 再查 STGX。
@@ -86,7 +86,7 @@
 - 流程：在 `files/home` 建目录（本身是软链则先删），再用 `Os.symlink` 把外部存储挂成 `home/sdcard`。
 - 产出：`ensure` 返回 home 目录，`path` 返回规范路径，作为默认落地目录。
 
-### `core/util/IntentUtils.kt` · 3856 B
+### `core/util/IntentUtils.kt` · 4275 B
 - 入口：分享、外部打开与“打开方式”的调用点。
 - 流程：先用 `SharePolicy` 判断能否外发，可发时经 `FileProvider` 换 Uri；`openWith` 弹选择器，`openIn` 指定组件直发；`share` 先把不可直读的文件复制进 `cache/share`，再发 `ACTION_SEND` 或 `SEND_MULTIPLE`。
 - 产出：成功标志或直接拉起系统界面；`mimeType` 未知回落 `*/*`。

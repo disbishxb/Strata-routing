@@ -16,7 +16,7 @@
 - 流程：把请求转成内部 `PickerActivity` 的 FILE/FILES 模式并带上 MIME，取回 `PickerResult` 的内容 URI；多选时把 URI 全放进 `ClipData`，结果只保留 URI，不暴露文件路径。
 - 产出：`RESULT_OK` 加一个或一组带读权限的 `content://` URI（打开文档另带可持久化标志）；取消或异常返回 `RESULT_CANCELED`。
 
-### `feature/picker/PickerActivity.kt` · 5384 B
+### `feature/picker/PickerActivity.kt` · 5418 B
 - 入口：清单里非导出的 Activity，由内部契约或 `PickerBridgeActivity` 启动；`attachBaseContext` 先套应用语言与插件文本上下文。
 - 流程：读 `EXTRA_MODE`/`EXTRA_MIME`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`，用 500 ms 超时取首帧设置，在 `StrataTheme` 内提供密度与设置并挂载复用 `ExplorerViewModel` 的 `PickerScreen`；无起始路径时退回外部存储根，再退回 `filesDir`。
 - 产出：`finishWith` 过滤空串回传 `EXTRA_PATHS`；非目录模式再用 `FileProvider` 生成 `EXTRA_URIS`，附带读写授权与 `ClipData`。

@@ -89,12 +89,12 @@
 - Flow: only writes `sdk.dir` pointing at the local Android SDK.
 - Output: the local SDK path (not meant for version control).
 
-### `app/build.gradle.kts` · 10611 B
+### `app/build.gradle.kts` · 10649 B
 - Entry: builds the `app` module.
 - Flow: sets `namespace` / `applicationId` to `dev.cluvex.strata`, `compileSdk 37`, `minSdk 24`, `targetSdk 36`, with versions from gradle.properties; when `keystore.properties` exists it creates the release signing config (otherwise release falls back to debug signing); defines debug, release (minified, resources shrunk) and minified build types; ABI splits depend on `strata.splitApks`; Java 17 plus desugaring; enables Compose, BuildConfig and AIDL; sets packaging excludes; registers `cargoHostBuild` so JVM tests build the host native library and pass `java.library.path` and the pdfium path; finally declares Compose, Coil, SMB/SFTP/FTP/WebDAV, media playback including FFmpegKit full, jadx/smali/apksig, BouncyCastle, the editor, libsu/Shizuku/Dhizuku/Ackpine and other dependencies.
 - Output: APK build, signing, splits, tests and the dependency set.
 
-### `gradle/libs.versions.toml` · 10848 B
+### `gradle/libs.versions.toml` · 10964 B
 - Entry: the Gradle version catalog.
 - Flow: centrally declares AGP, Kotlin, the Compose BOM/Material3 Expressive, AndroidX, coroutines, serialization, Coil, compression and network libraries, Media3, FFmpegKit full, apksig/BouncyCastle, the Sora editor, jadx/smali, libsu/Shizuku and their versions and coordinates.
 - Output: the shared dependency version source for all modules.

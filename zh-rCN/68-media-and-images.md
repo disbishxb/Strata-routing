@@ -11,7 +11,7 @@
 - 流程：`getPackageArchiveInfo` 取出 `applicationInfo`，把 `sourceDir`/`publicSourceDir` 指回 APK 路径再 `loadIcon`，缩放到 192 px 的 ARGB_8888；`ApkIcon(path, modified)` 是 Coil 的 data 类型，`ApkIconKeyer` 用路径加修改时间做缓存键。
 - 产出：可直接解码的图标位图或 `null`；失败都收敛为 `null`，由调用方回退到按文件类型着色的占位图标。
 
-### `core/media/AudioArtwork.kt` · 2365 B
+### `core/media/AudioArtwork.kt` · 2845 B
 - 入口：`StrataApp.newImageLoader` 注册 `AudioArtFetcher`/`AudioArtKeyer`，`FileRow` 为每个音频条目请求 `AudioThumbnail`（列表与网格都一样）。
 - 流程：先用 `MediaFiles.readable` 取得可读路径，受限存储（root、Shizuku、Dhizuku）因此可用；随后 `MediaMetadataRetriever` 读出内嵌封面，`BitmapFactory` 解码并缩小，结果以“路径+修改时间”为键缓存成 `cacheDir/audio_art` 下的文件。
 - 产出：交给 Coil 的 `ImageBitmap`，失败返回 `null` 让文件行回落到类型图标；缓存目录随缓存一起清理，异常不会抛到列表里。
@@ -55,7 +55,7 @@
 - 流程：播放期间发出带标题和播放状态的常驻 `MediaNotification`，暂停、播完与销毁时清除；未授予通知权限时不发通知。
 - 产出：自带播放列表的视频页；`LightSystemBarIcons` 强制浅色系统栏图标，离开时恢复。
 
-### `feature/media/MusicPlayerSheet.kt` · 9572 B
+### `feature/media/MusicPlayerSheet.kt` · 18317 B
 - 入口：`Opener.MUSIC_PLAYER` 不压路由，而是让 `AppShell` 打开 `OpenDialog.Music(item)` 底部弹层。
 - 流程：`rememberMediaController` 用 `SessionToken` 连到 `PlaybackService`，销毁时释放；控制器就绪且当前 `mediaId` 不是本条时，取同目录音频列表、映射成 `MediaItem`、`setMediaItems` 定位并 `play`；监听 `onMediaMetadataChanged` 更新标题与内嵌封面（`artworkData` 解码成位图）。
 - 产出：与应用外播放共用同一会话的面板——封面、标题、艺术家/专辑、进度与时间、随机/上一首/播放/下一首/循环、倍速，以及“停止”（`stop` 并 `clearMediaItems` 后关闭）。
@@ -70,7 +70,7 @@
 - 流程：`DisposableEffect` 记下状态栏与导航栏的浅色标记并置为 `false`（图标转白），离开时按记录恢复。
 - 产出：深色全屏页上可见的系统栏图标，不改页面布局与留白。
 
-### `feature/media/FontViewerScreen.kt` · 7363 B
+### `feature/media/FontViewerScreen.kt` · 10298 B
 - 入口：`Opener.FONT_VIEWER` 压入 `Route.Font(item)`；`AppShell` 只传条目与返回回调。
 - 流程：经 `MediaFiles.readable` 取本地路径，同一 IO 任务里 `FontInfoReader.read` 解析元数据并构造 `FontFamily(Font(local))` 直接加载字体；顶部卡列 family、样式、格式（集合时带数量）、字形数、版本、设计者与版权，下面可编辑示例文本，按 12/16/20/28/36/48/64 sp 七档预览，末尾用拉丁大小写、数字符号与波斯字母展示覆盖范围。
 - 产出：字体信息加实时排样预览；解析或加载失败时整页显示错误文案，标题回退到文件名。
@@ -139,3 +139,46 @@
 
 ## 68.5 跨册说明
 `MediaFiles` 的可读副本同时服务文件行、分享与搜索（`22`、`30`）；`ApkIcons`/`BundleIconLoader` 只管图标，APK 与分卷识别在 `45`；查看器由 `10` 的 `Opener` 分发。
+
+## 68.6 歌词、音频标签与字体库（v2.3.0）
+
+### `core/media/Lyrics.kt` · 5338 B
+- 入口：`MusicPlayerSheet` 当前歌曲变化时调用 `Lyrics.load`，LRC 解析也供嵌入歌词复用。
+- 流程：优先读取歌曲同目录同名 `.lrc`（上限 512 KB），否则解析内嵌歌词；支持 `[mm:ss.xx]` 多时间戳、`[offset:]`、逐字 `<mm:ss.xx>` 标签、忽略元数据标签；无时间戳行继承上一时间，同时间戳行合并为中英双语，整首无时间戳时按普通文本返回且不可点击。
+- 产出：`ParsedLyrics(lines, synced)`；播放面板据此高亮当前行、拖动暂停跟随并支持点击行跳转。
+
+### `core/media/AudioTags.kt` · 7151 B
+- 入口：`AudioTagsScreen` 与 `AudioArtwork` 回退路径调用 `read`/`write`，支持 MP3、FLAC、M4A、OGG、WAV 等容器。
+- 流程：基于 jaudiotagger 读取标题、艺术家、专辑、专辑艺术家、作曲、流派、年份、音轨、光盘、注释、歌词与内嵌封面；写入时逐个字段 `setField`/`deleteField`，封面先删再以 `ArtworkFactory` 写回。
+- 产出：`AudioTags.Data`；读失败或容器不支持时抛错，由界面显示错误或回退。
+
+### `core/media/FontLibrary.kt` · 1812 B
+- 入口：`FontViewerScreen` 的导入按钮与 `FontsScreen` 的导入/删除操作。
+- 流程：字体存放在 `files/fonts`；导入前用 `FontInfoReader` 校验并处理重名 `(1)` 后缀，删除只允许删除库目录内的文件。
+- 产出：本机字体库列表与增删结果。
+
+### `feature/media/AudioTagsScreen.kt` · 12150 B
+- 入口：`AppShell` 的 `Route.AudioTags(item)`，由长按菜单/选择菜单的音频标签动作打开。
+- 流程：顶部保存按钮写回标签；主体显示封面与音频时长/码率/声道/采样率信息，字段依次为标题、艺术家、专辑、专辑艺术家、作曲、流派、年份、音轨、光盘、注释、歌词；封面支持选择图片与移除；只读时禁用编辑；返回时若有未保存修改弹确认。
+- 产出：编辑后的标签数据交给 `AudioTagsViewModel.save`。
+
+### `feature/media/AudioTagsViewModel.kt` · 4569 B
+- 入口：`AudioTagsScreen` 创建并调用 `load(item, rootEnabled)` 与 `save(data)`。
+- 流程：不可直写的文件先经 `MediaFiles.readable` 取出并复制到 `cache/audio_tags` 工作副本，保存后通过 `FileAccess.openOutput` 写回原路径；直写文件用 jaudiotagger 原位保存。
+- 产出：`AudioTagsUiState`（加载/保存/错误/只读/数据/消息）。
+
+### `feature/media/FontsScreen.kt` · 10779 B
+- 入口：抽屉“字体”入口通过 `Route.Fonts` 打开。
+- 流程：列出 `FontLibrary` 中的字体，每项显示字体名、文件名、大小与实时排样预览；点击进入字体查看器，顶部导入按钮通过内置选取器选择字体文件，删除前弹出确认。
+- 产出：字体库管理页面。
+
+## 68.7 第二轮测试修正（v2.3.0）
+
+- `feature/media/MusicPlayerSheet.kt` · 18292 B：封面与歌词改为 `HorizontalPager` 左右滑动切换，圆点指示器可点击，不再使用文字按钮；歌词页点按行跳转、拖动暂停跟随与“回到当前”保持不变。
+- `feature/media/FontsScreen.kt` · 10779 B：列表顶部新增“系统字体”，每个字体带启用单选；启用后写入设置并由主题全局生效。
+- `ui/theme/Theme.kt` · 8056 B：新增 `activeFont` 参数，从 `files/fonts` 加载启用字体构造 `FontFamily`，同时覆盖 `Typography` 与 `LocalTextStyle`，使应用界面文本统一使用启用字体。
+- `core/media/AudioArtwork.kt` · 2845 B：先尝试系统封面，失败再经 `AudioTags` 回退读取 APIC；不再重复解码。
+
+## 68.8 第三轮测试修正（v2.3.0）
+
+- `feature/media/MusicPlayerSheet.kt` · 18317 B：`HorizontalPager` 关闭 overscroll 回弹，当前页改用 `settledPage` 判断，滑到歌词页结束后才触发歌词自动滚动，消除滑动后的“弹一下”。

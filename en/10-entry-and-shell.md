@@ -11,7 +11,7 @@
 - Flow: `attachBaseContext` wraps the base context with `AppLocales.wrap` and adds `PluginContext` when text overrides or code plugins exist; `onCreate` initializes in a fixed order — reload the STGX grammar registry, initialize the MTSX catalog, point `DshzArchive.stagingRoot`, `GshzArchive.stagingRoot` and `ChmArchive.stagingRoot` at `cacheDir`, install the app language (`AppLocales.install`), reload the plugin runtime (`PluginRuntime.reload`), set `Formatters` locale, `Vault.init`, `HomeDir.ensure` (creates the sdcard link inside `files/home`), `PasswordStore.init`, `AppLock.track`, `RootManager.init`, `TaskBoard.init`, `SafFileSystem.appContext`, and finally, each in `runCatching`, Shizuku, Dhizuku and `SoundPoolDevice` (preloads sounds and tracks foreground activities).
 - Output: global singletons are ready; `newImageLoader` installs the video-frame, GIF/APNG and SVG decoders plus the APK icon fetcher/keyer for Coil, so every image request in the app uses this loader.
 
-### `MainActivity.kt` · 9165 B
+### `MainActivity.kt` · 10090 B
 - Entry: LAUNCHER start, or one of the `OpenFileActivity`/viewer `activity-alias` entries (`VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`, file/content and common MIME types); `attachBaseContext` first applies the app language and the plugin text context.
 - Flow: `onCreate` installs the splash screen and enables edge-to-edge, binds biometrics with `DeviceAuth.attach`, creates `SettingsRepository`, and reads the first frame of settings with a 500 ms timeout. Per settings it adds `FLAG_SECURE`, applies `AppLock`, toggles the recents screenshot flag, and seeds the Persian-calendar and sound switches. It then parses the intent by component alias: `VIEW`/`EDIT` and `SEND`/`SEND_MULTIPLE` (taking the first `EXTRA_STREAM` Uri) become an `IncomingRequest`; `OpenFileActivity` maps to locate, viewer aliases map to `IncomingMode`, and `PdfViewerActivity` (plus PDF `VIEW`s sent directly to MainActivity) becomes a `ReaderSource` (file path or content Uri). Each parse increments a sequence number and `onNewIntent` updates it the same way so a reused Activity still responds; `EXTRA_PATH` / `EXTRA_PATH_OTHER` are only read on DEBUG builds.
 - `setContent`: continuously collects settings; on change it syncs the security flags, `AppLock`, sounds and calendar preference; `StrataTheme`, `LocalUiDensity` and `LocalSettings` provide the global environment; a `Box` holds `AppLockGate` around `AppShell` with `PluginSplashHost` overlaid for plugin splash screens.
@@ -19,7 +19,7 @@
 
 ## 10.2 Routing, shell and drawer
 
-### `ui/AppShell.kt` · 63429 B
+### `ui/AppShell.kt` · 67413 B
 - Entry: called by `MainActivity` after the theme and lock gate; parameters carry the initial settings, settings repository, start paths, an external PDF `ReaderSource`, an external file Uri, `IncomingMode` and an incrementing sequence number.
 - Flow: it first checks storage access — when denied it shows `PermissionScreen`, except for an external PDF, which opens a read-only `PdfReaderScreen` directly. It then creates the `ExplorerViewModel`, `RouteStack`, drawer state, snackbar, `TermuxViewModel` and the saveable-state holder, and subscribes to explorer bookmarks and storages for the drawer.
 - Intents and lifecycle: `LaunchedEffect`s handle the external PDF (clear then push `Route.Pdf(external = true)`), start paths (active/inactive pane) and the external file (by sequence and `IncomingMode`: locate clears the stack and calls `locateIncoming`; image/video/audio/text/Markdown are materialised through `IncomingContent.viewerItem` and push the matching route or open the music sheet); returning to `Route.Files` triggers `refreshAll` and `checkRemoteEdits`; `ON_RESUME` registers package-install/media-mount broadcasts and refreshes, `ON_PAUSE` unregisters.
@@ -39,7 +39,7 @@
 - Flow: `push` with `Route.Files` clears the stack instead of pushing; otherwise it appends a `RouteEntry`, each with an auto-incrementing `key`, its own `ViewModelStore` and default factory. `replace` pops then pushes, `pop` removes the top, `clear` empties the stack.
 - Output: `top` / `route` drive `AppShell`'s `AnimatedContent`; after an entry is popped, `AppShell` clears its view models and saveable state in `onDispose`, and an empty stack means the file page.
 
-### `ui/drawer/StrataDrawer.kt` · 28566 B
+### `ui/drawer/StrataDrawer.kt` · 29357 B
 - Entry: the content of `AppShell`'s `ModalNavigationDrawer`, receiving the root path, root mode, bookmarks, remote storages, drawer box, open state and `DrawerActions`.
 - Flow: on entry, reduced motion decides the entrance animation and each block staggers in. Top to bottom it renders: the brand mark, a storage-usage card (`StatFs` computes the used ratio, drawn as a wave gauge), a six-tile `Places` grid (Download/Pictures/DCIM/Movies/Music/Documents, analogous hues from `TemperatureCache`), the bookmark row, system folders (`/`, plus `/data` and `/system` under root mode), remote storages and Wi-Fi sharing, drawer tools (links generated from `drawerBox` components that are not stowed and not hidden by a plugin), plugin menus (declarative shortcuts and code-plugin menu entries), the vault card (observing `VaultStore.State`), and the recycle-bin/settings buttons at the bottom.
 - Output: display and click forwarding only; every action returns through `DrawerActions` so `AppShell` can navigate, switch folders or open the vault.
@@ -49,19 +49,19 @@
 - Flow: on Android 13+ it reads/writes the system `LocaleManager.applicationLocales`; on older versions it stores the language tag in `SharedPreferences("strata_locale"/"tag")`, `wrap` builds a locale-aware `ConfigurationContext`, and `applyTo` updates the Application resources; `install` registers `AndroidStrings` as the `L10n` string source.
 - Output: the global string source and language persistence; `current`/`set` let the settings page read and change the language.
 
-### `feature/drawerbox/DrawerBoxScreen.kt` · 7229 B
+### `feature/drawerbox/DrawerBoxScreen.kt` · 7463 B
 - Entry: opened as `Route.DrawerBox` from the drawer tools, receiving current settings and open/release callbacks.
 - Flow: filters `settings.drawerBox` down to `stowed` components, sorted by component name (the top-bar button flips ascending/descending); an empty list shows the box's empty state; tapping a card opens its page, while the right-hand button releases the component back to the drawer.
 - Output: `onOpen` / `onRelease` callbacks; `AppShell` either navigates or calls `settingsRepo.toggleDrawerComponent(component, false)` to persist.
 
 ## 10.3 Theme and expressive components
 
-### `ui/theme/Theme.kt` · 7257 B
+### `ui/theme/Theme.kt` · 8232 B
 - Entry: `MainActivity` wraps the app in `StrataTheme(appearance)`.
 - Flow: it reads `PluginRuntime.revision` and merges plugin accent and wallpaper colors via `PluginRuntime.appearance`; `ThemeMode` plus the system setting decides dark; `StrataColors.scheme` uses dynamic colors when wallpaper colors are available and supported, otherwise generates a scheme from seed/style/contrast via material-kolor, with pure-black mode pulling the surface ramp toward black. It also builds a `Density` with text scaling, `Shapes` scaled by the corner setting, a `MotionScheme` chosen by `MotionStyle` (all `snap` for reduced motion), and an empty `HapticFeedback` when haptics are off.
 - Output: `MaterialExpressiveTheme` around the content, `LocalAppearance` provided, and status/navigation bar icon contrast following dark mode.
 
-### `ui/theme/KindColors.kt` · 2415 B
+### `ui/theme/KindColors.kt` · 2445 B
 - Entry: file rows, icons and other components that color by file type call `KindPalette.colors`.
 - Flow: `FileKind` maps to a fixed hue (folders map to `null`); when `colorful` is off or the hue is null it falls back to a neutral container color; otherwise `TonalPalette` generates container/content colors for the current light/dark mode, cached per kind and per hue.
 - Output: `KindColors(container, content)` used by `FileRow`, the drawer and other file-type coloring.
@@ -71,7 +71,7 @@
 - Flow: `strataShapes(scale)` scales every Material shape and clamps to at least 2 dp; `IconShape.toShape()` maps the icon-shape setting to rounded, circular or a `MaterialShapes` polygon.
 - Output: the global `Shapes` and icon background shapes.
 
-### `ui/theme/Type.kt` · 362 B
+### `ui/theme/Type.kt` · 1294 B
 - Entry: the theme and any UI needing monospace text.
 - Flow: `StrataTypography` simply uses the Material defaults; `MonoTextStyle` provides a 13 sp monospace style.
 - Output: the global typography object and the code/path text style.
@@ -96,7 +96,7 @@
 - Flow: `PolygonMorph` interpolates a `Morph` between two `RoundedPolygon`s, scales by bounds and rotates the resulting path; `MorphShape` exposes it as a Compose `Shape` and `MorphPainter` draws it on a Canvas; `MorphLoader` cycles through the seven shapes of `LoaderShapes.cycle` while rotating, stopping at the middle frame under reduced motion.
 - Output: reusable shape morphing and loading animation.
 
-### `ui/ActionIcons.kt` · 7279 B
+### `ui/ActionIcons.kt` · 7555 B
 - Entry: the explorer toolbar, selection menu and item action sheet.
 - Flow: three extension properties map every `BrowseAction`, `SelectionAction` and `SheetAction` enum value to a Material icon.
 - Output: the single action-to-icon mapping, so UI only refers to the enums.

@@ -11,7 +11,7 @@
 - 流程：`attachBaseContext` 用 `AppLocales.wrap` 包装 base，并在有文本覆写或代码插件时套上 `PluginContext`；`onCreate` 按固定顺序初始化——重载 STGX 语法注册表、初始化 MTSX 词法目录、把 `DshzArchive.stagingRoot`、`GshzArchive.stagingRoot` 与 `ChmArchive.stagingRoot` 指向 `cacheDir`、安装应用语言（`AppLocales.install`）、重载插件运行时（`PluginRuntime.reload`）、设置 `Formatters` 的 locale、`Vault.init`、`HomeDir.ensure`（在 `files/home` 内建 sdcard 软链）、`PasswordStore.init`、`AppLock.track`、`RootManager.init`、`TaskBoard.init`、`SafFileSystem.appContext`，最后在 `runCatching` 中依次拉起 Shizuku、Dhizuku 和 `SoundPoolDevice`（预载音效并跟踪前台 Activity）。
 - 产出：全局单例就绪；`newImageLoader` 给 Coil 装上视频帧、GIF/APNG、SVG 解码器以及 APK 图标 fetcher/keyer，全应用的图片请求都走这个 loader。
 
-### `MainActivity.kt` · 9165 B
+### `MainActivity.kt` · 10090 B
 - 入口：LAUNCHER 启动，或被 `OpenFileActivity` 与各查看器 `activity-alias`（`VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`，file/content 与常见 MIME）唤起；`attachBaseContext` 先套应用语言与插件文本上下文。
 - 流程：`onCreate` 先装启动屏并开启 edge-to-edge，`DeviceAuth.attach` 绑定生物识别；创建 `SettingsRepository`，用 500 ms 超时取首帧设置；按设置加 `FLAG_SECURE`、应用 `AppLock`、按应用锁开关设置最近任务截图开关、写入波斯历与音效开关。随后解析意图并按组件别名决定模式：`VIEW`/`EDIT` 与 `SEND`/`SEND_MULTIPLE`（取 `EXTRA_STREAM` 首个 Uri）传入 `IncomingRequest`，`OpenFileActivity` 走定位、各查看器别名映射到 `IncomingMode`、`PdfViewerActivity`（及直接指向 MainActivity 的 PDF VIEW）转成 `ReaderSource`（file 路径或 content Uri）；每次解析递增序号，`onNewIntent` 用同一路径更新，复用中的 Activity 也能响应；仅 DEBUG 构建读取 `EXTRA_PATH` / `EXTRA_PATH_OTHER`。
 - `setContent`：持续收集设置流；设置变化时同步安全标志、AppLock、音效与日历偏好；用 `StrataTheme`、`LocalUiDensity`、`LocalSettings` 提供全局环境；`Box` 内由 `AppLockGate` 包住 `AppShell`，上层叠加 `PluginSplashHost` 显示插件开屏。
@@ -19,7 +19,7 @@
 
 ## 10.2 路由、外壳与抽屉
 
-### `ui/AppShell.kt` · 63429 B
+### `ui/AppShell.kt` · 67413 B
 - 入口：`MainActivity` 在主题与锁屏门之后调用；参数带首屏设置、设置仓库、启动路径、外部 PDF `ReaderSource`、外部文件 Uri、`IncomingMode` 与递增序号。
 - 流程：先检查存储权限——未授权时显示 `PermissionScreen`，但外部 PDF 例外，直接给只读 `PdfReaderScreen`。随后创建 `ExplorerViewModel`、`RouteStack`、抽屉状态、Snackbar、`TermuxViewModel` 与可保存状态容器；订阅浏览器的书签与存储列表供抽屉使用。
 - 意图与生命周期：`LaunchedEffect` 分别处理外部 PDF（清栈后压入 `Route.Pdf(external = true)`）、启动路径（活动/非活动窗格）、外部文件（按序号与 `IncomingMode`：定位则清栈调 `locateIncoming`，图片/视频/音频/文本/Markdown 经 `IncomingContent.viewerItem` 物化后压对应路由或弹音乐面板）；回到 `Route.Files` 时触发 `refreshAll` 与 `checkRemoteEdits`；`ON_RESUME` 注册包安装/媒体挂载广播并刷新，`ON_PAUSE` 注销。
@@ -39,7 +39,7 @@
 - 流程：`push` 遇到 `Route.Files` 时改为清空栈，其余情况追加 `RouteEntry`；每个 `RouteEntry` 生成自增 `key`，并自带 `ViewModelStore` 与默认工厂；`replace` 先弹出栈顶再推入；`pop` 移除栈顶；`clear` 清空。
 - 产出：`top` / `route` 驱动 `AppShell` 的 `AnimatedContent`；条目被弹出后，`AppShell` 在 `onDispose` 中清掉它的 ViewModel 与 saveable 状态，栈空即回到文件页。
 
-### `ui/drawer/StrataDrawer.kt` · 28566 B
+### `ui/drawer/StrataDrawer.kt` · 29357 B
 - 入口：`AppShell` 的 `ModalNavigationDrawer` 内容，接收根路径、root 模式、书签、远程存储、抽屉盒、开合状态和 `DrawerActions`。
 - 流程：进入时按“减少动态效果”决定入场动画，各区块用 stagger 依次淡入/上浮。内容自上而下为：品牌标、存储用量卡（`StatFs` 算已用比例，波浪 gauge）、`Places` 六宫格（Download/Pictures/DCIM/Movies/Music/Documents，色相伴色来自 `TemperatureCache`）、书签横排、系统目录（`/`，root 模式下另有 `/data`、`/system`）、远程存储与 WiFi 分享、抽屉工具（按 `drawerBox` 中未收纳且未被插件隐藏的组件生成链接）、插件菜单（声明式快捷入口与代码插件菜单项）、保险库卡（观察 `VaultStore.State`）、底部回收站与设置按钮。
 - 产出：只做展示与点击转发；所有动作回到 `DrawerActions`，由 `AppShell` 决定是跳页、切目录还是打开保险库。
@@ -49,19 +49,19 @@
 - 流程：Android 13+ 直接读写系统 `LocaleManager.applicationLocales`；更低版本把语言 tag 存在 `SharedPreferences("strata_locale"/"tag")`，`wrap` 生成带 locale 的 `ConfigurationContext`，`applyTo` 更新 Application 的 resources；`install` 把 `AndroidStrings` 设为 `L10n` 的字符串源。
 - 产出：全局字符串来源与语言持久化；`current`/`set` 供设置页读取当前语言、触发切换。
 
-### `feature/drawerbox/DrawerBoxScreen.kt` · 7229 B
+### `feature/drawerbox/DrawerBoxScreen.kt` · 7463 B
 - 入口：从抽屉工具进入（`Route.DrawerBox`），参数带当前设置、打开/收纳回调。
 - 流程：从 `settings.drawerBox` 过滤出 `stowed` 的组件，按组件名排序（顶部按钮切换升降序）；列表为空显示收纳箱空状态；每张卡片点击打开对应页面，右侧按钮把组件放回抽屉。
 - 产出：`onOpen` / `onRelease` 回调给 `AppShell`，后者跳页或调用 `settingsRepo.toggleDrawerComponent(component, false)` 持久化。
 
 ## 10.3 主题与表现力组件
 
-### `ui/theme/Theme.kt` · 7257 B
+### `ui/theme/Theme.kt` · 8232 B
 - 入口：`MainActivity` 用 `StrataTheme(appearance)` 包住整个应用。
 - 流程：读取 `PluginRuntime.revision`，用 `PluginRuntime.appearance` 合并插件主题色与壁纸色开关；再按 `ThemeMode` 与系统深浅色决定 dark；`StrataColors.scheme` 在有壁纸色且系统支持时取动态色，否则由 seed、style、contrast 经 material-kolor 生成，纯黑模式再把 surface 系列压向黑色；同时构造文字缩放后的 `Density`、按圆角缩放生成的 `Shapes`、按 `MotionStyle` 选择的 `MotionScheme`（减少动态时全部 `snap`），并在关闭触感时提供空 `HapticFeedback`。
 - 产出：`MaterialExpressiveTheme` 包裹内容，提供 `LocalAppearance`；状态栏/导航栏图标明暗随 dark 切换。
 
-### `ui/theme/KindColors.kt` · 2415 B
+### `ui/theme/KindColors.kt` · 2445 B
 - 入口：文件行、图标等需要按文件类型着色的组件调用 `KindPalette.colors`。
 - 流程：`FileKind` 映射到固定色相（文件夹为 `null`）；`colorful` 关闭或色相为空时回退到中性容器色；否则用 `TonalPalette` 按深浅模式生成容器/内容两色，并分别按 `FileKind`、色相缓存。
 - 产出：`KindColors(container, content)`，供 `FileRow`、抽屉等统一文件类型配色。
@@ -71,7 +71,7 @@
 - 流程：`strataShapes(scale)` 把所有 Material 形状按比例缩放并保证最小 2 dp；`IconShape.toShape()` 把设置里的图标形状枚举映射到圆角、圆形或 MaterialShapes 多边形。
 - 产出：全局 `Shapes` 与图标底板形状。
 
-### `ui/theme/Type.kt` · 362 B
+### `ui/theme/Type.kt` · 1294 B
 - 入口：主题与需要等宽文本的界面。
 - 流程：`StrataTypography` 直接使用 Material 默认排版；`MonoTextStyle` 提供 13sp 等宽样式。
 - 产出：全局排版对象与代码/路径文本样式。
@@ -96,7 +96,7 @@
 - 流程：`PolygonMorph` 用 `Morph` 在两种 `RoundedPolygon` 间插值，按边界等比缩放、旋转后画到路径；`MorphShape` 把它变成 Compose `Shape`，`MorphPainter` 供 Canvas 直接画；`MorphLoader` 在 `LoaderShapes.cycle` 的七个形状间循环变形并旋转，减少动态时停在中间帧。
 - 产出：可复用的形状变形与加载动画。
 
-### `ui/ActionIcons.kt` · 7279 B
+### `ui/ActionIcons.kt` · 7555 B
 - 入口：浏览器工具栏、选择菜单、条目动作面板。
 - 流程：三个扩展属性把 `BrowseAction`、`SelectionAction`、`SheetAction` 枚举逐一映射为 Material 图标。
 - 产出：动作到图标的唯一映射，UI 只引用枚举。

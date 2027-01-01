@@ -6,7 +6,7 @@
 
 ## 80.1 编辑器
 
-### `feature/editor/TextEditorScreen.kt` · 53256 B
+### `feature/editor/TextEditorScreen.kt` · 63977 B
 - 更新：纵/横向进度条只在对应方向存在可滚动范围时出现；滑块可拖动滚动，指示器可见性由实时滚动状态驱动。
 - 更新：统计栏位于顶栏正下方且可点击（打开文件信息对话框），文件名显示在统计栏而不是顶栏标题；保留底部符号栏、增加滚动进度条，并为 HTML 与 Markdown 都提供预览入口。
 - 入口：`AppShell` 在 `Route.Editor(path)` 上装配，注入路径、root 开关、`EditorPrefs` 与写回回调；Markdown 预览页的“编辑”压入同一路由，`.md` 打开时还带一个“预览”回调。
@@ -14,7 +14,7 @@
 - 生命周期与离开：`LifecycleResumeEffect` 每次回前台检查外部修改；`DisposableEffect` 收起键盘并把当前文本 `stash` 回 ViewModel；返回键先关查找栏，有未保存改动则弹三键对话框（保存 / 放弃 / 取消）。
 - 产出：顶栏标题只显示文件名，因此仍能容纳 undo/redo、保存（仅脏且非只读）、可运行文件才出现的运行按钮、查找开关与溢出菜单（转行、取色、文本处理、语法、主题、字号、编码、行尾、重载和十六进制）；底部统计栏拼出行列（分页时加上首页偏移）、页码、总行数、文件大小、编码与 BOM、行尾、语法和只读标记，位于页码栏与符号栏之上。内容可滚动时，右侧与底边的细进度条显示纵向与横向滚动位置。
 
-### `feature/editor/TextEditorViewModel.kt` · 23054 B
+### `feature/editor/TextEditorViewModel.kt` · 23124 B
 - 入口：屏幕创建即持有；`load(path, rootEnabled, charset, force)` 是唯一加载入口，同路径重复调用只递增 `loadSeq` 重放已缓存文本，强制重载才重读磁盘。
 - 流程：IO 线程先 `TextMateEngine.init`，按本地可写或 root 开关选 `LocalFileAccess` 与 `RootManager.access`，取 1 MB 头部样本；`shouldPage` 对超过 1 MB、或 128 KB 以上且最长行超 32 KB 的文件启用分页，二进制 XML 与资源表永不翻页；可翻页编码用 `TextPager.index` 建索引，否则超过 20 MB 只标 `tooLarge`，其余整读。整读路径先试 `BinaryResources` 把二进制 XML 转成可编辑文本、把 `resources.arsc` 转成只读转储，失败才走 `TextEncoding.decode` 得到字符集、BOM 与行尾；分页时只解首页并按页行数求和得到总行数。
 - 产出：`EditorUiState` 驱动整个界面；`save` 依次做行尾转换、可编码校验（失败置 `encodingProblem`）、`FileBackup.beforeSave`、写入、更新 `stamp` 并复位 `EditTracker`，分页保存把改动页与转码页流式写入缓存临时文件再整体覆盖并重建索引。
@@ -67,7 +67,7 @@
 - 流程：`EditorChrome.from` 把 M3 色板映射成背景、行号槽、当前行、选区、光标、块线、滚动条、补全窗、匹配、分隔符、不可见字符等色位，透明度按用途分级；`StrataColorScheme` 继承 `TextMateColorScheme`，在 `applyDefault` 之后再把 chrome 色覆盖上去，使 TextMate 主题与界面材质一致。
 - 产出：自动主题模式下的编辑器骨架配色；`autoThemeId` 按明暗给出 `light-plus` 或 `dark-plus`，`isDarkBackground` 用亮度加权判断底色深浅。
 
-### `feature/editor/CodeEditorView.kt` · 1441 B
+### `feature/editor/CodeEditorView.kt` · 1920 B
 - 更新：关闭 Sora 自带滚动条，仅保留组件层的纵向/横向滚动进度条；编辑器加载期间也禁止拖动。
 - 入口：`TextEditorScreen` 编辑区的唯一实现，用 `AndroidView` 承载 Sora。
 - 流程：工厂里创建 `CodeEditor`，固定 LTR 布局与文本方向、等宽字体、当前行高亮、光标动画、双指缩放、粘性滚动、自动缩进、括号补全与匹配高亮，然后交给 `controller.attach`；`onRelease` 里 `detach` 并 `release()` 释放原生资源。
@@ -155,7 +155,7 @@
 - 流程（行内）：代码、图片、链接、自动链接、加粗、斜体、删除线与反斜杠转义由同一个扫描器渲染；插入前统一转义 HTML，`safeUrl` 只放行 `#`、相对路径、`http`、`https`、`mailto` 与 `data`，其他协议一律替换为 `https://markdown.invalid/`。
 - 产出：`Rendered(html, outline, title)`，HTML 是完整文档（`data-theme`、viewport、`preview.css` 与 `preview.js`），大纲驱动抽屉，title 填进顶栏。
 
-### `feature/markdown/PreviewWebView.kt` · 11561 B
+### `feature/markdown/PreviewWebView.kt` · 13305 B
 - 更新：HTML 主文档重新通过 `strata.file` URL 加载（恢复正常渲染）；`openPreviewFile` 仍会为主文档及受限目录中的相对资源回退到 root 与 Shizuku 访问。
 - 入口：两个预览页都以 `AndroidView` 挂载它；`PreviewController` 暴露 `scrollToLine`、`scrollToAnchor`、`find`。
 - 流程：开启 JavaScript 与 DOM 存储，同时关闭网络加载、文件访问与内容访问；`shouldInterceptRequest` 响应两个伪主机——`_assets_` 映射到 `assets/preview/preview.css|preview.js`，`strata.file` 经 `Uri.encode(path, "/")` 映射回文件系统，只服务 GET/HEAD，其余返回 405/403/404。因此相对图片按文档目录解析；调用方可传 `allowedRoot` 限定子目录，但随应用发布的预览故意不限制。
@@ -167,3 +167,38 @@
 - 入口：HTML 打开器与预览内的本地链接会压入 `Route.HtmlPreview(path)`。
 - 流程：文件不可直接读时依次尝试 root 与 Shizuku 访问，经 `MediaFiles.readable` 复制，再由 `PreviewWebView` 以原始文档目录为基准供给；目录内的脚本、样式与图片可用，指向另一个 `.html` 的链接打开新预览，其他链接沿用 Markdown 的链接策略。
 - 产出：顶栏含文件名、返回与编辑；不限制预览目录，与需求要求的 MT 行为一致。
+
+## 80.4 多文件编辑与分页标准（v2.3.0）
+
+### `feature/editor/EditorWorkspace.kt` · 1500 B
+- 入口：`TextEditorScreen` 打开文件时调用 `open`，文件面板据此列出已打开文件。
+- 流程：按路径保存 `EditorSession`（`TextEditorViewModel`、最小化、保留标记）；关闭时释放 ViewModel；离开编辑器时清理既未最小化也未保留且不脏的会话。
+- 产出：跨屏幕保留多文件编辑状态，支持最小化、保留、切换与关闭。
+
+### `feature/editor/TextEditorScreen.kt` · 63977 B
+- 更新：顶部新增“已打开的文件”入口，打开左侧文件面板；面板列出全部会话并显示脏标记、最小化标记与保留图钉，支持选择其他文件、最小化当前文件、关闭会话与通过内置选择器打开更多文件；切换文件时暂存当前文本并恢复目标会话文本。
+- 更新：`onOpenHex` 与预览回调改为接收活动文件路径，分页阈值对齐 MT（超过 20,000,000 字符才分页）。
+
+### `feature/hex/HexWorkspace.kt` · 1227 B
+- 入口：`HexEditorScreen` 打开文件时调用 `open`。
+- 流程：按路径保存 `HexEditorViewModel` 会话及其最小化/保留标记；关闭时先关闭文档再取消 ViewModel 作用域。
+- 产出：十六进制编辑器多文件会话；切换文件保留各自的修改、撤销与选区。
+
+### `feature/hex/HexEditorScreen.kt` · 37266 B
+- 更新：顶部新增文件面板入口；面板支持切换、最小化、保留、关闭会话与打开更多文件；切换文件直接使用对应 ViewModel 的文档状态；离开或放弃修改时按最小化/保留标记清理会话。
+
+## 80.5 第二轮测试修正（v2.3.0）
+
+- `feature/editor/TextEditorScreen.kt` · 63957 B：打开文件面板增加关闭按钮与当前会话选中底色；切换/最小化/离开时把当前文本同时写入会话草稿与 ViewModel，离开时仅在编辑器未脱管时暂存，避免 `stash("")` 覆盖导致切回文件空白；新增 `LaunchedEffect(activePath)` 恢复会话草稿。
+- `feature/hex/HexEditorScreen.kt` · 37246 B：文件面板同样增加关闭按钮与选中底色。
+- `feature/explorer/ExplorerScreen.kt` · 67702 B：顶栏新增文本编辑器按钮，可直接进入已有编辑器会话或选择文件；快捷方式动作改为选项对话框。
+
+## 80.6 第三轮测试修正（v2.3.0）
+
+- `feature/editor/TextEditorScreen.kt` 与 `feature/hex/HexEditorScreen.kt`：打开文件面板的选中行增加左右内边距，选中底色不再贴住文件名。
+
+## 80.7 字体跟随（v2.3.0）
+
+- `ui/theme/Theme.kt`：新增 `LocalActiveFontFile`，向编辑器提供启用字体的文件路径。
+- `feature/editor/CodeEditorView.kt` · 1920 B：编辑器文本与行号使用启用字体（未启用时回退等宽字体），并在字体变化时更新。
+- `feature/markdown/PreviewWebView.kt` · 13305 B：拦截 `strata.preview/_font_/` 提供启用字体文件，并在页面加载完成后注入 `@font-face` 与全局字体样式；Markdown 预览在字体变化时重新加载。

@@ -6,7 +6,7 @@
 
 ## 70.1 Root
 
-### `core/root/RootManager.kt` · 6138 B
+### `core/root/RootManager.kt` · 8817 B
 - Entry: `StrataApp.onCreate` calls `init`; the settings page, install backends, the explorer and `FileOperations` read `state` or call `request`.
 - Flow: `init` sets the libsu default builder (`FLAG_MOUNT_MASTER`, 20 s timeout); `request` first checks `Shell.getShell().isRoot`, then probes `su -c id` once (3 s) — success means GRANTED, otherwise DENIED; the flavor comes from ksud/apd/magisk under `/data/adb`, reported as KernelSU, APatch or Magisk.
 - File system: `access` returns a `RootFileAccess`; the remote `FileSystemManager` is bound to `StrataRootService` via `RootService.bind` (20 s timeout, `bindMutex` prevents concurrent binds, handles are dropped on disconnect).
@@ -16,7 +16,7 @@
 - Entry: libsu's `RootService` instantiates it inside the root process, triggered by `RootManager.bind`.
 - Output: `onBind` only returns `FileSystemManager.getService()`, exposing the root process's file-system service as a binder.
 
-### `core/root/RootShell.kt` · 3630 B
+### `core/root/RootShell.kt` · 3591 B
 - Entry: `ExplorerViewModel`'s root directory listing calls it first, so restricted folders remain browsable even when the libsu file service fails to bind.
 - Flow: runs a single `stat -c '%n|%F|%s|%Y' -- * .[!.]* ..?*` through `su -c` for the whole directory instead of spawning a process per entry, parses name/type/size/mtime from the right, and skips `.`/`..`; the caller's `FileAccess` is stored on every `FileItem` so icons, thumbnails and opening files inside restricted folders can read through root.
 - Output: a `FileItem` list carrying privileged `access` for directory navigation; returns null without root or when the path does not exist.
@@ -31,7 +31,7 @@
 - Flow: `file`/`child` build remote `File`s with `getFile`, and streams plus read/write channels all go through the remote file system (write channels carry CREATE and TRUNCATE); symlinks use `isSymlink` and `createNewSymlink`, throwing localized IO errors on collision or failure.
 - Output: `list` maps a remote directory to `FileItem`s and `openChannel` serves random access; `isRoot` is always true, which lets callers decide whether to offer elevation.
 
-### `core/root/RootPosixApi.kt` · 1407 B
+### `core/root/RootPosixApi.kt` · 1411 B
 - Entry: the properties panel and permission editors — screens that need POSIX metadata.
 - Flow: `lstat` runs `RootCommands.stat` and parses it; `chmod`/`chown` throw the first stderr line as `IOException` on a non-zero exit; `readlink` just returns null on failure.
 - Output: the root implementation of `PosixApi`; uid/gid display names come from `AndroidIds`.
@@ -128,3 +128,8 @@
 
 ## 70.5 Boundaries of the three channels
 Both root and Shizuku yield a `RootFileAccess`, so callers only pick a source by "is it authorized"; Termux never touches the app's file system and runs scripts through `RUN_COMMAND` alone, with results returning over the broadcast receipt.
+
+## 70.6 Custom su command (v2.3.0)
+
+### `core/root/RootManager.kt` · 8817 B
+- Update: adds `suCommand`/`setSuCommand`; `tokens` parses a quoted command prefix and `suProcess` appends `-c <script>` when `-c` is absent; `request`, `probeSuExec`, `exec` and `execSync` use the configured command first while the default `su` keeps using libsu; `RootShell` fallback and `RootPosixApi` share the same entry point.

@@ -51,7 +51,7 @@
 - Flow: `ArchiveTree` indexes normalized paths, synthesizes missing parent directories and lets real entries displace synthesized ones; `normalize` unifies backslashes and drops empty segments and `.`.
 - Output: the `ArchiveEntry` list and tree; the tree offers `list` / `files` / `sizeOf` for per-directory display, whole-folder extraction and size totals, and `canUpdate` is true only for the ZIP family, which is what lets the UI offer editing.
 
-### `core/archive/ArchiveManager.kt` · 19723 B
+### `core/archive/ArchiveManager.kt` · 20087 B
 - Entry: the explorer's extract action and the archive screen's "extract to" pass the archive path, destination, optional password, an `ArchiveSelection` and a `Conflict` to `extract`; in `ArchiveSelection(paths, base)` empty `paths` means the whole archive and `base` drops the upper path so entries land in the current directory; `isExtractable` / `extractionFolderName` serve the action sheet and the default folder name; `createZip` is a thin wrapper kept for older callers.
 - Flow: dispatch by extension to DSHZ / GSHZ / CHM / zip / 7z / rar / tar / single stream. DSHZ (including its split volumes) uses `DshzArchive.extract` with the optional password; GSHZ uses `GshzArchive.extract` through an `Output`-backed `Sink`, emits byte progress and accepts no password; CHM uses `ChmArchive.extract` through the same sink and is read-only. ZIP is first scanned without a password; only when an entry carries the encryption flag does it demand a password and switch to zip4j streaming. 7z normalizes commons-compress `PasswordRequiredException` and IO errors into `PasswordRequiredException` / `WrongPasswordException` and clears the key cache at the end. RAR first stages unreadable volumes to a temp directory via `RarArchive.readable`, then streams through `NativeBridge.rarStream` entry by entry (`RarSink` begin/write/end), translating error codes with `RarArchive.failure`. TAR and single-stream inputs wrap gzip/bzip2/xz/zstd/lz4 by suffix, and 7z/RAR progress reports no total when it is unknown.
 - Flow: `Output` is the single write path — it maps entry names through the selection, joins the destination path and verifies the canonical result still sits inside the destination, raising `SecurityException` to stop zip-slip; conflicts are handled as SKIP, KEEP_BOTH via `uniqueSibling`, or OVERWRITE, creating parent folders as needed; a failed destination write is wrapped as `DestinationException` so it is not mistaken for a wrong password.
@@ -100,3 +100,12 @@
 
 ## 60.5 Boundary notes
 RAR relies entirely on the native bridge; this volume only handles volume resolution, header parsing and error-code translation. The 7z AES decoder is patched in by `StrataAesDecoder.install()` during `ArchiveManager` initialization. Anything beyond ZIP capabilities (7z header encryption, RAR, tarballs, single-stream formats, split sets, CHM) is read-only, and the editing actions disappear from the UI accordingly.
+
+## 60.5 Plugin archive suffix recognition (v2.3.0)
+
+### `core/archive/ArchiveManager.kt` · 20087 B
+- Update: `isExtractable`, `extract` and `extractionFolderName` treat suffixes declared by `PluginRuntime.isArchive` as ZIP containers, matching `ArchiveReader`; opening contents from plugin-declared archives no longer reports "Unsupported archive".
+
+## 60.6 Second test-round fixes (v2.3.0)
+
+- `core/archive/ArchiveManager.kt`: `zipSuffixes` now includes `.strp` and `.aar`, so opening contents from a plugin package viewed as an archive no longer reports "Unsupported archive"; plugin `actions.archives` suffixes remain ZIP containers.

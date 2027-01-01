@@ -39,7 +39,7 @@
 - 流程：从 `assets/github_contributors.json` 读取贡献者（login/name/profileUrl/本地头像路径/贡献次数），打乱后交给 `ContributorWallCanvas`；标题旁显示人数徽章；点击头像弹 `ExpressiveDialog`，展示大头像、@login 与贡献次数，确认按钮用系统意图打开 GitHub 主页。
 - 产出：关于页底部的贡献者区；无数据时整段隐藏。
 
-### `feature/settings/SettingsPages.kt` · 60009 B
+### `feature/settings/SettingsPages.kt` · 61163 B
 - 入口：`SettingsScreen` 的 `when` 逐页分发；每页接收设置快照、`SettingsActions` 与返回回调，只做取值与呈现，副标题与分组标题都取自资源。
 - 流程：列表页顶部复用 `ThemePreview`，布局组设 `ViewMode`、`UiDensity`（走 `setUiDensity`）与文件名换行，文件组管隐藏文件、扩展名、文件夹优先、`SortBy` 与降序，其后是缩略图/APK 图标组与日期、大小、`DateStyle`、`SizeUnits`、24 小时制组；行为页给启动位置入口（跳 `StartLocationPage`）、窗格模式步进卡、双击返回退出、点图标即选中与任务期间常亮。
 - 流程：操作页设 `ConflictChoice`（ASK/KEEP_BOTH/OVERWRITE/SKIP，对话框里带 `photo (1).jpg` 式示例）、保留修改时间、默认进回收站、自动清理天数（0 为从不）、打开回收站链接，以及备份开关与时间戳；阅读器只设 `ReaderTheme`、阅读常亮，并把“忘记阅读位置”做成一次性动作，触发后原地换成已完成的说明；编辑器主题从 `assets/textmate/themes.json` 解析且首项为跟随应用，清单只在进页时读一次、解析失败就退化为只有跟随应用，字号滑杆外还有行号、固定行号、当前行、括号、缩进参考与空白符，输入组管 `EditorPrefs.TAB_WIDTHS`、自动缩进、自动闭合、换行与符号栏，滚动组管粘性滚动、双指缩放、光标动画与常亮，字号与 Tab 宽度都按整数提交。
@@ -79,7 +79,7 @@
 - 流程：先给说明正文；第一组把 `Donation` 里的收款地址以等宽可选中文本列出，右侧按钮写剪贴板并 snackbar 反馈；第二组给说明文字与二维码按钮，缺说明时留空白占位，复制与二维码互不影响，地址只做展示、不直接跳转。
 - 产出：二维码由 `QrCode.generate` 现生成位图，放进 `ExpressiveDialog` 展示，`QrCode.saveToGallery` 保存到相册并分成功/失败提示；本页不写任何设置，也不改托盘或通知。
 
-### `feature/settings/DrawerBoxPage.kt` · 6603 B
+### `feature/settings/DrawerBoxPage.kt` · 6837 B
 - 入口：设置首页的抽屉盒入口；把 `DrawerBoxEntry` 列表转成两区 `Zoned`（已放回 / 已收纳）。
 - 流程：走同一个 `ZoneEditor`，容量不限，每行只给一个方向按钮（`MoveToInbox` 收纳或 `Outbox` 放回），拖动与按钮都会改布局，变更立即经 IO 协程写 `repo.setDrawerBox`，回写时用 pending 防止跳动，两组内都保留相对顺序，重置走同一条提交路径。
 - 产出：布局持久化并可一键恢复 `DrawerBoxEntry.defaults()`；`DrawerComponent` 各档（语言、命令、应用、取色、签名、插件、语法、抽屉盒）都有固定图标，空分组显示各自占位文案，抽屉据此生成工具链接。
@@ -100,3 +100,7 @@
 
 ## 50.6 说明
 本册页面只负责把设置项映射到 `SettingsActions`，真正的读写、默认值与迁移在 `52` 的 `SettingsRepository`；`SettingsPage` 与 `ToolbarTab` 是页面分发的唯一依据，接入新页面时要在枚举、首页分组、搜索条目与 `when` 中同时登记。外观类页面只写偏好，主题计算与生效在 `10.3`；工具栏与抽屉盒共用 `ZoneEditor` 与 `Zoned` 分区模型，模型定义与编解码在 `15`；文件 API 页（`ApiPage.kt`，含应用策略搜索与厂商后台弹窗权限行）在 `95` 说明；本册不重复枚举定义与存储细节。
+
+## 50.7 工具栏“选择”页签闪退修复（v2.3.0）
+
+- `core/model/ActionLayout.kt`：`DEFAULT_SELECTION` 的 `AUDIO_TAGS` 误加成了第四个分区，`ZoneEditor` 访问分区时越界导致“选择”页签闪退；现改回固定三区，将 `AUDIO_TAGS` 放入隐藏区。

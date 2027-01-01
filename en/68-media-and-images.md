@@ -11,7 +11,7 @@
 - Flow: `getPackageArchiveInfo` yields the `applicationInfo`; it points `sourceDir`/`publicSourceDir` back at the APK path, calls `loadIcon`, and scales the result to a 192 px ARGB_8888 bitmap. `ApkIcon(path, modified)` is the Coil data type and `ApkIconKeyer` keys the cache by path plus modification time.
 - Output: a decodable icon bitmap or `null`; every failure collapses to `null` so callers fall back to the file-kind placeholder.
 
-### `core/media/AudioArtwork.kt` · 2365 B
+### `core/media/AudioArtwork.kt` · 2845 B
 - Entry: `StrataApp.newImageLoader` registers the `AudioArtFetcher`/`AudioArtKeyer` pair, and `FileRow` requests an `AudioThumbnail` for every audio item in list and grid mode.
 - Flow: the file is first resolved to a readable path with `MediaFiles.readable`, which is what makes restricted storages (root, Shizuku, Dhizuku) work; `MediaMetadataRetriever` then reads the embedded picture, the bytes are decoded with `BitmapFactory` and scaled down, and the result is cached as a file under `cacheDir/audio_art` keyed by path plus modification time.
 - Output: an `ImageBitmap` for Coil, or `null` so the row falls back to the kind icon; the cache directory is cleared with the rest of the cache, and failures never throw into the list.
@@ -55,7 +55,7 @@
 - Flow: while playing it posts an ongoing `MediaNotification` with the title and playback text, and clears it on pause, end and dispose; posting is skipped until notification permission is granted.
 - Output: a video page with its own playlist; `LightSystemBarIcons` forces light system-bar icons and restores them on exit.
 
-### `feature/media/MusicPlayerSheet.kt` · 9572 B
+### `feature/media/MusicPlayerSheet.kt` · 18317 B
 - Entry: `Opener.MUSIC_PLAYER` does not push a route; `AppShell` opens the `OpenDialog.Music(item)` bottom sheet instead.
 - Flow: `rememberMediaController` connects to `PlaybackService` with a `SessionToken` and releases on dispose; once the controller exists and the current `mediaId` is not this file, it builds the sibling audio list, maps it to `MediaItem`s, calls `setMediaItems` at the current index and plays; a `Player.Listener` follows `onMediaMetadataChanged` to update the title and embedded artwork (decoded from `artworkData`).
 - Output: a control panel sharing the session with out-of-app playback — artwork, title, artist/album, progress and times, shuffle/previous/play/next/repeat, speed, and Stop (`stop`, `clearMediaItems`, then dismiss).
@@ -70,7 +70,7 @@
 - Flow: a `DisposableEffect` remembers the light status/navigation bar flags, sets both to `false` (white icons) and restores the recorded values on dispose.
 - Output: visible system-bar icons on dark pages without touching the page's own layout or insets.
 
-### `feature/media/FontViewerScreen.kt` · 7363 B
+### `feature/media/FontViewerScreen.kt` · 10298 B
 - Entry: `Opener.FONT_VIEWER` pushes `Route.Font(item)`; `AppShell` passes only the item and the back callback.
 - Flow: `MediaFiles.readable` gives a local path, and one IO task runs `FontInfoReader.read` for the metadata and builds `FontFamily(Font(local))` to load the font. A top card lists family, style, format (with the count for collections), glyph count, version, designer and copyright; below it an editable sample is rendered at 12/16/20/28/36/48/64 sp, and Latin upper/lower case, digits and punctuation, and Persian letters follow to show coverage.
 - Output: font metadata plus a live type specimen; a parse or load failure replaces the page with the error text and falls back to the file name in the title.
@@ -139,3 +139,46 @@
 
 ## 68.5 Cross-volume note
 The readable copies from `MediaFiles` also serve file rows, sharing and search (`22`, `30`); `ApkIcons`/`BundleIconLoader` only draw icons, while APK and split recognition live in `45`; viewers are dispatched by `Opener` in `10`.
+
+## 68.6 Lyrics, audio tags and font library (v2.3.0)
+
+### `core/media/Lyrics.kt` · 5338 B
+- Entry: `MusicPlayerSheet` calls `Lyrics.load` when the current song changes; LRC parsing is also reused for embedded lyrics.
+- Flow: prefers a same-named `.lrc` file next to the song (512 KB cap), otherwise parses embedded lyrics; supports multiple `[mm:ss.xx]` stamps, `[offset:]`, karaoke `<mm:ss.xx>` tags and ignores metadata tags; untimed lines inherit the previous timestamp and same-timestamp lines are merged as bilingual text; all-untimed files are returned as unsynced plain lines.
+- Output: `ParsedLyrics(lines, synced)` consumed by the player panel for highlighting, pausing follow while dragging and tap-to-seek.
+
+### `core/media/AudioTags.kt` · 7151 B
+- Entry: `AudioTagsScreen` and the `AudioArtwork` fallback call `read`/`write`; covers MP3, FLAC, M4A, OGG, WAV and other containers.
+- Flow: reads title, artist, album, album artist, composer, genre, year, track, disc, comment, lyrics and artwork through jaudiotagger; writes each field with `setField`/`deleteField` and replaces artwork via `ArtworkFactory`.
+- Output: `AudioTags.Data`; failures are reported to the caller.
+
+### `core/media/FontLibrary.kt` · 1812 B
+- Entry: import action in `FontViewerScreen` and import/delete actions in `FontsScreen`.
+- Flow: fonts live in `files/fonts`; import validates with `FontInfoReader` and resolves duplicate names with a `(1)` suffix; delete is restricted to files inside the library directory.
+- Output: local font list and add/delete results.
+
+### `feature/media/AudioTagsScreen.kt` · 12150 B
+- Entry: `AppShell` route `Route.AudioTags(item)`, opened from the long-press/more audio tag actions.
+- Flow: top-bar save writes tags back; header shows artwork and audio info; fields cover title, artist, album, album artist, composer, genre, year, track, disc, comment and lyrics; artwork can be replaced or removed; read-only files disable editing; leaving with unsaved edits asks for confirmation.
+- Output: edited tag data handed to `AudioTagsViewModel.save`.
+
+### `feature/media/AudioTagsViewModel.kt` · 4569 B
+- Entry: created by `AudioTagsScreen`, calls `load(item, rootEnabled)` and `save(data)`.
+- Flow: non-writable files are materialized through `MediaFiles.readable` and copied to a `cache/audio_tags` working copy, then written back through `FileAccess.openOutput`; writable files are saved in place.
+- Output: `AudioTagsUiState` (loading/saving/error/readOnly/data/message).
+
+### `feature/media/FontsScreen.kt` · 10779 B
+- Entry: drawer Fonts entry via `Route.Fonts`.
+- Flow: lists fonts from `FontLibrary` with name, file name, size and a live sample; tap opens the font viewer; the top import button uses the built-in picker and deletion asks for confirmation.
+- Output: font library management screen.
+
+## 68.7 Second test-round fixes (v2.3.0)
+
+- `feature/media/MusicPlayerSheet.kt`: cover and lyrics now switch through a `HorizontalPager` with tappable dots instead of text buttons; tap-to-seek, drag-to-pause-follow and "Back to current" remain.
+- `feature/media/FontsScreen.kt`: adds a System font entry and an enable radio for each font; enabling writes the setting and takes effect app-wide through the theme.
+- `ui/theme/Theme.kt`: new `activeFont` parameter loads the enabled font from `files/fonts` into a `FontFamily` and overrides both `Typography` and `LocalTextStyle`, so UI text uses the enabled font.
+- `core/media/AudioArtwork.kt`: tries the system artwork first and falls back to explicit APIC parsing through `AudioTags` without decoding twice.
+
+## 68.8 Third test-round fixes (v2.3.0)
+
+- `feature/media/MusicPlayerSheet.kt`: disables `HorizontalPager` overscroll rebound and determines the current page via `settledPage`, so lyric auto-scroll starts only after the swipe settles and the post-swipe bounce is gone.

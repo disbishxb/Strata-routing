@@ -138,3 +138,19 @@
 | Plugin bundled icon and previews | `72` · `PluginIconLoader.kt`, `PluginStore.kt`, `PluginManifest.kt` |
 | API overlay and ROM permissions | `95` · `ApiPermissionUi.kt`, `ApiPermissionActivity.kt` |
 | Media playback notification | `68` · `MediaNotification.kt`, `VideoPlayerScreen.kt` |
+
+## New flows (v2.3.0)
+
+| Feature | Where |
+|---|---|
+| Lyrics and LRC parsing | `68` · `MusicPlayerSheet.kt`, `core/media/Lyrics.kt` |
+| Audio artwork fallback and tag I/O | `68` · `AudioArtwork.kt`, `core/media/AudioTags.kt` |
+| Audio tag editor | `68` · `feature/media/AudioTagsScreen.kt`, `AudioTagsViewModel.kt` |
+| Text editor multi-file/minimize | `80` · `EditorWorkspace.kt`, `TextEditorScreen.kt` |
+| Hex editor multi-file | `80` · `HexWorkspace.kt`, `HexEditorScreen.kt` |
+| Font preview, import and library | `68` · `FontViewerScreen.kt`, `core/media/FontLibrary.kt`, `feature/media/FontsScreen.kt` |
+| Home-screen shortcuts | `22` · `ItemActionSheet.kt`; `15` · `core/util/Shortcuts.kt`; `10` · `MainActivity.kt` |
+| Fast delete (high-speed mode) | `22` · `ExplorerDialogs.kt`; `20` · `ExplorerViewModel.kt` |
+| .url target text sharing | `10` · `AppShell.kt`; `80` · `core/text/UrlShortcut.kt` |
+| Custom su command | `50`/`52` · settings; `70` · `RootManager.kt` |
+| Database structure and filter UI | `62` · `DatabaseEditor.kt`, `DbViewModel.kt`, `DbEditorScreen.kt` |

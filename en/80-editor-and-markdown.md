@@ -6,7 +6,7 @@
 
 ## 80.1 Editor
 
-### `feature/editor/TextEditorScreen.kt` · 53256 B
+### `feature/editor/TextEditorScreen.kt` · 63977 B
 - Update: vertical/horizontal progress bars only appear when that axis has a scroll range; their thumbs can be dragged to scroll, and indicator visibility is driven by the live scroll state.
 - Update: the statistics bar sits directly below the top bar and is clickable (opening a file-information dialog); the file name is shown in that bar instead of the top-bar title. The editor keeps its symbol bar, adds scroll progress bars, and offers the preview action for HTML files as well as Markdown.
 - Entry: assembled by `AppShell` for `Route.Editor(path)`, injected with the path, root switch, `EditorPrefs` and a write-back callback; the "Edit" action of the Markdown preview pushes the same route, and opening a `.md` file also carries a "Preview" callback.
@@ -14,7 +14,7 @@
 - Lifecycle and leaving: `LifecycleResumeEffect` checks for external changes on every return to the foreground; `DisposableEffect` hides the keyboard and `stash`es the current text back into the view model; back first closes the find bar, and with unsaved changes it opens a three-button dialog (save / discard / cancel).
 - Output: the top bar title shows only the file name, so the bar keeps room for undo/redo, save (only when dirty and not read-only), the run button for runnable files, the find toggle and the overflow menu (go-to-line, color picking, process text, syntax, theme, text size, encoding, line endings, reload and hex); a bottom statistics bar joins the cursor position (with the first-line offset when paged), page number, line count, file size, encoding and BOM, line ending, grammar and read-only mark, above the page bar and symbol bar. When the content scrolls, thin progress bars on the right and bottom edges show the vertical and horizontal scroll position.
 
-### `feature/editor/TextEditorViewModel.kt` · 23054 B
+### `feature/editor/TextEditorViewModel.kt` · 23124 B
 - Entry: owned from the moment the screen is created; `load(path, rootEnabled, charset, force)` is the only load entry, a repeat call on the same path merely increments `loadSeq` to replay the buffered text, and only a forced load re-reads the disk.
 - Flow: the IO thread runs `TextMateEngine.init` first, picks `LocalFileAccess` or `RootManager.access` by local writability and the root switch, and reads a 1 MB head sample; `resolveLanguage` asks `MtsxLanguages.languageFor` first, then falls back to the TextMate catalog and finally to a STGX entry, so an MT grammar always wins over a built-in TextMate language; `shouldPage` enables paging above 1 MB, or above 128 KB when the longest line exceeds 32 KB, while binary XML and resource tables never page; pageable charsets index with `TextPager.index`, otherwise files above 20 MB are marked `tooLarge` and the rest are read whole. A whole read first tries `BinaryResources` to turn binary XML into editable text and `resources.arsc` into a read-only dump, and only on failure goes through `TextEncoding.decode` for charset, BOM and line ending; a paged open decodes just the first page and sums page line counts for the total.
 - Output: `EditorUiState` drives the whole UI; `save` performs line-ending conversion, an encodability check (setting `encodingProblem` on failure), `FileBackup.beforeSave`, the write, a new `stamp` and an `EditTracker` reset, while a paged save streams edited and transcoded pages into a cached temp file, replaces the file wholesale and rebuilds the index.
@@ -67,7 +67,7 @@
 - Flow: `EditorChrome.from` maps the M3 scheme onto background, gutter, current line, selection, cursor, block line, scrollbar, completion popup, match, delimiter and non-printable slots with per-purpose alpha; `StrataColorScheme` extends `TextMateColorScheme` and re-applies the chrome colors after `applyDefault`, so the TextMate theme and the app surfaces agree.
 - Output: the editor chrome for automatic theme mode; `autoThemeId` returns `light-plus` or `dark-plus` by mode, and `isDarkBackground` uses a weighted luminance test.
 
-### `feature/editor/CodeEditorView.kt` · 1441 B
+### `feature/editor/CodeEditorView.kt` · 1920 B
 - Update: the Sora built-in scrollbars are disabled, leaving the component scroll-progress overlay as the only vertical/horizontal indicator; the overlay also disables dragging while the editor is loading.
 - Entry: the sole implementation of the editing surface in `TextEditorScreen`, hosting Sora through `AndroidView`.
 - Flow: the factory creates a `CodeEditor` with fixed LTR layout and text direction, a monospace typeface, current-line highlight, cursor animation, pinch zoom, sticky scroll, auto indent, bracket completion and matching-bracket highlight, then hands it to `controller.attach`; `onRelease` calls `detach` and `release()` to free the native resources.
@@ -155,7 +155,7 @@
 - Flow (inline): code spans, images, links, autolinks, bold, italic, strikethrough and backslash escapes are rendered by one scanner; HTML is escaped before insertion, and `safeUrl` allows only `#`, relative paths, `http`, `https`, `mailto` and `data`, replacing any other scheme with `https://markdown.invalid/`.
 - Output: `Rendered(html, outline, title)` where the HTML is a complete document (`data-theme`, viewport meta, `preview.css` and `preview.js`), the outline drives the drawer and the title fills the top bar.
 
-### `feature/markdown/PreviewWebView.kt` · 11561 B
+### `feature/markdown/PreviewWebView.kt` · 13305 B
 - Update: HTML main documents load through the `strata.file` URL again (restoring normal rendering); `openPreviewFile` still falls back to root and Shizuku access for the main document and relative resources in restricted directories.
 - Entry: both preview screens mount it as an `AndroidView`; a `PreviewController` exposes `scrollToLine`, `scrollToAnchor` and `find`.
 - Flow: JavaScript and DOM storage are on, while network loads, file access and content access are off; `shouldInterceptRequest` answers two pseudo hosts — `_assets_` URIs map to `assets/preview/preview.css|preview.js` and `strata.file` URIs map back to the file system via `Uri.encode(path, "/")`, serving only GET and HEAD and returning 405, 403 or 404 otherwise. Relative images therefore resolve against the document folder, and a caller may pass `allowedRoot` to fence a subtree, though the shipped previews leave it open on purpose.
@@ -167,3 +167,38 @@
 - Entry: `Route.HtmlPreview(path)` pushed by the HTML opener and by local links inside either preview.
 - Flow: the file is opened through `MediaFiles.readable` when it is unreadable directly, trying root and then Shizuku, then served by `PreviewWebView` with the original document folder as the base; scripts, styles and images inside the folder work, and links to another `.html` open a new preview while other links follow the same Markdown link policy.
 - Output: a top bar with the file name, back and edit; there is no directory restriction, matching the MT behaviour the requirement asked for.
+
+## 80.4 Multi-file editing and paging standard (v2.3.0)
+
+### `feature/editor/EditorWorkspace.kt` · 1500 B
+- Entry: `TextEditorScreen` calls `open` when opening a file; the files panel lists the sessions.
+- Flow: keeps an `EditorSession` per path (`TextEditorViewModel`, minimized and keep flags); closing releases the ViewModel; leaving the editor removes sessions that are neither minimized nor kept and have no unsaved changes.
+- Output: multi-file state that survives screens and supports minimize, keep, switch and close.
+
+### `feature/editor/TextEditorScreen.kt` · 63977 B
+- Update: a top-bar "Open files" action opens a left panel listing all sessions with dirty/minimized markers and keep pins; supports switching files, minimizing the current file, closing sessions and opening more files with the built-in picker; switching stashes the current text and restores the target session text.
+- Update: `onOpenHex` and preview callbacks receive the active file path; paging follows MT (only files over 20,000,000 characters are paged).
+
+### `feature/hex/HexWorkspace.kt` · 1227 B
+- Entry: `HexEditorScreen` calls `open` when opening a file.
+- Flow: keeps a `HexEditorViewModel` session per path with minimized/keep flags; closing closes the document then cancels the ViewModel scope.
+- Output: multi-file hex sessions that preserve edits, undo history and selection per file.
+
+### `feature/hex/HexEditorScreen.kt` · 37266 B
+- Update: a top-bar files action opens a panel to switch, minimize, keep, close sessions and open more files; switching uses the target ViewModel's document state; leaving or discarding removes sessions according to minimized/keep flags.
+
+## 80.5 Second test-round fixes (v2.3.0)
+
+- `feature/editor/TextEditorScreen.kt`: the open-files panel gains a close button and selected-row highlight; switching/minimizing/leaving stores the current text in both the session draft and ViewModel, and disposal only stashes when the editor is still attached, preventing an empty `stash("")` from blanking a restored file; a `LaunchedEffect(activePath)` restores the session draft.
+- `feature/hex/HexEditorScreen.kt`: the files panel also gains a close button and selected-row highlight.
+- `feature/explorer/ExplorerScreen.kt`: a top-bar text editor button opens an existing editor session or picks a file; the shortcut action now opens a choice dialog.
+
+## 80.6 Third test-round fixes (v2.3.0)
+
+- `feature/editor/TextEditorScreen.kt` and `feature/hex/HexEditorScreen.kt`: selected rows in the open-files panel get horizontal padding so the highlight no longer touches the file name.
+
+## 80.7 Font following (v2.3.0)
+
+- `ui/theme/Theme.kt`: adds `LocalActiveFontFile` to expose the enabled font file path to the editor.
+- `feature/editor/CodeEditorView.kt`: editor text and line numbers use the enabled font (falling back to monospace) and update when the font changes.
+- `feature/markdown/PreviewWebView.kt`: serves the enabled font file via `strata.preview/_font_/` and injects `@font-face` plus a global font style after page load; the Markdown preview reloads when the font changes.

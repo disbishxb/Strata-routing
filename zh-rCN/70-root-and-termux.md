@@ -6,7 +6,7 @@
 
 ## 70.1 root
 
-### `core/root/RootManager.kt` · 6138 B
+### `core/root/RootManager.kt` · 8817 B
 - 入口：`StrataApp.onCreate` 调 `init`；设置页、安装后端、浏览器与 `FileOperations` 读 `state` 或调 `request`。
 - 流程：`init` 设 libsu 默认 builder（`FLAG_MOUNT_MASTER`、20 秒超时）；`request` 先看 `Shell.getShell().isRoot`，失败再 `su -c id` 探一次（3 秒），成功即 GRANTED，否则 DENIED；风味按 `/data/adb` 下 ksud/apd/magisk 判 KernelSU、APatch、Magisk。
 - 文件系统：`access` 返回 `RootFileAccess`，远端 `FileSystemManager` 经 `RootService.bind` 绑到 `StrataRootService`（20 秒超时、`bindMutex` 防并发、断开即清缓存）。
@@ -16,7 +16,7 @@
 - 入口：libsu 的 `RootService` 在 root 进程实例化，`RootManager.bind` 发起绑定。
 - 产出：`onBind` 只返回 `FileSystemManager.getService()`，把 root 进程的文件系统服务暴露成 binder。
 
-### `core/root/RootShell.kt` · 3630 B
+### `core/root/RootShell.kt` · 3591 B
 - 入口：`ExplorerViewModel` 的 root 目录列表优先调用它，在 libsu 文件服务绑定失败时仍可浏览受限目录。
 - 流程：通过 `su -c` 执行一次 `stat -c '%n|%F|%s|%Y' -- * .[!.]* ..?*` 覆盖整个目录（不再逐项起子进程），从右侧解析名字/类型/大小/mtime 三个尾字段并跳过 `.`/`..`；调用方传入的 `FileAccess` 写入每个 `FileItem`，受限目录里的图标、缩略图与打开操作因此可以走 root 读取。
 - 产出：带特权 `access` 的 `FileItem` 列表供目录导航；无 root 或路径不存在时返回 null。
@@ -31,7 +31,7 @@
 - 流程：`file`/`child` 用 `getFile` 造远端 `File`，流与读写 channel 全走远端文件系统（写 channel 带 CREATE 与 TRUNCATE）；软链用 `isSymlink` 与 `createNewSymlink`，重名或失败抛本地化 IO 异常。
 - 产出：`list` 把远端目录列成 `FileItem`，`openChannel` 给随机读写；`isRoot` 恒为 true，上层据此决定是否提示提权。
 
-### `core/root/RootPosixApi.kt` · 1407 B
+### `core/root/RootPosixApi.kt` · 1411 B
 - 入口：属性面板、权限编辑等需要 POSIX 元数据的界面。
 - 流程：`lstat` 跑 `RootCommands.stat` 并解析；`chmod`/`chown` 非零退出码把 stderr 首行抛成 `IOException`；`readlink` 失败只返回 null。
 - 产出：`PosixApi` 的 root 实现，uid/gid 显示名交给 `AndroidIds` 查表。
@@ -128,3 +128,8 @@
 
 ## 70.5 三条通道的边界
 root 与 Shizuku 都产出 `RootFileAccess`，上层只按“是否已授权”挑来源；Termux 不碰应用文件系统，只经 `RUN_COMMAND` 跑脚本，结果走广播回执。
+
+## 70.6 自定义 su 命令（v2.3.0）
+
+### `core/root/RootManager.kt` · 8817 B
+- 更新：新增 `suCommand` 与 `setSuCommand`；`tokens` 解析带引号的命令前缀，`suProcess` 在未显式包含 `-c` 时补 `-c <脚本>`；`request`/`probeSuExec`/`exec`/`execSync` 优先使用该命令，默认 `su` 时仍走 libsu；`RootShell` 回退与 `RootPosixApi` 也复用同一入口。

@@ -138,3 +138,19 @@
 | 插件内置图标与预览 | `72` · `PluginIconLoader.kt`、`PluginStore.kt`、`PluginManifest.kt` |
 | API 授权浮层与 ROM 权限 | `95` · `ApiPermissionUi.kt`、`ApiPermissionActivity.kt` |
 | 媒体播放通知 | `68` · `MediaNotification.kt`、`VideoPlayerScreen.kt` |
+
+## 新增流程（v2.3.0）
+
+| 功能 | 去向 |
+|---|---|
+| 音乐歌词与 LRC 解析 | `68` · `MusicPlayerSheet.kt`、`core/media/Lyrics.kt` |
+| 音频封面回退与标签读写 | `68` · `AudioArtwork.kt`、`core/media/AudioTags.kt` |
+| 音频标签编辑界面 | `68` · `feature/media/AudioTagsScreen.kt`、`AudioTagsViewModel.kt` |
+| 文本编辑器多文件/最小化 | `80` · `EditorWorkspace.kt`、`TextEditorScreen.kt` |
+| 十六进制编辑器多文件 | `80` · `HexWorkspace.kt`、`HexEditorScreen.kt` |
+| 字体预览、导入与字体库 | `68` · `FontViewerScreen.kt`、`core/media/FontLibrary.kt`、`feature/media/FontsScreen.kt` |
+| 桌面快捷方式 | `22` · `ItemActionSheet.kt`；`15` · `core/util/Shortcuts.kt`；`10` · `MainActivity.kt` |
+| 快速删除（极速模式） | `22` · `ExplorerDialogs.kt`；`20` · `ExplorerViewModel.kt` |
+| .url 内部网址分享 | `10` · `AppShell.kt`；`80` · `core/text/UrlShortcut.kt` |
+| 自定义 su 命令 | `50`/`52` · 设置；`70` · `RootManager.kt` |
+| 数据库结构与筛选界面 | `62` · `DatabaseEditor.kt`、`DbViewModel.kt`、`DbEditorScreen.kt` |

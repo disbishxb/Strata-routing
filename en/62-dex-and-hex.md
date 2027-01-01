@@ -107,13 +107,13 @@
 
 ## 62.4 Hex editor
 
-### `feature/hex/HexEditorScreen.kt` · 28551 B
+### `feature/hex/HexEditorScreen.kt` · 37266 B
 - Entry: `Route.Hex` from `AppShell`, receiving `path`, `rootEnabled` (from the root setting) and `onBack`.
 - Paging and positioning: the available width and roughly 33.5 dp per byte decide whether a row holds 4, 8 or 16 bytes; the `LazyColumn` renders one `HexRow` each — offset at the left, hex byte cells, ASCII at the right, with distinct background and text colors for cursor, selection and modified bytes, and a half-typed nibble shown as `X_`; `snapshotFlow` hands the first visible row and visible row count to the view model to pick the load window, and a changed `scrollSeq` scrolls near the target row.
 - Interaction: tap selects, long-press starts a selection; back exits search, then cancels a pending nibble, then clears the selection, then leaves. The top bar carries undo, redo, save, search and a menu (go to offset, select range, copy as, paste from, zero fill, byte order, inspector); leaving with unsaved changes asks save/discard/cancel. `SearchPanel` picks a search type and byte order, searches forward or backward and runs replace or replace-all; `InspectorPanel` shows each width in two columns and toggles byte order; `HexKeypad` is a two-row 16-key nibble pad, hidden for read-only files.
 - Output: an editor that loads as it scrolls and edits bytes directly; messages go through the snackbar and the unsaved prompt reuses the shared expressive components.
 
-### `feature/hex/HexEditorViewModel.kt` · 15787 B
+### `feature/hex/HexEditorViewModel.kt` · 15898 B
 - Entry: `HexEditorScreen` starts it with `open`; `rootEnabled` decides whether the root channel is allowed.
 - Window: it tracks the first visible row and the visible row count, reads a window of at most 1 MB with 96 extra rows on each side, and reloads only when the viewport is not covered; `byteAt` reads from the window and shows a placeholder outside it. Disk access is serialised by one `Mutex`, and an incrementing sequence number drops stale results.
 - Editing and positioning: `tap` extends into a selection when an anchor is set, `longPress` sets the anchor, and `goto`/`selectRange` validate the range before requesting a scroll; `typeNibble` merges two nibbles into a byte and advances the cursor, `fillSelection` and `pasteFrom` are capped at 4 MB and truncate at end of file; `undo`/`redo` reuse the document stacks and follow the cursor.
@@ -121,19 +121,19 @@
 
 ## 62.5 Database editor
 
-### `core/db/DatabaseEditor.kt` · 6644 B
+### `core/db/DatabaseEditor.kt` · 12947 B
 - Update: DB tables are browsed with a rowid column when available and SQL write results trigger the caller write-back path.
 - Entry: `DbViewModel` opens a local `.db`/`.sqlite` file and runs every table/SQL operation on an IO thread.
 - Flow: `open` chooses read-write or read-only flags; `tables` reads `sqlite_master`; `columns` runs `PRAGMA table_info`; `readTable` first tries `SELECT rowid AS _rowid_, *` and falls back to plain `SELECT *` for WITHOUT ROWID tables; `query`/`execute` return up to 500 rows or run `execSQL`; `updateRow`/`deleteRow` bind values by column and rowid.
 - Output: typed `DbTableInfo`, `DbColumn` and `DbResult` values consumed by the database screen; identifiers are quoted.
 
-### `feature/db/DbViewModel.kt` · 12642 B
+### `feature/db/DbViewModel.kt` · 15235 B
 - Update: databases in restricted or read-only locations are copied through root/Shizuku access into a writable cache copy; row edits, deletes and write SQL statements are written back to the original file using the privileged access.
 - Entry: `DbEditorScreen` calls `load(path, rootEnabled)` when the route opens.
 - Flow: an unreadable database is copied through root or Shizuku access into `cacheDir/db-editor` and opened read-only; table selection loads columns and 200 rows; `runSql` executes the SQL editor text; `updateRow`/`deleteRow` then reload the current table.
 - Output: `DbUiState` with tables, current table, result grid, SQL mode, read-only flag and transient messages.
 
-### `feature/db/DbEditorScreen.kt` · 23592 B
+### `feature/db/DbEditorScreen.kt` · 39778 B
 - Update: DB files use the `FileKind.DB` database icon; the editor UI is unchanged and reports read-only only when no writable privileged path exists.
 - Entry: `Route.Db` from `AppShell`; `OpenResolver` sends `.db`, `.sqlite`, `.sqlite3` and `.db3` files to it.
 - Flow: the top bar toggles SQL mode and refreshes; the table list uses Expressive `ListItem` rows; the result grid is a monospace table with horizontal row scrolling; tapping a row with a rowid opens an edit dialog and a delete action; SQL mode offers a multiline editor plus execute and result grid.
@@ -141,3 +141,23 @@
 
 ## 62.6 Division of labour with neighbouring volumes
 Opener selection, extension checks and the stack push for `Route.Dex` and `Route.Hex` live in `10`; dex entries inside archives and APK signing are outside this volume. `core/dex` only handles one dex container and `core/hex` knows nothing about file formats; both receive their path and permissions from their own view model.
+
+## 62.7 Hex multi-file and database UI improvements (v2.3.0)
+
+### `feature/hex/HexWorkspace.kt` · 1227 B
+- See the multi-file section in `80`; `HexEditorScreen` keeps one `HexEditorViewModel` per path through this workspace.
+
+### `core/db/DatabaseEditor.kt` · 12947 B
+- Update: `DbColumn` now carries not-null, default value and primary-key flags; adds `DbFilterKind` (contains/equals/gt/ge/lt/le/starts/ends), `indexes` and `triggers` queries; `readTable`/`countRows` build WHERE by filter kind.
+
+### `feature/db/DbViewModel.kt` · 15235 B
+- Update: table structure (columns, indexes, triggers, create SQL) is loaded with the data page; filtering uses `filterKind` plus `clearFilter`; SQL execution records elapsed time.
+
+### `feature/db/DbEditorScreen.kt` · 39778 B
+- Update: selecting a table shows Structure and Data table tabs; the structure tab shows basic info, fields (primary key/not null/default), indexes and triggers; the filter bar adds condition kinds and clear; the SQL panel adds example statements, execution time and result statistics.
+
+## 62.8 Second test-round fixes (v2.3.0)
+
+- `core/db/DatabaseEditor.kt`: `query` reads cells by cursor type, shows BLOBs as `x'HEX'` text and restores that format to bytes on write, fixing "Unable to convert BLOB to string"; `tables` now carries column/row counts and global `allIndexes`/`allTriggers` queries were added.
+- `feature/db/DbEditorScreen.kt`: the database home adds Tables/Views/Indexes/Triggers tabs; table items show field and row counts; index and trigger pages list names, owning tables and contents.
+- `feature/db/DbViewModel.kt`: loads global index and trigger lists with the database.

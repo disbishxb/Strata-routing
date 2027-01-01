@@ -107,13 +107,13 @@
 
 ## 62.4 十六进制编辑器
 
-### `feature/hex/HexEditorScreen.kt` · 28551 B
+### `feature/hex/HexEditorScreen.kt` · 37266 B
 - 入口：`AppShell` 的 `Route.Hex`，传入 `path`、`rootEnabled`（取设置里的 root 开关）与 `onBack`。
 - 分页与定位：按可用宽度与每字节约 33.5 dp 决定每行 4、8 或 16 字节；`LazyColumn` 每行渲染一个 `HexRow`——行首偏移、逐字节十六进制、行尾 ASCII，游标、选区、已修改字节各用不同底色与字色，等待第二位的半字节显示成 `X_`；`snapshotFlow` 把首个可见行与可见行数交给 ViewModel 决定加载窗口，`scrollSeq` 变化时滚到目标行附近。
 - 交互：点击选中、长按起选区；返回键依次退搜索、取消半字节、清选区、离开。顶栏有撤销、重做、保存、搜索与菜单（跳转、选范围、复制为、粘贴自、清零、字节序、检查器）；未保存离开时弹保存/放弃/取消。`SearchPanel` 可选查找类型与字节序、按前后方向查找、替换与全部替换；`InspectorPanel` 两列列出各宽度解释并可切字节序；`HexKeypad` 是两行 16 键半字节键盘，只读文件不出现。
 - 产出：滚动即加载、可直接改字节的编辑器；消息走 Snackbar，未保存提示复用表达力组件。
 
-### `feature/hex/HexEditorViewModel.kt` · 15787 B
+### `feature/hex/HexEditorViewModel.kt` · 15898 B
 - 入口：`HexEditorScreen` 以 `open` 启动，`rootEnabled` 决定能否走 root 通道。
 - 窗口：记录首个可见行与可见行数，向前后各留 96 行余量读入不超过 1 MB 的窗口，视口未被覆盖时才重载；`byteAt` 从窗口取字节，窗口外显示占位点。磁盘访问统一由 `Mutex` 串行，自增序号丢弃过期结果。
 - 编辑与定位：`tap` 有锚点时扩成选区，`longPress` 设锚点，`goto` 与 `selectRange` 校验范围后请求滚动；`typeNibble` 两次拼成一个字节并前移游标，`fillSelection` 与 `pasteFrom` 受 4 MB 上限约束、超出文件末尾时截断；`undo`/`redo` 复用文档栈并跟随游标。
@@ -121,19 +121,19 @@
 
 ## 62.5 数据库编辑器
 
-### `core/db/DatabaseEditor.kt` · 6644 B
+### `core/db/DatabaseEditor.kt` · 12947 B
 - 更新：DB 表在可用时带 rowid 列浏览，SQL 写结果会触发调用方写回路径。
 - 入口：`DbViewModel` 打开本地 `.db`/`.sqlite` 文件，所有表与 SQL 操作在 IO 线程执行。
 - 流程：`open` 按可写性选择读写或只读标志；`tables` 读 `sqlite_master`；`columns` 执行 `PRAGMA table_info`；`readTable` 先尝试 `SELECT rowid AS _rowid_, *`，WITHOUT ROWID 表退回普通 `SELECT *`；`query`/`execute` 返回最多 500 行或执行 `execSQL`；`updateRow`/`deleteRow` 按列名与 rowid 绑定值。
 - 产出：供数据库界面使用的 `DbTableInfo`、`DbColumn` 与 `DbResult`；标识符统一加引号。
 
-### `feature/db/DbViewModel.kt` · 12642 B
+### `feature/db/DbViewModel.kt` · 15235 B
 - 更新：受限或只读位置的数据库经 root/Shizuku 访问复制为可写缓存副本；行编辑、删除与写 SQL 通过特权访问写回原文件。
 - 入口：`DbEditorScreen` 在路由打开时调用 `load(path, rootEnabled)`。
 - 流程：不可读的数据库经 root 或 Shizuku 访问复制到 `cacheDir/db-editor` 并以只读打开；选中表后加载列与 200 行；`runSql` 执行 SQL 编辑框内容；`updateRow`/`deleteRow` 后重新加载当前表。
 - 产出：含表列表、当前表、结果网格、SQL 模式、只读标志与临时消息的 `DbUiState`。
 
-### `feature/db/DbEditorScreen.kt` · 23592 B
+### `feature/db/DbEditorScreen.kt` · 39778 B
 - 更新：DB 文件使用 `FileKind.DB` 数据库图标；编辑界面不变，仅在没有可写特权路径时标记只读。
 - 入口：`AppShell` 的 `Route.Db`；`OpenResolver` 将 `.db`、`.sqlite`、`.sqlite3`、`.db3` 文件交给它。
 - 流程：顶栏切换 SQL 模式与刷新；表列表使用 Expressive `ListItem` 行；结果网格为等宽字体表格并支持逐行横向滚动；点击含 rowid 的行打开编辑对话框并可删除；SQL 模式提供多行编辑、执行与结果网格。
@@ -141,3 +141,23 @@
 
 ## 62.6 与相邻册的分工
 `Route.Dex` 与 `Route.Hex` 的打开器、扩展名判定与入栈在 `10`；归档内 dex 条目与签名不在本册。`core/dex` 只处理单个 dex 容器，`core/hex` 不感知格式，路径与权限由各自 ViewModel 注入。
+
+## 62.7 十六进制多文件与数据库界面优化（v2.3.0）
+
+### `feature/hex/HexWorkspace.kt` · 1227 B
+- 见 `80` 的多文件说明；`HexEditorScreen` 通过它按路径保留多个 `HexEditorViewModel`。
+
+### `core/db/DatabaseEditor.kt` · 12947 B
+- 更新：`DbColumn` 带非空、默认值与主键标记；新增 `DbFilterKind`（包含/等于/大于/大于等于/小于/小于等于/开头/结尾）、`indexes` 与 `triggers` 查询；`readTable`/`countRows` 改按过滤类型构建 WHERE。
+
+### `feature/db/DbViewModel.kt` · 15235 B
+- 更新：表结构（列、索引、触发器、建表 SQL）随数据页一起加载；筛选状态改为 `filterKind` 并新增 `clearFilter`；SQL 执行记录耗时。
+
+### `feature/db/DbEditorScreen.kt` · 39778 B
+- 更新：选中表后提供“结构/数据表”页签；结构页显示基本信息、字段（主键/非空/默认值）、索引与触发器；数据页过滤栏增加条件类型下拉与清除；SQL 面板提供示例语句、执行耗时与结果统计。
+
+## 62.8 第二轮测试修正（v2.3.0）
+
+- `core/db/DatabaseEditor.kt` · 12904 B：`query` 按游标类型读取单元格，BLOB 以 `x'HEX'` 文本显示，写入时把该格式还原为字节，修复“Unable to convert BLOB to string”；`tables` 附带字段数与表行数，并新增全局 `allIndexes`/`allTriggers`。
+- `feature/db/DbEditorScreen.kt` · 39778 B：数据库首页增加表/视图/索引/触发器页签；表项显示“字段数 · 记录数”；索引与触发器页直接列出名称、所属表与内容。
+- `feature/db/DbViewModel.kt` · 15235 B：打开数据库时一并加载全局索引与触发器列表。

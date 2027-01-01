@@ -16,7 +16,7 @@
 
 ## 20.2 ViewModel
 
-### `feature/explorer/ExplorerViewModel.kt` · 95454 B
+### `feature/explorer/ExplorerViewModel.kt` · 95495 B
 - 更新：普通导航延迟 0.5 秒进入阻塞状态，窗格顶部线性加载条、路径卡片回旋动画、变形加载动画与遮罩在该阈值后同时出现；书签通过 `immediateLoading` 跳过延迟，归档加载保持立即显示；移除了不再使用的每导航加载标志。
 - 入口与初始化：`AppShell` 通过 `ExplorerViewModel.factory` 创建 `AndroidViewModel`，默认注入设置、书签、远程连接三个仓库，构造时确定 `rootPath`、回收站（`RecycleBin.forStorage`）、`RemoteSessions`（按 id 查找保险库或普通连接，信任后写回仓库）、`DirectoryLister`（本地、root、远程、`/` 顶层探测四条取数通道，并以 `isMissing` 判断目录是否消失），左/中/右窗格初始都为根目录，初始窗格模式取自传给 factory 的设置，因此已保存的三窗格布局第一帧就能显示；`renameInfo` 提供 Android 存储的重命名约束，root 与 Shizuku 的可用性由 `privilegedAccess` 依次探测。`init` 并行订阅设置流（root 开关翻转时 `onRootModeChanged` 让经 root 打开的窗格退回 home、其余刷新）、书签、连接（同一 id 的主机或配置变化即 `sessions.forget`，连接表增删也即时反映到状态）、重命名历史、保险库状态（非 UNLOCKED 即 `leaveVault`）与回收站清理天数（命中即后台清理并提示条数）；随后用 `StartFolders.resolve` 解析左/中/右三个起始目录（返回 `StartPaths`），逐窗格以 `initial = true`、`HistoryOp.NONE` 导航，等所有 `navJobs` 结束后以 800 ms 防抖把三条路径写入 `lastFolders`；`onCleared` 关闭全部远程会话。
 - 流程（导航入口）：`setActive` 只切活动窗格，`setPaneMode` 把模式写进设置并保持活动窗格可见；`open` 仅对目录生效，`openPath` 负责去掉尾部斜杠、把相对路径接到当前目录、并在无 root/Shizuku 时把受限的 `Android/data` 等目录直接置成错误窗格；`navigateUp` 对远程先取协议父级、失败则用 `outsideStorages` 回退，对本地的应用私有目录同样提前拦截，其余用祖先链加 `fallbacks` 逐级上溯；`goBack` / `goForward` 消费历史栈，`goHome`、`refresh`、`refreshAll` 与 `showInFolder` 最终落回 `navigate`；三窗格下 `swapPanes` 把活动边缘窗格与中间窗格交换（中间窗格拒绝交换），其余模式交换左右；`listFirst` 全部候选失败时抛第一个异常，避免后续提示被末次失败覆盖；root 列表通道先取 `privilegedAccess(prompt = false)` 并把同一 `FileAccess` 交给 `RootShell.list` 回退用的 libsu 列目录，返回的条目因此带有特权访问。
@@ -27,7 +27,7 @@
 
 ## 20.3 屏幕
 
-### `feature/explorer/ExplorerScreen.kt` · 61388 B
+### `feature/explorer/ExplorerScreen.kt` · 72122 B
 - 入口：`AppShell` 常驻装配，传入 ViewModel、打开/打开方式/比较/高级搜索/抽屉回调与可选的全局 Snackbar；屏幕内部再取 `TermuxViewModel` 的会话，用 `produceState` 随活动目录探测 Termux 工程、随单选目录探测是否含 smali，并单独推导 SFTP 连接供“在此打开 SSH”；工程探测只对本地目录执行，远程一律为空。`appSnackbar` 在文件页为空、在其他页面由外壳提供，避免提示被覆盖层遮住。
 - 流程（骨架）：`Scaffold` 顶栏在搜索态换成 `FilterBar`，否则是 `TopAppBar`——抽屉按钮、`ExplorerTitle`（标题加文件夹/文件计数）、过滤、高级搜索、AZ 排序按钮、溢出菜单；AZ 排序按钮打开 `SortSheet`（按名称/大小/时间/类型、升降序、文件夹优先、显示隐藏，并可切换仅本文件夹），溢出菜单提供三种窗格模式、全部窗格刷新、跳转路径、显示隐藏、root 下系统挂载点的读写切换与“在此打开 SSH”。底栏 `ExplorerBottomBar` 按选择数、历史可前后、窗格模式、剪贴板、远程/保险库/工程/smali 等条件渲染动作集，动作全部回传 `BottomBarActions`；内容行按 `ui.visiblePanes` 渲染——单窗格一列、双窗格左右两列、三窗格三列，每列包在 `PaneLayer` 里；中间窗格的复制与移动改为不带箭头的按钮，点击后弹出 `PaneTransferSlider`；三窗格下左/右的复制、移动、交换目标为中间窗格，目标窗格阻塞时这些操作禁用；窗格加载超过一秒后在内容区盖一层浅色模式为灰、深色模式为白的遮罩并居中显示 Expressive `LoadingIndicator`，只保留路径显示可交互。`FilterBar` 使用强制 LTR 的单行输入框，关闭按钮退出过滤；`ExplorerTitle` 的文件夹/文件计数取自同一份可见列表；浏览与选择两类底栏动作随选择数切换，由设置中的动作配置决定，并可由 `onCustomize` 跳到定制页。
 - 流程（手势与返回）：根 `Box` 挂 `dragHost` 与 `DragLayer`，`FileDragState` 的 `onDrop` 调 `dropInto`，`onSpring`（悬停停留）切活动窗格并打开目标目录；`BackHandler` 仅在抽屉关闭时启用，依次处理“清选择 → 退出搜索 → 上一级 → 退出应用”，开启双击退出时以 2 秒窗口加提示确认。拖拽会话可跨窗格，落点由 `DropSpot` 描述的目标目录决定。三个 `LaunchedEffect` 把 `message` 转成 Snackbar、把 `undo` 转成带“撤销”的 Snackbar（按用户选择 `undoMove` 或丢弃）、把 `incoming` 转成带“保存到下载”的 Snackbar。
@@ -38,3 +38,7 @@
 
 ## 20.4 其他入口与边界
 书签（增删改、分组、跳转，包括 SAF 目录树书签；缺少持久授权时显示红色重新授权提示，点击后打开系统目录树选择器）与外部文件（`locateIncoming` 定位，找不到可打开位置时降级为 `IncomingCopy`）由 ViewModel 处理、屏幕只负责弹层与 Snackbar，保存副本时以 256 KB 缓冲流式拷贝并按 100 ms 节流上报进度；导出对话框借助 `listForExport` 与 `archiveAccessForExport` 取目录与归档内容，签名与 DEX 转换同样走构建管线；`countsLine` 的统计同样复用这份可见列表，避免与列表内容不一致。`30` 覆盖文件系统访问、远程会话与传输细节，`60` 覆盖归档、DEX 与 PDF 的处理，`90` 覆盖保险库和回收站；本册只讲浏览器如何组织状态、调度这些操作并把结果映射成界面。列表行、窗格、底栏与各弹层组件都在 `feature/explorer/components/`，不属本册范围。
+
+## 20.x 第五轮修正（v2.3.0）
+
+- `feature/explorer/ExplorerScreen.kt`：主界面顶栏的文本编辑器按钮移入右上角三点菜单；快捷方式对话框在 API 24 上仅隐藏“图标快捷方式”类型选择，点击动作与图标仍可选择。
