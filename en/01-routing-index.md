@@ -491,7 +491,7 @@
 | `app/src/main/res/` | see A0 | Strings, colors, icons, art, sounds and XML |
 | `app/src/main/assets/` | see A0 | TextMate grammars (104) and licenses (22) |
 | `app/src/main/jniLibs/` | see A0 | Native and pdfium libs per ABI |
-| `.github/workflows/build.yml` | 5309 | CI build and signing |
+| `.github/workflows/build.yml` | 5317 | CI build and signing |
 
 ## 20. File API, tasks and SO editor (see `95`)
 | Path | Bytes | Responsibility |
