@@ -21,15 +21,15 @@
 - 流程：`Pane` 是三列——`LEFT`、`CENTER`、`RIGHT`，`isEdge` 区分边缘窗格与中间窗格，`counterpart` 给出双窗格动作的目标（中间窗格回落到右侧）。`PaneMode` 为 `SINGLE`/`DUAL`/`TRIPLE`，`panes(active)` 按屏幕顺序给出要画的列（单窗格只画活动列），扩展函数 `Pane.visibleIn(mode)` 把当前模式无法显示的窗格映射到左窗格，保证用户切回双窗格时活动窗格仍然有效。
 - 产出：一个无依赖的小模型，使设置层不必引用 explorer 特性即可描述窗格模式。
 
-### `core/model/Sort.kt` · 2567 B
+### `core/model/Sort.kt` · 2610 B
 - 入口：`ExplorerState` 与文件选择器排列表，设置页改排序项。
-- 流程：`SortOrder.comparator` 按名称（忽略大小写）/大小/时间/类型生成比较器，`descending` 反转、`dirsFirst` 再包一层目录优先；`FolderSorts` 用规范化路径作键保存目录覆盖，上限 500 条并淘汰最早的，`encode`/`decode` 走 JSON。
-- 产出：`StrataSettings.sortFor(path)` 合并全局与目录覆盖。
+- 流程：`SortOrder.comparator` 按名称（忽略大小写）/大小/时间/类型生成比较器，`descending` 反转、`dirsFirst` 再包一层目录优先；`FolderSorts` 用规范化路径作键保存目录覆盖，上限 500 条并淘汰最早的，`encode`/`decode` 走 JSON。`SortScope`（`ALL`、`PANE`、`FOLDER`）表示排序面板可编辑的三种作用域。
+- 产出：`StrataSettings.sortFor(path, pane)` 先取该窗格的保存排序（没有则用全局排序），再叠加目录覆盖。
 
-### `core/model/ActionLayout.kt` · 16427 B
+### `core/model/ActionLayout.kt` · 16484 B
 - 入口：`actions` 从 `ACTION_LAYOUT` 键经 `ActionLayout.decode` 还原，设置页 `ToolbarPage` 改完经 `editActions` 存回。
-- 流程：`BrowseAction`（浏览工具栏）、`SelectionAction`（多选栏，`asks` 标记需二次确认）、`SheetAction`（条目面板，带 `SheetGroup`）三套枚举各配一个 `Zoned<T>` 保存分区与区内顺序；`encode` 拼成 `b=…|s=…|q=…`，`decode` 按名字解析、丢弃未知项并补回缺失项；`moveTo`/`dropAt` 拖动改位，`spill` 在首区超过 6/5/4 槽位时把溢出项挤进下一区；`available` 依上下文判定可点性，`hint` 说明原因。
-- 产出：`DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` 三份出厂布局，供 `ExplorerBottomBar`、`ItemActionSheet` 与长按菜单渲染。
+- 流程：`BrowseAction`（浏览工具栏，含 `EXIT`）、`SelectionAction`（多选栏，`asks` 标记需二次确认）、`SheetAction`（条目面板，带 `SheetGroup`）三套枚举各配一个 `Zoned<T>` 保存分区与区内顺序；`encode` 拼成 `b=…|s=…|q=…`，`decode` 按名字解析、丢弃未知项并补回缺失项；`moveTo`/`dropAt` 拖动改位，`spill` 在首区超过 6/5/4 槽位时把溢出项挤进下一区；`available` 依上下文判定可点性，`hint` 说明原因。
+- 产出：`DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` 三份出厂布局，供 `ExplorerBottomBar`、`ItemActionSheet` 与长按菜单渲染；`EXIT` 默认位于底栏“更多”区。
 - 更新：v2.2 的出厂布局在 `SelectionAction` 与 `SheetAction` 中加入 `FFMPEG`；它位于长按菜单的第二区（默认可见）和选择栏的第三区（“更多”，默认隐藏），`available` 只对本地媒体开放。
 
 ### `core/model/Appearance.kt` · 3796 B
@@ -126,9 +126,9 @@
 - 流程：`builtIn` 优先按扩展名判定（`apk`/`.apk.1`、分卷、`dex`、`arsc`、归档及插件声明的归档后缀（含 `.gshz`）、字体、Markdown、PDF、`.9.png`、密钥，以及 `.chm` → `CHM_READER`），其余借 `FileKinds` 落到编辑器、图片、音乐或视频；`resolve` 先查默认项再退回内置；`candidates` 给出内置在前的去重全集。
 - 产出：`OpenTarget.BuiltIn` 或 `OpenTarget.App(packageName, activity)`，可编解码为 `builtin:`/`app:`；`NO_EXTENSION`（`*`）作无扩展名键；`OpenAs` 把“作为文本／图片／音频／视频／任意”映射成 MIME。
 
-### `core/open/IncomingFiles.kt` · 3524 B
+### `core/open/IncomingFiles.kt` · 3804 B
 - 入口：外部 `VIEW`/`SEND` 传入的 Uri，`ExplorerViewModel` 用它定位与导入。
-- 流程：`file` 直接取路径；`content` 依次试文档 id 解析、`openFileDescriptor` 读 `/proc/self/fd` 软链（校验长度）、`_data` 列，再从 Uri 路径段中的常见根目录（storage/sdcard/mnt/data 等）拼出绝对路径（兼容 QQ FileProvider 的 `external_files` 形式），每步结果都过 `IncomingPaths.normalize`，存在即返回规范路径，否则留第一个候选。
+- 流程：`file` 直接取路径；`content` 依次试文档 id 解析、`openFileDescriptor` 读 `/proc/self/fd` 软链（校验长度）、`_data` 列，再从 Uri 路径段中的常见根目录（storage/sdcard/mnt/data 等）拼出绝对路径（兼容 QQ FileProvider 的 `external_files` 形式）；路径段中的 `Android` 按主外部存储根解析。每步结果都过 `IncomingPaths.normalize`，第一个通过调用方 `exists` 判断的路径获胜，否则留第一个候选，因此 ViewModel 可传入带 root 或 Shizuku 权限的存在性检查。
 - 产出：绝对路径或 null；`displayName`/`size` 供导入对话框取名与大小。
 
 ### `core/open/IncomingPaths.kt` · 3471 B

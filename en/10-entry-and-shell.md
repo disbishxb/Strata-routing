@@ -96,9 +96,9 @@
 - Flow: `PolygonMorph` interpolates a `Morph` between two `RoundedPolygon`s, scales by bounds and rotates the resulting path; `MorphShape` exposes it as a Compose `Shape` and `MorphPainter` draws it on a Canvas; `MorphLoader` cycles through the seven shapes of `LoaderShapes.cycle` while rotating, stopping at the middle frame under reduced motion.
 - Output: reusable shape morphing and loading animation.
 
-### `ui/ActionIcons.kt` · 7555 B
+### `ui/ActionIcons.kt` · 7691 B
 - Entry: the explorer toolbar, selection menu and item action sheet.
-- Flow: three extension properties map every `BrowseAction`, `SelectionAction` and `SheetAction` enum value to a Material icon.
+- Flow: three extension properties map every `BrowseAction` (including `EXIT`), `SelectionAction` and `SheetAction` enum value to a Material icon.
 - Output: the single action-to-icon mapping, so UI only refers to the enums.
 
 ### `ui/Bidi.kt` · 1066 B

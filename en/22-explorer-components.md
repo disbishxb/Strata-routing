@@ -27,10 +27,10 @@
 - Smoothness: list and grid items no longer attach `animateItem`, dropping placement/fade layout animations to cut per-item animation cost during fast scrolling; drag, flash and reveal logic is unchanged.
 - Grid and empty state: `FolderGrid` reproduces the same flash, scroll and drag logic on a `LazyVerticalGrid(GridCells.Adaptive(92.dp))`, with a square `ParentTile` for the parent entry; `EmptyFolder` shows an `ExpressiveEmptyState` for the restricted `Android/data` case with this app's own folders as tappable entries, and separate art and tones for errors and genuinely empty folders.
 
-### `feature/explorer/components/ExplorerBottomBar.kt` · 20224 B
+### `feature/explorer/components/ExplorerBottomBar.kt` · 20293 B
 - Entry: the `bottomBar` of `ExplorerScreen`, receiving the selection count, back/forward availability, clipboard count and move flag, the pane mode and whether the active pane is the middle one, remote/project/vault/trash markers, and both the `browse` and `selection` `Zoned<Action>` layouts; callbacks are grouped into `BottomBarActions`.
 - Flow: inside a `FlexibleBottomAppBar`, an `AnimatedContent` slides between browse and selection mode on `selectionCount > 0`; the whole bar also catches an upward drag and opens bookmarks once the accumulated distance passes 48 dp.
-- Browse mode: buttons follow `browse.zones[0]`; the paste button is badged and only appears with a non-empty clipboard, the new-file button opens an `ExpressiveMenu`, and the rest are filtered by `available(context)`; `zones[1]` goes into the "more" menu together with clear-clipboard and customize-toolbar.
+- Browse mode: buttons follow `browse.zones[0]`; the paste button is badged and only appears with a non-empty clipboard, the new-file button opens an `ExpressiveMenu`, and the rest are filtered by `available(context)`; `zones[1]` goes into the "more" menu together with clear-clipboard and customize-toolbar, and `BrowseAction.EXIT` calls the `onExit` callback.
 - Selection mode and output: `SelectionActions` shows the count and a clear button, and with more than one pane copy/move become `DirectionalAction` with a corner arrow pointing at the destination (mirrored in RTL), except on the middle pane, where they stay plain buttons because the target is chosen on `PaneTransferSlider`; the new `transferEnabled` flag greys out copy/move when the transfer target is blocking, `canSwap` disables swap on the middle pane in triple mode and when its target is blocking, and triple-mode edge labels name the middle pane; the component only maps enums to callbacks and never touches files, keeping menu-open state local.
 
 ### `feature/explorer/components/PaneTransferSlider.kt` · 6295 B
@@ -45,11 +45,12 @@
 - Flow: item properties are first folded into a `SheetContext` (file, local, editable, extractable, APK, JAR, smali folder, symlink, vault) and used with `available` to filter both layout segments; each `SheetAction` maps to a `SheetEntry` (icon, label, callback), encrypted files turn encrypt into decrypt, and non-local items skip the thumbnail.
 - Output: the `ModalBottomSheet` holds a header (icon or thumbnail, name, kind, size, date, optional customize button), a row of primary actions, four-column groups by `SheetGroup`, and a fixed delete button at the bottom; every tap only calls `ItemActions`, which `ExplorerScreen` forwards to the view model or an opener.
 
-### `feature/explorer/components/ExplorerDialogs.kt` · 13239 B
-- Entry: the basic input and confirmation dialogs for new folder/file, rename, path jump, delete and sort; `InputDialog` and `ConfirmDialog` are also reused by bookmarks, archive and the file picker.
+### `feature/explorer/components/ExplorerDialogs.kt` · 17690 B
+- Entry: the basic input and confirmation dialogs for new folder/file, rename, path jump, delete, sort and inaccessible incoming files; `InputDialog` and `ConfirmDialog` are also reused by bookmarks, archive and the file picker.
 - Flow: `InputDialog` requests focus and shows the keyboard, `InputSelection` picks the initial selection (end, all, or base name only via `baseNameEnd` finding the last dot), and confirmation trims whitespace and rejects blanks; `ConfirmDialog` is the minimal confirm box.
 - Delete: `DeleteDialog` is an `ExpressiveDialog`; ticking "move to recycle bin" switches to the bin illustration and primary tone, unticking swaps in a permanent-delete illustration, error tone and an extra warning, and `onConfirm(toRecycleBin)` reports the final choice.
-- Sort: `SortSheet` is a bottom sheet with the four `SortBy` chips, ascending/descending, folders-first and show-hidden; when `thisFolderOnly` is not null it appends a "this folder only" switch with an explanatory line, and `onChange` returns the new `SortOrder` directly.
+- Sort: `SortSheet` is a bottom sheet with the four `SortBy` chips, ascending/descending, folders-first and show-hidden; when a `SortScope` is supplied it adds an "Apply sort to" radio group with all folders, this pane (only when multi-pane or already selected) and only this folder, and `onScope` changes the saved target while `onChange` returns the new `SortOrder` directly.
+- Incoming access: `IncomingAccessDialog` titles the detail sheet, picks one issue explanation from `IncomingIssue`, shows the file path in a selectable block, and offers only the actions valid for that issue: save a copy for `HIDDEN`, Shizuku or root for `PROTECTED`, root for `PRIVATE`, and close for `UNREACHABLE`.
 
 ### `feature/explorer/components/ToolDialogs.kt` · 34815 B
 - Entry: the tool dialogs for compressing, extraction and decryption passwords, encrypting, creating links, splitting and merging, plus the shared `PasswordField`.

@@ -12,7 +12,7 @@
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool 音效设备与铃声状态 |
 | `core/sound/UiSound.kt` | 2864 | 音效枚举、选择策略与节流 |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7463 | 抽屉盒（已收纳组件）页面 |
-| `ui/ActionIcons.kt` | 7555 | 动作枚举到图标的映射 |
+| `ui/ActionIcons.kt` | 7691 | 动作枚举到图标的映射 |
 | `ui/IconBitmap.kt` | 2122 | 图标位图渲染（文件列表图标转快捷方式图标） |
 | `ui/AppShell.kt` | 67413 | 外壳：路由、打开策略、弹层、页面装配 |
 | `ui/Bidi.kt` | 1066 | RTL 文本隔离与路径样式 |
@@ -44,16 +44,16 @@
 | `core/color/RecentColors.kt` | 497 | 最近颜色列表 |
 | `core/i18n/AppLanguage.kt` | 1135 | 应用语言枚举 |
 | `core/i18n/L10n.kt` | 1126 | 全局字符串源抽象 |
-| `core/model/ActionLayout.kt` | 16427 | 动作分区、可用性与工具栏布局 |
+| `core/model/ActionLayout.kt` | 16484 | 动作分区、可用性与工具栏布局 |
 | `core/model/ActionMenu.kt` | 637 | 长按菜单动作模型 |
 | `core/model/Appearance.kt` | 3796 | 外观设置模型 |
 | `core/model/DrawerBox.kt` | 1751 | 抽屉盒条目模型 |
 | `core/model/FileItem.kt` | 1535 | 文件条目模型 |
 | `core/model/Pane.kt` | 1283 | 三窗格枚举与模式，含可见性辅助 |
 | `core/model/Prefs.kt` | 3330 | 浏览/列表/远程等偏好模型 |
-| `core/model/Sort.kt` | 2567 | 排序模型 |
+| `core/model/Sort.kt` | 2610 | 排序模型 |
 | `core/model/UiDensity.kt` | 794 | UI 密度枚举 |
-| `core/open/IncomingFiles.kt` | 3524 | 外部文件 Uri 解析 |
+| `core/open/IncomingFiles.kt` | 3804 | 外部文件 Uri 解析 |
 | `core/open/IncomingPaths.kt` | 3471 | 外部路径解析 |
 | `core/open/OpenDefaults.kt` | 1129 | 扩展名默认打开映射 |
 | `core/open/Opener.kt` | 5470 | 内置打开器枚举与解析 |
@@ -77,9 +77,9 @@
 ## 3. 文件浏览器（详见 `20`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 72122 | 浏览器主屏：布局、手势、菜单与弹层装配 |
-| `feature/explorer/ExplorerState.kt` | 7089 | 浏览器状态与 UI 模型 |
-| `feature/explorer/ExplorerViewModel.kt` | 95495 | 双窗格、目录加载与文件操作队列 |
+| `feature/explorer/ExplorerScreen.kt` | 73659 | 浏览器主屏：布局、手势、菜单与弹层装配 |
+| `feature/explorer/ExplorerState.kt` | 7287 | 浏览器状态与 UI 模型 |
+| `feature/explorer/ExplorerViewModel.kt` | 97041 | 双窗格、目录加载与文件操作队列 |
 
 ## 4. 浏览器组件与拖拽（详见 `22`）
 | 路径 | 字节 | 职责 |
@@ -87,8 +87,8 @@
 | `feature/explorer/components/BatchRenameDialog.kt` | 13521 | 批量重命名预览与执行 |
 | `feature/explorer/components/BookmarksSheet.kt` | 14053 | 书签底部弹层 |
 | `feature/explorer/components/ChecksumDialog.kt` | 6597 | 校验和计算与比对 |
-| `feature/explorer/components/ExplorerBottomBar.kt` | 20224 | 浏览/选择两态底栏 |
-| `feature/explorer/components/ExplorerDialogs.kt` | 13239 | 输入、确认、删除、排序对话框 |
+| `feature/explorer/components/ExplorerBottomBar.kt` | 20293 | 浏览/选择两态底栏 |
+| `feature/explorer/components/ExplorerDialogs.kt` | 17690 | 输入、确认、删除、排序对话框 |
 | `feature/explorer/components/FileRow.kt` | 30508 | 列表行与网格块 |
 | `feature/explorer/components/ItemActionSheet.kt` | 15861 | 条目动作面板 |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | 列表与网格可拖动滚动条 |
@@ -129,7 +129,7 @@
 | `feature/picker/PickerActivity.kt` | 5418 | 选取器 Activity |
 | `feature/picker/PickerBridgeActivity.kt` | 3034 | 文档选择器桥接与内容 URI 返回 |
 | `feature/picker/PickerContract.kt` | 3144 | 选取器契约与 Launcher |
-| `feature/picker/PickerScreen.kt` | 25999 | 选取器 UI |
+| `feature/picker/PickerScreen.kt` | 26086 | 选取器 UI |
 | `feature/props/PropertiesSheet.kt` | 25057 | 属性面板 |
 | `feature/props/PropertiesViewModel.kt` | 6308 | 属性数据 |
 | `feature/search/SearchScreen.kt` | 13401 | 搜索界面 |
@@ -257,7 +257,7 @@
 | `core/data/BackupLocations.kt` | 892 | 备份存放位置 |
 | `core/data/PasswordStore.kt` | 2038 | 密码记忆存储 |
 | `core/data/SettingsBackup.kt` | 4389 | 设置备份编解码 |
-| `core/data/SettingsRepository.kt` | 47514 | 设置读写与 DataStore |
+| `core/data/SettingsRepository.kt` | 48026 | 设置读写与 DataStore |
 | `core/data/StartFolders.kt` | 1305 | 启动目录持久化 |
 | `core/donate/Donation.kt` | 1366 | 捐赠钱包数据 |
 | `core/update/UpdateInstaller.kt` | 656 | 更新包安装 |

@@ -27,10 +27,10 @@
 - 流畅度：列表与网格的条目都不再挂 `animateItem`，去掉放置/淡入淡出布局动画，降低快速滚动时的每项动画开销；拖拽、闪烁与定位逻辑不变。
 - 网格与空态：`FolderGrid` 用 `LazyVerticalGrid(GridCells.Adaptive(92.dp))` 复刻同一套闪烁、滚动与拖拽逻辑，父目录项换成方形的 `ParentTile`；`EmptyFolder` 对受限的 `Android/data` 给出 `ExpressiveEmptyState` 加本应用私有目录入口（点击即打开），其余错误与空目录各用一套插画与色调。
 
-### `feature/explorer/components/ExplorerBottomBar.kt` · 20224 B
+### `feature/explorer/components/ExplorerBottomBar.kt` · 20293 B
 - 入口：`ExplorerScreen` 的 `bottomBar`，把选区数、前进/后退可用性、剪贴板计数与是否移动、窗格模式与是否中间窗格、远程/项目/保险库/回收站标记，以及 `browse`/`selection` 两套 `Zoned<Action>` 布局一起传入；回调集中为 `BottomBarActions`。
 - 流程：`FlexibleBottomAppBar` 内用 `AnimatedContent` 按 `selectionCount > 0` 在浏览态与选择态之间上下滑动切换；整条底栏还接住上滑手势，累计位移超过 48 dp 即打开书签。
-- 浏览态：按 `browse.zones[0]` 依次渲染按钮，粘贴按钮带角标且仅在剪贴板非空时出现，新建按钮弹 `ExpressiveMenu`；其余动作先过 `available(context)`；`zones[1]` 收进“更多”菜单并追加清空剪贴板与自定义工具栏。
+- 浏览态：按 `browse.zones[0]` 依次渲染按钮，粘贴按钮带角标且仅在剪贴板非空时出现，新建按钮弹 `ExpressiveMenu`；其余动作先过 `available(context)`；`zones[1]` 收进“更多”菜单并追加清空剪贴板与自定义工具栏，`BrowseAction.EXIT` 调用 `onExit` 回调。
 - 选择态与产出：`SelectionActions` 显示计数与全部取消，多窗格下复制/移动换成 `DirectionalAction`（角标箭头指出去向，RTL 取反），中间窗格例外：保持普通按钮，目标由 `PaneTransferSlider` 选择；新增的 `transferEnabled` 在传输目标阻塞时把复制/移动置灰，`canSwap` 在三窗格的中间窗格或交换目标阻塞时禁用交换，三窗格边缘的文案点名中间窗格；组件只做枚举到回调的映射，不直接操作文件，菜单开合等局部状态留在内部。
 
 ### `feature/explorer/components/PaneTransferSlider.kt` · 6295 B
@@ -45,11 +45,12 @@
 - 流程：先由条目属性合成 `SheetContext`（是否文件、是否本地、可编辑、可解包、APK、JAR、smali 目录、符号链接、保险库），再用 `available` 过滤两段布局；`SheetAction` 逐个映射为 `SheetEntry`（图标、文案、回调），已加密文件把加密切换为解密，非本地条目不给缩略图。
 - 产出：`ModalBottomSheet` 内是头部（图标或缩略图、名称、类型、大小、日期、可选调参按钮）、主操作横排、按 `SheetGroup` 分组的四列宫格，底部固定删除按钮；所有点击只回调 `ItemActions`，由 `ExplorerScreen` 转给 ViewModel 或打开器。
 
-### `feature/explorer/components/ExplorerDialogs.kt` · 13239 B
-- 入口：新建文件夹/文件、重命名、跳转路径、删除、排序这类基础输入与确认框；`InputDialog` 与 `ConfirmDialog` 也被书签、归档、文件选择器等模块复用。
+### `feature/explorer/components/ExplorerDialogs.kt` · 17690 B
+- 入口：新建文件夹/文件、重命名、跳转路径、删除、排序以及无法访问的外部文件这类基础输入与详情框；`InputDialog` 与 `ConfirmDialog` 也被书签、归档、文件选择器等模块复用。
 - 流程：`InputDialog` 自动聚焦并唤出键盘，`InputSelection` 决定初始选区（末尾、全选、只选主名，靠 `baseNameEnd` 找最后一个点），确认前裁掉首尾空白并拒绝空串；`ConfirmDialog` 是最小确认框。
 - 删除：`DeleteDialog` 用 `ExpressiveDialog`，勾选移入回收站时切到回收站插画与主色，取消勾选则换成永久删除的警示插画、错误色与额外警告，`onConfirm(toRecycleBin)` 带回最终选择。
-- 排序：`SortSheet` 是底部弹层，`SortBy` 四枚 chip、升降序、目录优先、显示隐藏；`thisFolderOnly` 非空时追加“仅此文件夹”开关与说明，`onChange` 直接回传新的 `SortOrder`。
+- 排序：`SortSheet` 是底部弹层，`SortBy` 四枚 chip、升降序、目录优先、显示隐藏；传入 `SortScope` 时追加“排序应用于”单选项组（所有文件夹、此窗格——仅多窗格或已选中时显示——仅此文件夹），`onScope` 切换保存作用域，`onChange` 直接回传新的 `SortOrder`。
+- 外部文件访问：`IncomingAccessDialog` 作为详情弹层，按 `IncomingIssue` 显示对应原因说明，在可选的文本块中展示文件路径，并且只给出该问题可用的操作：`HIDDEN` 保存副本，`PROTECTED` 使用 Shizuku 或 root，`PRIVATE` 授予 root，`UNREACHABLE` 仅关闭。
 
 ### `feature/explorer/components/ToolDialogs.kt` · 34815 B
 - 入口：压缩、解压口令、加密、建软链、拆分、合并等工具对话框，以及共享的 `PasswordField`。

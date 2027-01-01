@@ -12,7 +12,7 @@
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool sound device and ringer state |
 | `core/sound/UiSound.kt` | 2864 | Sound enum, selection policy and throttling |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7463 | Drawer-box (stowed components) screen |
-| `ui/ActionIcons.kt` | 7555 | Action enums to icons |
+| `ui/ActionIcons.kt` | 7691 | Action enums to icons |
 | `ui/IconBitmap.kt` | 2122 | Icon rasterizer (file-list icon to shortcut icon) |
 | `ui/AppShell.kt` | 67413 | Shell: routing, open policy, dialogs, screen assembly |
 | `ui/Bidi.kt` | 1066 | RTL text isolation and path styles |
@@ -44,16 +44,16 @@
 | `core/color/RecentColors.kt` | 497 | Recent-color list |
 | `core/i18n/AppLanguage.kt` | 1135 | App-language enum |
 | `core/i18n/L10n.kt` | 1126 | Global string-source abstraction |
-| `core/model/ActionLayout.kt` | 16427 | Action zones, availability and toolbar layout |
+| `core/model/ActionLayout.kt` | 16484 | Action zones, availability and toolbar layout |
 | `core/model/ActionMenu.kt` | 637 | Long-press menu action model |
 | `core/model/Appearance.kt` | 3796 | Appearance settings model |
 | `core/model/DrawerBox.kt` | 1751 | Drawer-box entry model |
 | `core/model/FileItem.kt` | 1535 | File-item model |
 | `core/model/Pane.kt` | 1283 | Three pane enum and mode with visibility helpers |
 | `core/model/Prefs.kt` | 3330 | Browse/list/remote preference models |
-| `core/model/Sort.kt` | 2567 | Sort model |
+| `core/model/Sort.kt` | 2610 | Sort model |
 | `core/model/UiDensity.kt` | 794 | UI density enum |
-| `core/open/IncomingFiles.kt` | 3524 | External file Uri parsing |
+| `core/open/IncomingFiles.kt` | 3804 | External file Uri parsing |
 | `core/open/IncomingPaths.kt` | 3471 | External path parsing |
 | `core/open/OpenDefaults.kt` | 1129 | Extension default-open mapping |
 | `core/open/Opener.kt` | 5470 | Built-in opener enum and resolution |
@@ -77,9 +77,9 @@
 ## 3. Explorer (see `20`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 72122 | Explorer screen: layout, gestures, menus and dialogs |
-| `feature/explorer/ExplorerState.kt` | 7089 | Explorer state and UI models |
-| `feature/explorer/ExplorerViewModel.kt` | 95495 | Dual panes, directory loading and operation queue |
+| `feature/explorer/ExplorerScreen.kt` | 73659 | Explorer screen: layout, gestures, menus and dialogs |
+| `feature/explorer/ExplorerState.kt` | 7287 | Explorer state and UI models |
+| `feature/explorer/ExplorerViewModel.kt` | 97041 | Dual panes, directory loading and operation queue |
 
 ## 4. Explorer Components and Drag-and-Drop (see `22`)
 | Path | Bytes | Responsibility |
@@ -87,8 +87,8 @@
 | `feature/explorer/components/BatchRenameDialog.kt` | 13521 | Batch-rename preview and apply |
 | `feature/explorer/components/BookmarksSheet.kt` | 14053 | Bookmark bottom sheet |
 | `feature/explorer/components/ChecksumDialog.kt` | 6597 | Checksum computation and comparison |
-| `feature/explorer/components/ExplorerBottomBar.kt` | 20224 | Browse/selection bottom bar |
-| `feature/explorer/components/ExplorerDialogs.kt` | 13239 | Input, confirm, delete and sort dialogs |
+| `feature/explorer/components/ExplorerBottomBar.kt` | 20293 | Browse/selection bottom bar |
+| `feature/explorer/components/ExplorerDialogs.kt` | 17690 | Input, confirm, delete and sort dialogs |
 | `feature/explorer/components/FileRow.kt` | 30508 | List row and grid tile |
 | `feature/explorer/components/ItemActionSheet.kt` | 15861 | Item action sheet |
 | `feature/explorer/components/ScrollProgressBars.kt` | 4845 | Draggable list and grid scrollbars |
@@ -129,7 +129,7 @@
 | `feature/picker/PickerActivity.kt` | 5418 | Picker Activity |
 | `feature/picker/PickerBridgeActivity.kt` | 3034 | Document-picker bridge and content-URI delivery |
 | `feature/picker/PickerContract.kt` | 3144 | Picker contract and launcher |
-| `feature/picker/PickerScreen.kt` | 25999 | Picker UI |
+| `feature/picker/PickerScreen.kt` | 26086 | Picker UI |
 | `feature/props/PropertiesSheet.kt` | 25057 | Properties sheet |
 | `feature/props/PropertiesViewModel.kt` | 6308 | Properties data |
 | `feature/search/SearchScreen.kt` | 13401 | Search screen |
@@ -257,7 +257,7 @@
 | `core/data/BackupLocations.kt` | 892 | Backup locations |
 | `core/data/PasswordStore.kt` | 2038 | Password memory store |
 | `core/data/SettingsBackup.kt` | 4389 | Settings backup codec |
-| `core/data/SettingsRepository.kt` | 47514 | Settings I/O and DataStore |
+| `core/data/SettingsRepository.kt` | 48026 | Settings I/O and DataStore |
 | `core/data/StartFolders.kt` | 1305 | Start-folder persistence |
 | `core/donate/Donation.kt` | 1366 | Donation wallet data |
 | `core/update/UpdateInstaller.kt` | 656 | Update package install |

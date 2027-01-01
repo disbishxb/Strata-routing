@@ -96,9 +96,9 @@
 - 流程：`PolygonMorph` 用 `Morph` 在两种 `RoundedPolygon` 间插值，按边界等比缩放、旋转后画到路径；`MorphShape` 把它变成 Compose `Shape`，`MorphPainter` 供 Canvas 直接画；`MorphLoader` 在 `LoaderShapes.cycle` 的七个形状间循环变形并旋转，减少动态时停在中间帧。
 - 产出：可复用的形状变形与加载动画。
 
-### `ui/ActionIcons.kt` · 7555 B
+### `ui/ActionIcons.kt` · 7691 B
 - 入口：浏览器工具栏、选择菜单、条目动作面板。
-- 流程：三个扩展属性把 `BrowseAction`、`SelectionAction`、`SheetAction` 枚举逐一映射为 Material 图标。
+- 流程：三个扩展属性把 `BrowseAction`（含 `EXIT`）、`SelectionAction`、`SheetAction` 枚举逐一映射为 Material 图标。
 - 产出：动作到图标的唯一映射，UI 只引用枚举。
 
 ### `ui/Bidi.kt` · 1066 B

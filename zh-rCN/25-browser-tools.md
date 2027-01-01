@@ -21,9 +21,9 @@
 - 流程：读 `EXTRA_MODE`/`EXTRA_MIME`/`EXTRA_INITIAL_PATH`/`EXTRA_SUGGESTED_NAME`，用 500 ms 超时取首帧设置，在 `StrataTheme` 内提供密度与设置并挂载复用 `ExplorerViewModel` 的 `PickerScreen`；无起始路径时退回外部存储根，再退回 `filesDir`。
 - 产出：`finishWith` 过滤空串回传 `EXTRA_PATHS`；非目录模式再用 `FileProvider` 生成 `EXTRA_URIS`，附带读写授权与 `ClipData`。
 
-### `feature/picker/PickerScreen.kt` · 25999 B
+### `feature/picker/PickerScreen.kt` · 26086 B
 - 入口：`PickerActivity` 的 `setContent`，参数为模式、起始路径、建议名、MIME 过滤与取消/选中回调。
-- 流程：沿用浏览器的可见项过滤、排序、书签、新建与前进后退，并按请求的 MIME（支持 `type/*`）隐藏不匹配文件；进入时把左右窗格都定位到起始目录（远端路径原样保留）。点击文件按模式分流：单文件直接回传、多选切换选中、目录与保存模式忽略。
+- 流程：沿用浏览器的可见项过滤、排序、书签、新建与前进后退，并按请求的 MIME（支持 `type/*`）隐藏不匹配文件；进入时把左右窗格都定位到起始目录（远端路径原样保留）。排序弹层只提供 `ALL` 与 `FOLDER` 作用域，因为选择器不保存窗格排序。点击文件按模式分流：单文件直接回传、多选切换选中、目录与保存模式忽略。
 - 流程：底栏主按钮随模式变化——`FILES` 给选中数与列表、`DIRECTORY` 回传当前目录、`SAVE` 打开 `SaveFileDialog`，后者校验空名、`.`、`..` 与分隔符，已存在时先确认覆盖，远端目录直接报错。
 - 产出：`onPicked(paths)`；保存模式会先 `createNewFile()` 建好空文件再返回绝对路径。
 

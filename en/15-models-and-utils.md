@@ -21,15 +21,15 @@
 - Flow: `Pane` is the three explorer columns — `LEFT`, `CENTER`, `RIGHT` — with `isEdge` telling the edge panes apart from the middle one and `counterpart` giving the pane a two-pane action targets (the middle one falls back to the right). `PaneMode` is `SINGLE`, `DUAL` or `TRIPLE`; `panes(active)` returns the columns to draw in screen order (the single mode shows only the active one), and the `Pane.visibleIn(mode)` extension maps a pane that a mode cannot show onto the left pane, which keeps the active pane valid when the user switches back to dual mode.
 - Output: a tiny, dependency-free model so the settings layer can describe the pane mode without importing the explorer feature.
 
-### `core/model/Sort.kt` · 2567 B
+### `core/model/Sort.kt` · 2610 B
 - Entry: `ExplorerState` and the picker sort their lists by it, and the settings page edits it.
-- Flow: `SortOrder.comparator` compares by name (case-insensitive), size, date or type, `descending` reverses it and `dirsFirst` wraps it with folders first; `FolderSorts` keeps per-folder overrides keyed by the normalized path, capped at 500 entries and evicting the oldest, with `encode`/`decode` over JSON.
-- Output: `StrataSettings.sortFor(path)` merges the global order with the folder override, and the list sorts with it.
+- Flow: `SortOrder.comparator` compares by name (case-insensitive), size, date or type, `descending` reverses it and `dirsFirst` wraps it with folders first; `FolderSorts` keeps per-folder overrides keyed by the normalized path, capped at 500 entries and evicting the oldest, with `encode`/`decode` over JSON. `SortScope` (`ALL`, `PANE`, `FOLDER`) names the three targets the sort sheet edits.
+- Output: `StrataSettings.sortFor(path, pane)` starts from the pane's saved order when present, otherwise the global order, then applies the folder override; the list sorts with it.
 
-### `core/model/ActionLayout.kt` · 16427 B
+### `core/model/ActionLayout.kt` · 16484 B
 - Entry: the repository's `actions` is restored from the `ACTION_LAYOUT` key via `ActionLayout.decode`, and `ToolbarPage` writes it back through `editActions`.
-- Flow: `BrowseAction` (browse toolbar), `SelectionAction` (selection bar, `asks` marks items needing confirmation) and `SheetAction` (item sheet, grouped by `SheetGroup`) each pair with a `Zoned<T>` holding its zones and order; `encode` writes `b=…|s=…|q=…`, `decode` resolves by name, drops unknown items and appends missing ones; `moveTo`/`dropAt` reorder by drag, and `spill` pushes overflow into the next zone once the first zone exceeds 6/5/4 slots. `available` decides clickability from context, `hint` explains why not.
-- Output: the `DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` factory layouts that `ExplorerBottomBar`, `ItemActionSheet` and the long-press menu render.
+- Flow: `BrowseAction` (browse toolbar, including `EXIT`), `SelectionAction` (selection bar, `asks` marks items needing confirmation) and `SheetAction` (item sheet, grouped by `SheetGroup`) each pair with a `Zoned<T>` holding its zones and order; `encode` writes `b=…|s=…|q=…`, `decode` resolves by name, drops unknown items and appends missing ones; `moveTo`/`dropAt` reorder by drag, and `spill` pushes overflow into the next zone once the first zone exceeds 6/5/4 slots. `available` decides clickability from context, `hint` explains why not.
+- Output: the `DEFAULT_BROWSE`/`DEFAULT_SELECTION`/`DEFAULT_SHEET` factory layouts that `ExplorerBottomBar`, `ItemActionSheet` and the long-press menu render; `EXIT` ships in the bottom-bar overflow zone.
 - Update: the v2.2 defaults add `FFMPEG` to `SelectionAction` and `SheetAction`; it sits in the second sheet zone (visible in the long-press menu) and in the third selection zone (the "more" area, hidden by default), while `available` exposes it only for local media.
 
 ### `core/model/Appearance.kt` · 3796 B
@@ -126,9 +126,9 @@
 - Flow: `builtIn` checks extensions first (`apk`/`.apk.1`, split bundles, `dex`, `arsc`, archives and plugin-declared archive suffixes including `.gshz`, fonts, Markdown, PDF, `.9.png`, keys, and `.chm` → `CHM_READER`) and otherwise uses `FileKinds` to reach the editor, image, music or video opener; `resolve` consults the extension default before the built-in; `candidates` returns the deduplicated set with built-ins first.
 - Output: `OpenTarget.BuiltIn` or `OpenTarget.App(packageName, activity)`, encodable as `builtin:`/`app:` strings; `NO_EXTENSION` (`*`) keys the no-extension case and `OpenAs` maps text/image/audio/video/any to a MIME type.
 
-### `core/open/IncomingFiles.kt` · 3524 B
+### `core/open/IncomingFiles.kt` · 3804 B
 - Entry: Uris arriving through `VIEW`/`SEND`; `ExplorerViewModel` uses it to locate and import.
-- Flow: `file` Uris yield the path directly; `content` Uris try document-id resolution, `openFileDescriptor` plus the `/proc/self/fd` symlink (length-checked) and the `_data` column in turn, then rebuild an absolute path from common storage root segments (storage/sdcard/mnt/data, which covers QQ FileProvider `external_files` Uris); each result is normalized by `IncomingPaths.normalize`, the first existing path wins and the first candidate is kept otherwise.
+- Flow: `file` Uris yield the path directly; `content` Uris try document-id resolution, `openFileDescriptor` plus the `/proc/self/fd` symlink (length-checked) and the `_data` column in turn, then rebuild an absolute path from common storage root segments (storage/sdcard/mnt/data, which covers QQ FileProvider `external_files` Uris); an `Android` segment is resolved under the primary external-storage root. Each result is normalized by `IncomingPaths.normalize`, the first path accepted by the caller's `exists` predicate wins and the first candidate is kept otherwise, so the view model can test with root or Shizuku access.
 - Output: an absolute path or null; `displayName`/`size` feed the import dialog.
 
 ### `core/open/IncomingPaths.kt` · 3471 B

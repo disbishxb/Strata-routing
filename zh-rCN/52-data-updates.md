@@ -6,11 +6,11 @@
 
 ## 52.1 设置模型与仓库
 
-### `core/data/SettingsRepository.kt` · 47514 B
+### `core/data/SettingsRepository.kt` · 48026 B
 - 入口：`MainActivity` 创建并收集 `settings` 流，`AppShell`、各 ViewModel、设置页与选择器 `PickerActivity` 拿到的是同一个仓库实例。
 - 存储：只有一份 Preferences DataStore（`strata_settings`）。`Keys` 用 `string/boolean/int/floatPreferencesKey` 定义全部键名，再登记进 `BOOLEANS`、`INTS`、`FLOATS`、`STRINGS` 四张清单，供备份按名反查类型；`PRIVATE`（插件固定、上次目录、阅读位置、应用锁与锁定延迟等）决定哪些键不导出，`HISTORY` 在 `PRIVATE` 基础上再加重命名历史、最近颜色、阅读书签，决定重置时保留哪些键。
-- 流程（读）：`read` 把 Preferences 逐键映射成 `StrataSettings`，缺失一律走兜底——排序按名称升序、目录优先、显示隐藏项、双窗格开启、回收站默认开启、安装前验签开、APK 命名 `{A}_{V}`、编辑器 14sp/4 空格、控制后端 AUTO；外观为 `SYSTEM`、动态色开、`TONAL_SPOT`、标准对比、文本 1f、圆角、圆角图标、触感开而音效关；列表为列表视图、缩略图与 APK 图标开、显示日期与大小、24 小时制、二进制单位、波斯历开；安全为空屏保护关、应用锁关、锁定立即、保险库 1 分钟。
-- 流程（写）：分组级 `editAppearance` / `editList` / `editBehavior` / `editOperations` / `editSecurity` / `editEditor` / `editReader` / `editBackup` 接收 `(旧) -> 新` 变换，在 `dataStore.edit` 事务里先 `read*` 再 `write*` 整组回写；单项 setter（`setShowHidden`、`setRootAccess`、`setUiDensity`、`setLastFolders`、`setDrawerBox`…）只写一个键。复合结构以字符串落盘：`openDefaults`、`folderSorts`、`actionLayout`、`longPressMenu`、`runCommands`、`drawerBox`、阅读位置与书签；`installPriority` 存逗号分隔的 `InstallBackend` 名字，读回时与内置优先级合并去重；`controlBackends` 存 `包名,后端|…`。
+- 流程（读）：`read` 把 Preferences 逐键映射成 `StrataSettings`，缺失一律走兜底——排序按名称升序、目录优先、显示隐藏项、双窗格开启、回收站默认开启、安装前验签开、APK 命名 `{A}_{V}`、编辑器 14sp/4 空格、控制后端 AUTO；外观为 `SYSTEM`、动态色开、`TONAL_SPOT`、标准对比、文本 1f、圆角、圆角图标、触感开而音效关；列表为列表视图、缩略图与 APK 图标开、显示日期与大小、24 小时制、二进制单位、波斯历开；安全为空屏保护关、应用锁关、锁定立即、保险库 1 分钟。窗格排序从 `PANE_SORTS` 解码进 `paneSorts`。
+- 流程（写）：分组级 `editAppearance` / `editList` / `editBehavior` / `editOperations` / `editSecurity` / `editEditor` / `editReader` / `editBackup` 接收 `(旧) -> 新` 变换，在 `dataStore.edit` 事务里先 `read*` 再 `write*` 整组回写；单项 setter（`setShowHidden`、`setRootAccess`、`setUiDensity`、`setLastFolders`、`setDrawerBox`…）只写一个键，`setFolderSort` / `setPaneSort` 重写编码后的目录或窗格映射。复合结构以字符串落盘：`openDefaults`、`folderSorts`、`paneSorts`、`actionLayout`、`longPressMenu`、`runCommands`、`drawerBox`、阅读位置与书签；`installPriority` 存逗号分隔的 `InstallBackend` 名字，读回时与内置优先级合并去重；`controlBackends` 存 `包名,后端|…`。
 - 产出：`edit*` 落盘后 DataStore 重发 `settings`，主题、安全标志、浏览器与设置页开关在下一帧一致，不需要额外广播；`lastFolders`、`renameHistory`、`recentColors`、`pluginPins`、`readerSpots`、`readerMarks`、`controlBackends` 是独立小流；`exportBackup` 取当前值集剔除 `PRIVATE` 交给 `SettingsBackup`，`importBackup` 解码后逐键校验写入并返回生效条数，`resetToDefaults` 删掉除 `HISTORY` 外的所有键。
 
 ### `core/data/SettingsBackup.kt` · 4389 B
@@ -86,7 +86,7 @@
 
 ## 52.4 自定义 su 命令设置（v2.3.0）
 
-### `core/data/SettingsRepository.kt` · 47514 B
+### `core/data/SettingsRepository.kt` · 48026 B
 - 更新：新增 `rootSuCommand` 字段、`root_su_command` 键、`setRootSuCommand` 与读回归一化（空值回退为 `su`）；该键进入备份字符串列表。
 
 ## 52.5 启用字体设置（v2.3.0）
