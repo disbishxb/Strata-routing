@@ -13,7 +13,7 @@
 | `core/sound/UiSound.kt` | 2864 | Sound enum, selection policy and throttling |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | Drawer-box (stowed components) screen |
 | `ui/ActionIcons.kt` | 7279 | Action enums to icons |
-| `ui/AppShell.kt` | 63500 | Shell: routing, open policy, dialogs, screen assembly |
+| `ui/AppShell.kt` | 63429 | Shell: routing, open policy, dialogs, screen assembly |
 | `ui/Bidi.kt` | 1066 | RTL text isolation and path styles |
 | `ui/Incoming.kt` | 1535 | Incoming file modes and viewer materialisation |
 | `ui/LocalUiDensity.kt` | 319 | UI density and settings composition locals |

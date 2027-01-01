@@ -13,7 +13,7 @@
 | `core/sound/UiSound.kt` | 2864 | 音效枚举、选择策略与节流 |
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7229 | 抽屉盒（已收纳组件）页面 |
 | `ui/ActionIcons.kt` | 7279 | 动作枚举到图标的映射 |
-| `ui/AppShell.kt` | 63500 | 外壳：路由、打开策略、弹层、页面装配 |
+| `ui/AppShell.kt` | 63429 | 外壳：路由、打开策略、弹层、页面装配 |
 | `ui/Bidi.kt` | 1066 | RTL 文本隔离与路径样式 |
 | `ui/Incoming.kt` | 1535 | 外部文件打开模式与查看器物化 |
 | `ui/LocalUiDensity.kt` | 319 | UI 密度与设置的 CompositionLocal |
