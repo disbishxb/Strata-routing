@@ -120,6 +120,21 @@ The installable `.strp` plugin package layer lives in `core/plugin/`; the extern
 - Flow: `safeChildName` rejects empty, `.`, `..`, names over 255 characters and any containing a separator or NUL, while `uploadName` takes the last path segment first; `isIpLiteralHost` accepts only IPv4 literals, `localhost` and bracketed IPv6, blocking DNS rebinding; `isLanPeer` admits loopback, link-local, site-local, 100.64/10 and fc00::/7.
 - Output: `LoginThrottle` bans per IP with exponential backoff (capped at five minutes) and clears on success.
 
+### `feature/share/DeviceName.kt` · 2600 B
+- Quick transfer reads the saved device alias. Saving removes control characters and limits the name to 48 characters. Reset restores the model.
+
+### `feature/share/TransferService.kt` · 7591 B
+- The screen and overlay share a transfer, selection and staging area. The foreground service publishes a notification and active transfers register on TaskBoard. The receive directory persists. The session releases sockets and staged files after the last view closes and work ends.
+
+### `feature/share/TransferWindow.kt` · 7253 B
+- The transfer toolbar, navigation drawer and active task row request overlay access. A draggable window shows progress above the explorer and offers cancellation or return to the full screen.
+
+### `core/share/QuickTransfer.kt` · 10274 B
+- Discovery and outgoing offers use the shared device alias.
+- Entry: The transfer screen starts discovery and sends files to a selected device or private IPv4 address.
+- Flow: UDP broadcasts advertise peers. TCP port 45328 carries plaintext batches after approval within 60 seconds. The receiver checks lengths and numbers duplicate names.
+- Output: State flows expose progress. Cancellation removes the partial file and closing the screen releases sockets. The session retains up to 20 recent transfers, with previews for nonempty sent and received TXT files up to 64 KiB.
+
 ### `core/share/LanHttpServer.kt` · 13842 B
 - Update: downloads write directly to the Ktor ByteWriteChannel with 1 MiB chunks; uploads read the multipart channel directly into the target FileAccess write channel (or discard on a name clash) instead of adapting through an InputStream.
 - Entry: `ShareService` builds it from a `ShareFs`, a password, `page()` (the packaged `strata-web/index.html`) and a cache folder; `start(host, port)` runs Ktor CIO.
@@ -134,11 +149,23 @@ The installable `.strp` plugin package layer lives in `core/plugin/`; the extern
 - FTP view: `ShareFtpFile` refuses mkdir, delete, move and writes under read-only, wraps input/output in 256 KiB buffered streams (the FTP copy loop itself uses 4 KiB reads), skips by offset on reads, and lists through plain `File.listFiles`, so root/Shizuku folders list as well.
 - Output: the view tracks a per-session working directory and throws `FtpException` on escape.
 
-### `feature/share/ShareScreen.kt` · 14962 B
-- Entry: `Route.Share` (the drawer's Wi-Fi sharing entry), taking the current pane folder and `privileged` (root, Shizuku or either granted).
-- Flow: it collects `ShareService.state` and refreshes the local IP every 3 seconds; the HTTP card configures folder, port (default 8080) and whether uploads are allowed, with a web password that is random by default and editable before start; the FTP card configures folder, port (default 2121), user (default `strata`, never `anonymous`), a random eight-character password, guest access and read-only; ports must fall in 1024–65535, and without privilege the folder has to exist and be readable.
+### `feature/share/ShareScreen.kt` · 15748 B
+- Entry: `Route.Share` (the drawer's Wi-Fi sharing entry), taking the current pane folder, `privileged` (root, Shizuku or either granted) and a callback that opens file transfer.
+- Flow: it collects `ShareService.state` and refreshes the local IP every 3 seconds; the file transfer card at the top explains the feature and offers an Open button that pushes the transfer route; the HTTP card configures folder, port (default 8080) and whether uploads are allowed, with a web password that is random by default and editable before start; the FTP card configures folder, port (default 2121), user (default `strata`, never `anonymous`), a random eight-character password, guest access and read-only; ports must fall in 1024–65535, and without privilege the folder has to exist and be readable.
 - Runtime: it shows the copyable address, user, password and shared folder; HTTP additionally offers a centered QR code and a stop button, and the FTP address stays on one line.
-- Output: a `ShareRequest.Web` or `ShareRequest.Ftp`; errors come back through `status.error`.
+- Output: a `ShareRequest.Web` or `ShareRequest.Ftp` plus the file transfer entry callback handed to `AppShell`; errors come back through `status.error`.
+
+### `feature/share/TransferSources.kt` · 12869 B
+- Staging belongs to the transfer session and survives background sends.
+- Entry: the file selection dropdown on the transfer screen.
+- Flow: the internal picker returns original files. The system picker accepts documents, photos, videos and audio. Search installed apps by label or package and export APK or split APKS bundles. Folders become ZIP files without symlinks. Typed and pasted text becomes editable UTF-8 text. Clipboard content URIs become files.
+- Output: append prepared files to the queue. Cancelled or failed batches are discarded. Removal and session shutdown clear temporary copies.
+
+### `feature/share/QuickTransferScreen.kt` · 22512 B
+- Attaches to the shared session, requests notifications, edits the device name, changes or resets the receive folder and opens the overlay.
+- Entry: `Route.QuickTransfer(folder)` in `AppShell`, reached from the file transfer entry on the Wi-Fi sharing screen; the initial file picker folder comes from the current pane.
+- Flow: creates a `QuickTransfer` listener/discovery session and collects `peers`/`incoming`/`status`/`progress`; shows the local device name, LAN address and receive folder (switchable through the built-in directory picker, defaulting to `Download/Strata/QuickTransfer`, disabled during a transfer); lists nearby devices and sends to each, and also accepts a manually entered private IPv4; adds multiple items through the source menu, shows their total size and removes items; an incoming `Offer` opens an `ExpressiveDialog` with the sender, file names and total size to accept or decline; sending, receiving and waiting show a progress bar and a cancel button.
+- Output: the UI wired to `QuickTransfer.start`/`send`/`answer`/`cancel`; changing the receive folder between transfers preserves the session and the session owns sockets after navigation. The confirmation list scrolls through every file name. Session history supports copying sent and received short texts and clearing the list without deleting files.
 
 ### `feature/share/ShareService.kt` · 12044 B
 - Entry: `start(context, request)` parks the request in a static `pending` and calls `startForegroundService`; stopping goes through `stopFtp`/`stopWeb`/`stopAll`, and Intents are only sent while something runs.

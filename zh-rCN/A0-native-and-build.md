@@ -111,7 +111,8 @@
 
 ## A0.4 Manifest 与组件
 
-### `AndroidManifest.xml` · 14497 B
+### `AndroidManifest.xml` · 14960 B
+- 快传使用非导出的 dataSync 前台服务。
 - 入口：安装与系统组件解析。
 - 流程：声明存储、媒体读取、安装/卸载包、查询全部应用、网络与 Wi-Fi 状态、前台服务（specialUse / mediaPlayback）、通知、振动、唤醒锁、Termux 命令、组件启用/强停/挂起应用、已安装应用等权限；`queries` 声明 Termux、插件文件意图与文本处理；`application` 使用 `StrataApp`，开启大堆、RTL、语言列表、返回回调与新式主题，并保留 legacy 外部存储开关。
 - 别名：`OpenFileActivity`（标签“定位所在位置”）承接 `VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`；`ImageViewerActivity`、`VideoPlayerActivity`、`MusicPlayerActivity`、`TextEditorActivity`、`MarkdownPreviewActivity`、`PdfViewerActivity` 按 MIME 注册打开方式，在系统选择器里与定位入口一起形成下拉选项。

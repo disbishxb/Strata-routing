@@ -11,7 +11,8 @@
 - 流程：`attachBaseContext` 用 `AppLocales.wrap` 包装 base，并在有文本覆写或代码插件时套上 `PluginContext`；`onCreate` 按固定顺序初始化——重载 STGX 语法注册表、初始化 MTSX 词法目录、把 `DshzArchive.stagingRoot`、`GshzArchive.stagingRoot` 与 `ChmArchive.stagingRoot` 指向 `cacheDir`、安装应用语言（`AppLocales.install`）、重载插件运行时（`PluginRuntime.reload`）、设置 `Formatters` 的 locale、`Vault.init`、`HomeDir.ensure`（在 `files/home` 内建 sdcard 软链）、`PasswordStore.init`、`AppLock.track`、`RootManager.init`、`TaskBoard.init`、`SafFileSystem.appContext`，最后在 `runCatching` 中依次拉起 Shizuku、Dhizuku 和 `SoundPoolDevice`（预载音效并跟踪前台 Activity）。
 - 产出：全局单例就绪；`newImageLoader` 给 Coil 装上视频帧、GIF/APNG、SVG 解码器以及 APK 图标 fetcher/keyer，全应用的图片请求都走这个 loader。
 
-### `MainActivity.kt` · 10090 B
+### `MainActivity.kt` · 10228 B
+- 通知和悬浮窗通过启动或新 Intent 请求返回已有快传会话。
 - 入口：LAUNCHER 启动，或被 `OpenFileActivity` 与各查看器 `activity-alias`（`VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`，file/content 与常见 MIME）唤起；`attachBaseContext` 先套应用语言与插件文本上下文。
 - 流程：`onCreate` 先装启动屏并开启 edge-to-edge，`DeviceAuth.attach` 绑定生物识别；创建 `SettingsRepository`，用 500 ms 超时取首帧设置；按设置加 `FLAG_SECURE`、应用 `AppLock`、按应用锁开关设置最近任务截图开关、写入波斯历与音效开关。随后解析意图并按组件别名决定模式：`VIEW`/`EDIT` 与 `SEND`/`SEND_MULTIPLE`（取 `EXTRA_STREAM` 首个 Uri）传入 `IncomingRequest`，`OpenFileActivity` 走定位、各查看器别名映射到 `IncomingMode`、`PdfViewerActivity`（及直接指向 MainActivity 的 PDF VIEW）转成 `ReaderSource`（file 路径或 content Uri）；每次解析递增序号，`onNewIntent` 用同一路径更新，复用中的 Activity 也能响应；仅 DEBUG 构建读取 `EXTRA_PATH` / `EXTRA_PATH_OTHER`。
 - `setContent`：持续收集设置流；设置变化时同步安全标志、AppLock、音效与日历偏好；用 `StrataTheme`、`LocalUiDensity`、`LocalSettings` 提供全局环境；`Box` 内由 `AppLockGate` 包住 `AppShell`，上层叠加 `PluginSplashHost` 显示插件开屏。
@@ -19,13 +20,14 @@
 
 ## 10.2 路由、外壳与抽屉
 
-### `ui/AppShell.kt` · 67413 B
+### `ui/AppShell.kt` · 68275 B
+- 监听快传导航事件，最小化时清空路由返回文件页，恢复时打开快传。
 - 入口：`MainActivity` 在主题与锁屏门之后调用；参数带首屏设置、设置仓库、启动路径、外部 PDF `ReaderSource`、外部文件 Uri、`IncomingMode` 与递增序号。
 - 流程：先检查存储权限——未授权时显示 `PermissionScreen`，但外部 PDF 例外，直接给只读 `PdfReaderScreen`。随后创建 `ExplorerViewModel`、`RouteStack`、抽屉状态、Snackbar、`TermuxViewModel` 与可保存状态容器；订阅浏览器的书签与存储列表供抽屉使用。
 - 意图与生命周期：`LaunchedEffect` 分别处理外部 PDF（清栈后压入 `Route.Pdf(external = true)`）、启动路径（活动/非活动窗格）、外部文件（按序号与 `IncomingMode`：定位则清栈调 `locateIncoming`，图片/视频/音频/文本/Markdown 经 `IncomingContent.viewerItem` 物化后压对应路由或弹音乐面板）；回到 `Route.Files` 时触发 `refreshAll` 与 `checkRemoteEdits`；`ON_RESUME` 注册包安装/媒体挂载广播并刷新，`ON_PAUSE` 注销。
 - 打开文件：`.stgx` 打开语法操作面板，`.strp` 打开插件包操作菜单（安装/查看插件包、作为压缩包查看、以文本打开、打开方式）；用户显式设置的打开默认值优先，其后依次是插件 `actions.open` 处理、代码插件的文件处理器（受限目录文件先经 `MediaFiles.readable` 复制）与 `OpenResolver.resolve` 决定的内置打开器（按 `Opener` 分发到 APK、分卷安装、归档、CHM 阅读器、编辑器、Markdown、NinePatch、Hex、图片、视频、音乐、字体、PDF、DEX、ARSC、数据库）或外部应用，失败时弹 `OpenWithDialog`。
 - 导航：`RouteStack` 保存页面，`AnimatedContent` 按入栈顺序做左右滑动/淡入淡出；每个条目提供独立的 `ViewModelStore` 与 saveable 状态，出栈后清理。`BackHandler` 处理抽屉关闭与设置/回收站/搜索/APK 信息等页面的返回。抽屉内容用 `StrataDrawerContent`，回调统一走 `DrawerActions`（快捷目录、书签、存储、回收站、应用、设置、分享、保险库、插件菜单等）；插件菜单在打开 URL、Intent 或代码注册界面前先关闭抽屉，插件管理页（`Route.Plugins`）与插件界面（`Route.PluginScreen`）禁用侧边栏滑动手势。代码插件的共享事件流除打开插件界面或显示消息外，还把内置文件选取器请求与通知权限请求排入 `ActivityResult` 启动器并在结果返回后解析回调。
-- 页面分发：`Screen()` 是一个大 `when`，把 `Route` 映射到具体屏幕，并注入设置、VM、动作回调；`Route.Files` 本身由常驻的 `ExplorerScreen` 承担，其余页面覆盖在它上面。v2.2 新增 `Route.Chm(path)`（CHM 阅读器）与 `Route.Ffmpeg(paths)`（由浏览器对本地媒体的 `onOpenFfmpeg` 压入）。
+- 页面分发：`Screen()` 是一个大 `when`，把 `Route` 映射到具体屏幕，并注入设置、VM、动作回调；`Route.Files` 本身由常驻的 `ExplorerScreen` 承担，其余页面覆盖在它上面。v2.2 新增 `Route.Chm(path)`（CHM 阅读器）与 `Route.Ffmpeg(paths)`（由浏览器对本地媒体的 `onOpenFfmpeg` 压入）；v2.4 新增 `Route.QuickTransfer(folder)`，由 `Route.Share` 的“文件快传”入口压入 `QuickTransferScreen`。
 - 弹层：`openDialog` 统一管理 STGX 安装/替换、插件包、APK 对话框、分卷安装、打开方式、签名、音乐、导入密钥；`InstallPolicy` 由 root 模式、root 安装、安装前验签三项设置合成。
 - 产出：整个应用的路由、打开策略、弹层宿主与页面装配都在这里；它本身不实现文件操作，只把动作转交给各 feature 与 ViewModel。
 
@@ -39,7 +41,8 @@
 - 流程：`push` 遇到 `Route.Files` 时改为清空栈，其余情况追加 `RouteEntry`；每个 `RouteEntry` 生成自增 `key`，并自带 `ViewModelStore` 与默认工厂；`replace` 先弹出栈顶再推入；`pop` 移除栈顶；`clear` 清空。
 - 产出：`top` / `route` 驱动 `AppShell` 的 `AnimatedContent`；条目被弹出后，`AppShell` 在 `onDispose` 中清掉它的 ViewModel 与 saveable 状态，栈空即回到文件页。
 
-### `ui/drawer/StrataDrawer.kt` · 29357 B
+### `ui/drawer/StrataDrawer.kt` · 29431 B
+- 抽屉顶部提供文件快传悬浮窗入口。
 - 入口：`AppShell` 的 `ModalNavigationDrawer` 内容，接收根路径、root 模式、书签、远程存储、抽屉盒、开合状态和 `DrawerActions`。
 - 流程：进入时按“减少动态效果”决定入场动画，各区块用 stagger 依次淡入/上浮。内容自上而下为：品牌标、存储用量卡（`StatFs` 算已用比例，波浪 gauge）、`Places` 六宫格（Download/Pictures/DCIM/Movies/Music/Documents，色相伴色来自 `TemperatureCache`）、书签横排、系统目录（`/`，root 模式下另有 `/data`、`/system`）、远程存储与 WiFi 分享、抽屉工具（按 `drawerBox` 中未收纳且未被插件隐藏的组件生成链接）、插件菜单（声明式快捷入口与代码插件菜单项）、保险库卡（观察 `VaultStore.State`）、底部回收站与设置按钮。
 - 产出：只做展示与点击转发；所有动作回到 `DrawerActions`，由 `AppShell` 决定是跳页、切目录还是打开保险库。

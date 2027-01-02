@@ -66,7 +66,7 @@
 | Topic | Where |
 |---|---|
 | Settings home and page dispatch | `50` · `SettingsScreen.kt` |
-| Contributor display (honeycomb wall, pan/zoom and rebound) | `50` · `ContributorsSection.kt`, `ContributorWallCanvas.kt`, `ContributorWallGeometry.kt`, `ContributorWallMotion.kt`, `ContributorWallEdgeFade.kt` |
+| Contributor display (honeycomb wall, pan/zoom, focus pill and fullscreen) | `50` · `ContributorsSection.kt`, `ContributorWallCanvas.kt`, `ContributorWallGeometry.kt`, `ContributorWallMotion.kt`, `ContributorWallEdgeFade.kt` |
 | Settings pages | `50` · `SettingsPages.kt`, `AppearancePage.kt`, `SecurityPages.kt`, `SupportPage.kt`, `StartLocationPage.kt` |
 | Toolbar ordering and zone drag | `50` · `ToolbarPage.kt`, `ZoneEditor.kt` |
 | Setting components | `50` · `SettingsComponents.kt` |
@@ -103,6 +103,10 @@
 | Termux UI, command runner, projects, language packs | `70` · `feature/termux/` |
 | Plugin manifest, runtime, store, install, run | `72` · `core/plugin/`, `feature/plugin/` |
 | Plugin built-in file picker, tasks and notification permission | `72` · `PluginApi.kt`, `PluginRuntime.kt`; `10` · `AppShell.kt` |
+| LAN device name | `72` · `feature/share/DeviceName.kt` |
+| Transfer session and foreground service | `72` · `feature/share/TransferService.kt` |
+| Floating transfer controls | `72` · `feature/share/TransferWindow.kt` |
+| LAN quick transfer | `72` · `core/share/QuickTransfer.kt`, `feature/share/QuickTransferScreen.kt`, `feature/share/TransferSources.kt`, `feature/share/ShareScreen.kt` |
 | LAN FTP/HTTP sharing | `72` · `core/share/`, `feature/share/` |
 | Editor load, paging, encoding, save | `80` · `feature/editor/`, `core/text/TextPager.kt`, `TextEncoding.kt` |
 | TextMate grammar/theme, grammar management | `80` · `TextMateEngine.kt`, `GrammarCatalog.kt`, `GrammarScreen.kt` |

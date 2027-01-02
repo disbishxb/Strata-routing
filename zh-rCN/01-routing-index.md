@@ -6,7 +6,7 @@
 ## 1. 入口与外壳（详见 `10`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `MainActivity.kt` | 10090 | 唯一 Activity；启动、外部意图、主题与锁屏门 |
+| `MainActivity.kt` | 10228 | 唯一 Activity；启动、外部意图、主题与锁屏门 |
 | `StrataApp.kt` | 3418 | Application；全局初始化与 Coil 图片加载器 |
 | `core/security/AppLockPolicy.kt` | 1749 | 应用锁状态机（延迟、前后台、认证宽限） |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool 音效设备与铃声状态 |
@@ -14,14 +14,14 @@
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7463 | 抽屉盒（已收纳组件）页面 |
 | `ui/ActionIcons.kt` | 7691 | 动作枚举到图标的映射 |
 | `ui/IconBitmap.kt` | 2122 | 图标位图渲染（文件列表图标转快捷方式图标） |
-| `ui/AppShell.kt` | 67413 | 外壳：路由、打开策略、弹层、页面装配 |
+| `ui/AppShell.kt` | 68275 | 外壳：路由、打开策略、弹层、页面装配 |
 | `ui/Bidi.kt` | 1066 | RTL 文本隔离与路径样式 |
 | `ui/Incoming.kt` | 1535 | 外部文件打开模式与查看器物化 |
 | `ui/LocalUiDensity.kt` | 319 | UI 密度与设置的 CompositionLocal |
 | `ui/RouteStack.kt` | 1739 | 路由栈与每页 ViewModelStore |
 | `ui/SheetStates.kt` | 715 | 底部弹层状态 |
 | `ui/TextClipboard.kt` | 1121 | 剪贴板读写封装 |
-| `ui/drawer/StrataDrawer.kt` | 29357 | 侧边抽屉内容与动作转发 |
+| `ui/drawer/StrataDrawer.kt` | 29431 | 侧边抽屉内容与动作转发 |
 | `ui/expressive/ExpressiveArt.kt` | 11509 | 表现力插画、Hero 与空状态 |
 | `ui/expressive/ExpressiveDialog.kt` | 5237 | 统一对话框骨架 |
 | `ui/expressive/ExpressiveMenu.kt` | 2862 | 分组下拉菜单 |
@@ -77,7 +77,7 @@
 ## 3. 文件浏览器（详见 `20`）
 | 路径 | 字节 | 职责 |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 73872 | 浏览器主屏：布局、手势、菜单与弹层装配 |
+| `feature/explorer/ExplorerScreen.kt` | 74644 | 浏览器主屏：布局、手势、菜单与弹层装配 |
 | `feature/explorer/ExplorerState.kt` | 7287 | 浏览器状态与 UI 模型 |
 | `feature/explorer/ExplorerViewModel.kt` | 97918 | 双窗格、目录加载与文件操作队列 |
 
@@ -236,15 +236,15 @@
 | 路径 | 字节 | 职责 |
 |---|---:|---|
 | `feature/settings/AppearancePage.kt` | 18684 | 外观设置页 |
-| `feature/settings/ContributorWallCanvas.kt` | 12803 | 蜂巢头像墙画布、拖动缩放与头像 |
+| `feature/settings/ContributorWallCanvas.kt` | 22669 | 蜂巢头像墙画布、拖动缩放、聚焦信息条与全屏 |
 | `feature/settings/ContributorWallEdgeFade.kt` | 2631 | 蜂巢墙四边淡出遮罩 |
 | `feature/settings/ContributorWallGeometry.kt` | 4440 | 蜂巢排布、缩放与回弹几何 |
 | `feature/settings/ContributorWallMotion.kt` | 2695 | 蜂巢墙惯性滑动与边界回弹 |
-| `feature/settings/ContributorsSection.kt` | 6585 | 关于页贡献者区与详情弹窗 |
+| `feature/settings/ContributorsSection.kt` | 7195 | 关于页贡献者区与详情弹窗 |
 | `feature/settings/DrawerBoxPage.kt` | 6837 | 抽屉盒设置页 |
 | `feature/settings/SecurityPages.kt` | 13711 | 安全/保险库/语言设置页 |
 | `feature/settings/SettingsComponents.kt` | 19857 | 设置通用组件 |
-| `feature/settings/SettingsPages.kt` | 61163 | 各设置页集合 |
+| `feature/settings/SettingsPages.kt` | 61196 | 各设置页集合 |
 | `feature/settings/SettingsScreen.kt` | 27886 | 设置首页与页面分发 |
 | `feature/settings/StartLocationPage.kt` | 8911 | 启动位置设置 |
 | `feature/settings/SupportPage.kt` | 9708 | 支持与捐赠页 |
@@ -404,6 +404,10 @@
 | `plugin/api/PluginApi.kt` | 3448 | 代码插件 API |
 | `core/share/LanFtpServer.kt` | 3461 | 局域网 FTP |
 | `core/share/LanGuards.kt` | 1955 | 访问守卫 |
+| `feature/share/DeviceName.kt` | 2600 | 局域网设备名 |
+| `feature/share/TransferService.kt` | 7591 | 快传会话与前台服务 |
+| `feature/share/TransferWindow.kt` | 7253 | 快传悬浮窗 |
+| `core/share/QuickTransfer.kt` | 10274 | 局域网文件快传 |
 | `core/share/LanHttpServer.kt` | 13842 | 局域网 HTTP |
 | `core/share/ShareFs.kt` | 6645 | 共享文件视图 |
 | `feature/plugin/PluginPackageSheet.kt` | 14245 | 插件包安装弹层 |
@@ -412,7 +416,9 @@
 | `feature/plugin/PluginScreenHost.kt` | 2383 | 插件界面宿主 |
 | `feature/plugin/PluginSplash.kt` | 4274 | 插件开屏覆盖层 |
 | `feature/plugin/PluginsScreen.kt` | 17389 | 插件管理界面 |
-| `feature/share/ShareScreen.kt` | 14962 | 分享界面 |
+| `feature/share/ShareScreen.kt` | 15748 | 分享界面与文件快传入口 |
+| `feature/share/TransferSources.kt` | 12869 | 快传来源菜单、应用多选与临时文件准备 |
+| `feature/share/QuickTransferScreen.kt` | 22512 | 文件快传界面：附近设备、手动 IP、多选文件、接收确认与进度 |
 | `feature/share/ShareService.kt` | 12044 | 分享服务 |
 
 ## 17. 编辑器、语法与 Markdown（详见 `80`）
@@ -486,7 +492,7 @@
 | `app/build.gradle.kts` | 10649 | 应用构建、签名与依赖 |
 | `app/proguard-rules.pro` | 3284 | R8 保留规则 |
 | `app/proguard-minified-test.pro` | 373 | 混淆测试规则 |
-| `app/src/main/AndroidManifest.xml` | 14704 | Manifest 与组件声明 |
+| `app/src/main/AndroidManifest.xml` | 14960 | Manifest 与组件声明 |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku 文件服务接口 |
 | `app/src/main/res/` | 见 A0 | 文案、颜色、图标、插画、音效与 XML |
 | `app/src/main/assets/` | 见 A0 | TextMate 语法（104）与许可证（22） |

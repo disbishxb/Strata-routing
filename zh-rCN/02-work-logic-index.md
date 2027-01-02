@@ -66,7 +66,7 @@
 | 主题 | 去哪 |
 |---|---|
 | 设置首页、页面分发 | `50` · `SettingsScreen.kt` |
-| 贡献者展示（蜂巢头像墙、拖动缩放与回弹） | `50` · `ContributorsSection.kt`、`ContributorWallCanvas.kt`、`ContributorWallGeometry.kt`、`ContributorWallMotion.kt`、`ContributorWallEdgeFade.kt` |
+| 贡献者展示（蜂巢头像墙、拖动缩放、聚焦信息条与全屏） | `50` · `ContributorsSection.kt`、`ContributorWallCanvas.kt`、`ContributorWallGeometry.kt`、`ContributorWallMotion.kt`、`ContributorWallEdgeFade.kt` |
 | 各组设置页 | `50` · `SettingsPages.kt`、`AppearancePage.kt`、`SecurityPages.kt`、`SupportPage.kt`、`StartLocationPage.kt` |
 | 工具栏排序与分区拖放 | `50` · `ToolbarPage.kt`、`ZoneEditor.kt` |
 | 设置项组件 | `50` · `SettingsComponents.kt` |
@@ -103,6 +103,10 @@
 | Termux 界面、命令运行器、项目、语言包 | `70` · `feature/termux/` |
 | 插件清单、运行时、存储、安装、运行 | `72` · `core/plugin/`、`feature/plugin/` |
 | 插件内置文件选取器、任务与通知权限 | `72` · `PluginApi.kt`、`PluginRuntime.kt`；`10` · `AppShell.kt` |
+| 局域网设备名 | `72` · `feature/share/DeviceName.kt` |
+| 快传会话与前台服务 | `72` · `feature/share/TransferService.kt` |
+| 快传悬浮窗 | `72` · `feature/share/TransferWindow.kt` |
+| 局域网文件快传 | `72` · `core/share/QuickTransfer.kt`、`feature/share/QuickTransferScreen.kt`、`feature/share/TransferSources.kt`、`feature/share/ShareScreen.kt` |
 | 局域网 FTP/HTTP 分享 | `72` · `core/share/`、`feature/share/` |
 | 编辑器加载、分页、编码、保存 | `80` · `feature/editor/`、`core/text/TextPager.kt`、`TextEncoding.kt` |
 | TextMate 语法/主题、语法管理 | `80` · `TextMateEngine.kt`、`GrammarCatalog.kt`、`GrammarScreen.kt` |

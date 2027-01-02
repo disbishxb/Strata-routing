@@ -6,7 +6,7 @@
 ## 1. Entry and Shell (see `10`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `MainActivity.kt` | 10090 | The only Activity; startup, external intents, theme and lock gate |
+| `MainActivity.kt` | 10228 | The only Activity; startup, external intents, theme and lock gate |
 | `StrataApp.kt` | 3418 | Application; global init and Coil image loader |
 | `core/security/AppLockPolicy.kt` | 1749 | App-lock state machine (delay, foreground/background, auth grace) |
 | `core/sound/SoundPoolDevice.kt` | 4866 | SoundPool sound device and ringer state |
@@ -14,14 +14,14 @@
 | `feature/drawerbox/DrawerBoxScreen.kt` | 7463 | Drawer-box (stowed components) screen |
 | `ui/ActionIcons.kt` | 7691 | Action enums to icons |
 | `ui/IconBitmap.kt` | 2122 | Icon rasterizer (file-list icon to shortcut icon) |
-| `ui/AppShell.kt` | 67413 | Shell: routing, open policy, dialogs, screen assembly |
+| `ui/AppShell.kt` | 68275 | Shell: routing, open policy, dialogs, screen assembly |
 | `ui/Bidi.kt` | 1066 | RTL text isolation and path styles |
 | `ui/Incoming.kt` | 1535 | Incoming file modes and viewer materialisation |
 | `ui/LocalUiDensity.kt` | 319 | UI density and settings composition locals |
 | `ui/RouteStack.kt` | 1739 | Route stack and per-page ViewModelStore |
 | `ui/SheetStates.kt` | 715 | Bottom-sheet state |
 | `ui/TextClipboard.kt` | 1121 | Clipboard read/write wrapper |
-| `ui/drawer/StrataDrawer.kt` | 29357 | Side drawer content and action forwarding |
+| `ui/drawer/StrataDrawer.kt` | 29431 | Side drawer content and action forwarding |
 | `ui/expressive/ExpressiveArt.kt` | 11509 | Expressive illustrations, hero and empty state |
 | `ui/expressive/ExpressiveDialog.kt` | 5237 | Shared dialog skeleton |
 | `ui/expressive/ExpressiveMenu.kt` | 2862 | Grouped dropdown menu |
@@ -77,7 +77,7 @@
 ## 3. Explorer (see `20`)
 | Path | Bytes | Responsibility |
 |---|---:|---|
-| `feature/explorer/ExplorerScreen.kt` | 73872 | Explorer screen: layout, gestures, menus and dialogs |
+| `feature/explorer/ExplorerScreen.kt` | 74644 | Explorer screen: layout, gestures, menus and dialogs |
 | `feature/explorer/ExplorerState.kt` | 7287 | Explorer state and UI models |
 | `feature/explorer/ExplorerViewModel.kt` | 97918 | Dual panes, directory loading and operation queue |
 
@@ -236,15 +236,15 @@
 | Path | Bytes | Responsibility |
 |---|---:|---|
 | `feature/settings/AppearancePage.kt` | 18684 | Appearance page |
-| `feature/settings/ContributorWallCanvas.kt` | 12803 | Honeycomb wall canvas, pan/zoom gestures and avatars |
+| `feature/settings/ContributorWallCanvas.kt` | 22669 | Honeycomb wall canvas, pan/zoom, focus pill and fullscreen |
 | `feature/settings/ContributorWallEdgeFade.kt` | 2631 | Edge fade mask for the honeycomb wall |
 | `feature/settings/ContributorWallGeometry.kt` | 4440 | Honeycomb layout, zoom and rebound geometry |
 | `feature/settings/ContributorWallMotion.kt` | 2695 | Wall fling inertia and edge rebound |
-| `feature/settings/ContributorsSection.kt` | 6585 | About-page contributor section and details dialog |
+| `feature/settings/ContributorsSection.kt` | 7195 | About-page contributor section and details dialog |
 | `feature/settings/DrawerBoxPage.kt` | 6837 | Drawer-box page |
 | `feature/settings/SecurityPages.kt` | 13711 | Security/vault/language pages |
 | `feature/settings/SettingsComponents.kt` | 19857 | Shared settings components |
-| `feature/settings/SettingsPages.kt` | 61163 | Settings pages collection |
+| `feature/settings/SettingsPages.kt` | 61196 | Settings pages collection |
 | `feature/settings/SettingsScreen.kt` | 27886 | Settings home and dispatch |
 | `feature/settings/StartLocationPage.kt` | 8911 | Start-location page |
 | `feature/settings/SupportPage.kt` | 9708 | Support and donation page |
@@ -404,6 +404,10 @@
 | `plugin/api/PluginApi.kt` | 3448 | Code plugin API |
 | `core/share/LanFtpServer.kt` | 3461 | LAN FTP |
 | `core/share/LanGuards.kt` | 1955 | Access guards |
+| `feature/share/DeviceName.kt` | 2600 | LAN device name |
+| `feature/share/TransferService.kt` | 7591 | Transfer session and foreground service |
+| `feature/share/TransferWindow.kt` | 7253 | Floating transfer controls |
+| `core/share/QuickTransfer.kt` | 10274 | LAN quick transfer |
 | `core/share/LanHttpServer.kt` | 13842 | LAN HTTP |
 | `core/share/ShareFs.kt` | 6645 | Shared filesystem view |
 | `feature/plugin/PluginPackageSheet.kt` | 14245 | Plugin package install sheet |
@@ -412,7 +416,9 @@
 | `feature/plugin/PluginScreenHost.kt` | 2383 | Plugin screen host |
 | `feature/plugin/PluginSplash.kt` | 4274 | Plugin splash overlay |
 | `feature/plugin/PluginsScreen.kt` | 17389 | Plugin management screen |
-| `feature/share/ShareScreen.kt` | 14962 | Sharing screen |
+| `feature/share/ShareScreen.kt` | 15748 | Sharing screen with the file transfer entry |
+| `feature/share/TransferSources.kt` | 12869 | Transfer source menu, app selection and staging |
+| `feature/share/QuickTransferScreen.kt` | 22512 | File transfer screen: nearby devices, manual IP, multi-file picker, receive confirmation and progress |
 | `feature/share/ShareService.kt` | 12044 | Sharing service |
 
 ## 17. Editor, Grammar and Markdown (see `80`)
@@ -486,7 +492,7 @@
 | `app/build.gradle.kts` | 10649 | App build, signing and deps |
 | `app/proguard-rules.pro` | 3284 | R8 keep rules |
 | `app/proguard-minified-test.pro` | 373 | Minified test rules |
-| `app/src/main/AndroidManifest.xml` | 14704 | Manifest and components |
+| `app/src/main/AndroidManifest.xml` | 14960 | Manifest and components |
 | `app/src/main/aidl/dev/cluvex/strata/core/shizuku/IShizukuFileService.aidl` | 179 | Shizuku file service |
 | `app/src/main/res/` | see A0 | Strings, colors, icons, art, sounds and XML |
 | `app/src/main/assets/` | see A0 | TextMate grammars (104) and licenses (22) |

@@ -120,6 +120,21 @@
 - 流程：`safeChildName` 拒绝空串、`.`、`..`、超 255 字符与含分隔符或空字节者，`uploadName` 先取最后一段路径；`isIpLiteralHost` 只认 IPv4 字面量、`localhost` 与方括号 IPv6，挡 DNS 重绑定；`isLanPeer` 放行回环、链路本地、站点本地、100.64/10 与 fc00::/7。
 - 产出：`LoginThrottle` 按 IP 指数退避封禁（上限 5 分钟），成功即清零。
 
+### `feature/share/DeviceName.kt` · 2600 B
+- 快传从本地偏好读取设备别名。编辑时去掉控制字符，最长 48 字符，恢复默认时使用机型。
+
+### `feature/share/TransferService.kt` · 7591 B
+- 页面和悬浮窗共享传输对象、选择列表与暂存目录。前台服务发布通知，活动任务登记到 TaskBoard。接收目录持久化，离开页面后直至传输结束且小窗关闭才释放连接与缓存。
+
+### `feature/share/TransferWindow.kt` · 7253 B
+- 快传工具栏、主抽屉和活动任务行发起悬浮权限请求。授权后显示可拖动窗口并回到文件主界面，窗口显示进度、取消任务或返回快传。
+
+### `core/share/QuickTransfer.kt` · 10274 B
+- 广播及发送清单使用共享设备别名。
+- 入口：快传页启动监听，选择设备或输入私网 IPv4 后发送文件。
+- 流程：UDP 广播发现，TCP 45328 明文传输。接收方有 60 秒确认清单，逐文件校验长度，重名时加序号。
+- 产出：状态流报告进度，取消时删除当前未完成文件，关闭页面释放套接字。 当前会话最多保留 20 条收发记录，收发的非空 TXT 文件在 64 KiB 以内时缓存文本用于预览。
+
 ### `core/share/LanHttpServer.kt` · 13842 B
 - 更新：下载以 1 MiB 块直接写入 Ktor ByteWriteChannel；上传直接把 multipart 通道复制到目标 FileAccess 写通道（重名时丢弃），不再经 InputStream 适配。
 - 入口：`ShareService` 用 `ShareFs`、密码、`page()`（打包的 `strata-web/index.html`）与缓存目录构造，`start(host, port)` 起 Ktor CIO。
@@ -134,11 +149,23 @@
 - FTP 视图：`ShareFtpFile` 只读时拒绝建目录、删除、移动与写入，读写用 256 KiB 缓冲流包裹（FTP 复制循环自身按 4 KiB 读），读流按 offset 跳过，列表直接走 `File.listFiles`，故 root/Shizuku 目录也能列。
 - 产出：视图维护每会话工作目录，越界即抛 `FtpException`。
 
-### `feature/share/ShareScreen.kt` · 14962 B
-- 入口：`Route.Share`（抽屉的 WiFi 分享入口），参数为当前窗格目录与 `privileged`（root、Shizuku 或已授权）。
-- 流程：订阅 `ShareService.state` 并每 3 秒刷新 IP；HTTP 卡配目录、端口（默认 8080）与是否允许上传，网页口令默认随机生成、可在启动前修改；FTP 卡配目录、端口（默认 2121）、用户名（默认 `strata`、不许 `anonymous`）、随机 8 位密码、访客与只读开关；端口限 1024–65535，非特权时目录须存在可读。
+### `feature/share/ShareScreen.kt` · 15748 B
+- 入口：`Route.Share`（抽屉的 WiFi 分享入口），参数为当前窗格目录、`privileged`（root、Shizuku 或已授权）与打开文件快传的回调。
+- 流程：订阅 `ShareService.state` 并每 3 秒刷新 IP；顶部文件快传卡片说明用途并提供“打开”按钮，点击回调压入快传路由；HTTP 卡配目录、端口（默认 8080）与是否允许上传，网页口令默认随机生成、可在启动前修改；FTP 卡配目录、端口（默认 2121）、用户名（默认 `strata`、不许 `anonymous`）、随机 8 位密码、访客与只读开关；端口限 1024–65535，非特权时目录须存在可读。
 - 运行态：显示可复制的地址、用户名、口令与分享目录；HTTP 另给居中的二维码与停止按钮，FTP 地址单行显示。
-- 产出：发出 `ShareRequest.Web` 或 `ShareRequest.Ftp`；错误由服务写回 `status.error`。
+- 产出：发出 `ShareRequest.Web` 或 `ShareRequest.Ftp`，并把文件快传入口的点击交给 `AppShell`；错误由服务写回 `status.error`。
+
+### `feature/share/TransferSources.kt` · 12869 B
+- 暂存目录归快传会话所有，后台发送时保留。
+- 入口：文件快传页的选择文件下拉菜单。
+- 流程：内置选择器返回原文件。系统选择器支持多选文档、图片视频和音频。应用可按名称或包名筛选，普通应用导出 APK，拆分应用打包为 APKS。目录递归压缩为 ZIP 并跳过符号链接。手动文本与剪贴板文本经编辑后保存为 UTF-8 文本，剪贴板内容 URI 读取为文件。
+- 产出：后台准备完成后追加到发送列表。取消或失败清理该批缓存，移除项目或结束会话时清理临时文件。
+
+### `feature/share/QuickTransferScreen.kt` · 22512 B
+- 连接共享会话，申请通知权限，编辑设备名称，选择或恢复默认接收目录，并可切换悬浮窗。
+- 入口：`AppShell` 的 `Route.QuickTransfer(folder)`，由 WiFi 共享页的文件快传入口进入，初始选文件目录取当前窗格目录。
+- 流程：以 `QuickTransfer` 建立监听与发现，订阅 `peers`/`incoming`/`status`/`progress`；显示本机名称、局域网地址与接收目录（可用内置目录选择器切换，默认 `Download/Strata/QuickTransfer`，传输中禁用切换）；列出附近设备并逐设备发送，也可输入私有 IPv4 手动发送；通过来源菜单追加多种文件，显示总大小并支持移除和清空；收到 `Offer` 时用 `ExpressiveDialog` 展示发送方、文件名与总大小，可接收或拒绝；发送、接收与等待期间显示进度条并提供取消。
+- 产出：`QuickTransfer` 的 `start`/`send`/`answer`/`cancel` 界面装配；空闲时切换接收目录保留当前会话和历史，离开页面后由会话管理后台任务与套接字。 确认时可滚动查看全部名称。会话记录支持复制收发的短文本，清空记录不会删除接收文件。
 
 ### `feature/share/ShareService.kt` · 12044 B
 - 入口：`start(context, request)` 把请求存进静态 `pending` 再 `startForegroundService`；停止走 `stopFtp`/`stopWeb`/`stopAll`，只在确有服务时发 Intent。

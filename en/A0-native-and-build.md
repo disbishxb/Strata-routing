@@ -111,7 +111,8 @@
 
 ## A0.4 Manifest and components
 
-### `AndroidManifest.xml` · 14497 B
+### `AndroidManifest.xml` · 14960 B
+- Quick transfer uses a non-exported dataSync foreground service.
 - Entry: install-time and system component resolution.
 - Flow: declares storage, media-read, package install/uninstall, query-all-packages, network and Wi-Fi state, foreground services (specialUse / mediaPlayback), notifications, vibrate, wake lock, Termux command, component enable/force-stop/suspend-app and installed-app permissions; `queries` lists Termux, plugin file intents and text processing; `application` uses `StrataApp`, enables the large heap, RTL, the locale list, back callbacks and the modern theme, and keeps the legacy external-storage flag.
 - Aliases: `OpenFileActivity` (label "Locate file") handles `VIEW`/`EDIT`/`SEND`/`SEND_MULTIPLE`; `ImageViewerActivity`, `VideoPlayerActivity`, `MusicPlayerActivity`, `TextEditorActivity`, `MarkdownPreviewActivity` and `PdfViewerActivity` register per-MIME open handlers so the system resolver groups them with the locate entry into a dropdown.

@@ -14,10 +14,10 @@
 
 ## 50.2 通用页面
 
-### `feature/settings/ContributorWallCanvas.kt` · 12803 B
-- 入口：`ContributorsSection` 把打乱后的贡献者交给它绘制，点击头像回传选中者。
-- 流程：按人数用 `contributorWallGeometry` 生成六边形坐标；画布初始缩放 1.5，`awaitEachGesture` 支持拖动与双指缩放（0.6–3 倍），拖动越界时用弹性阻尼，松手后交给 `settleContributorWall` 做惯性滑动与边界回弹；头像用 `graphicsLayer` 按 `wallBubbleTransform` 向边缘压缩缩小，`AuthorAvatar` 从 assets 解码本地头像，失败显示首字母。
-- 产出：可拖动、可缩放的蜂巢头像墙；头像与名单随 assets 打包，不访问网络。
+### `feature/settings/ContributorWallCanvas.kt` · 22669 B
+- 入口：`ContributorsSection` 把打乱后的贡献者交给它绘制；点击头像或底部聚焦信息条回传选中者。
+- 流程：按人数用 `contributorWallGeometry` 生成六边形坐标；初始缩放 1.5，`awaitEachGesture` 支持拖动与双指缩放（0.6–3 倍），拖动越界用弹性阻尼，松手交给 `settleContributorWall` 做惯性滑动与边界回弹；画布铺主题主色径向光晕，头像用 `graphicsLayer` 按 `wallBubbleTransform` 向边缘压缩缩小，离中心最近的头像描边高亮；右上角按需显示回到中心与全屏按钮，底部聚焦信息条显示最近贡献者的头像、姓名、@login 与图标；全屏用 `Dialog` 承载同一画布并放大头像；全屏或缩放状态下点击头像只打开详情弹窗，不退出全屏、也不重置缩放。
+- 产出：可拖动、缩放、全屏的蜂巢头像墙与聚焦信息；`AuthorAvatar` 从 assets 解码本地头像，失败显示首字母，头像与名单随 assets 打包，不访问网络。
 
 ### `feature/settings/ContributorWallEdgeFade.kt` · 2631 B
 - 入口：`ContributorWallCanvas` 在画布修饰符上调用 `wallEdgeFade()`。
@@ -34,17 +34,17 @@
 - 流程：`settleContributorWall` 让横纵两轴分别做衰减滑动，越界时改用弹簧回弹；`WallVelocityHandoff` 只保留 40 ms 内紧跟抬指的速度，双指变单指时把剩余惯性交给后续拖动。
 - 产出：自然的惯性滚动与边界回弹动画。
 
-### `feature/settings/ContributorsSection.kt` · 6585 B
+### `feature/settings/ContributorsSection.kt` · 7195 B
 - 入口：`AboutPage` 在版本、许可证、设备与组件清单之后调用。
-- 流程：从 `assets/github_contributors.json` 读取贡献者（login/name/profileUrl/本地头像路径/贡献次数），打乱后交给 `ContributorWallCanvas`；标题旁显示人数徽章；点击头像弹 `ExpressiveDialog`，展示大头像、@login 与贡献次数，确认按钮用系统意图打开 GitHub 主页。
+- 流程：从 `assets/github_contributors.json` 读取贡献者（login/name/profileUrl/本地头像路径/贡献次数），打乱后交给 `ContributorWallCanvas`；标题旁人数徽章与内部蜂窝画布保留原圆角矩形外壳；点击头像弹 `ExpressiveDialog`，内容仍为大头像、@login 与贡献次数，贡献次数改用同色胶囊，确认按钮用 `ButtonDefaults.shapes()` 的圆角按钮以系统意图打开 GitHub 主页。
 - 产出：关于页底部的贡献者区；无数据时整段隐藏。
 
-### `feature/settings/SettingsPages.kt` · 61163 B
+### `feature/settings/SettingsPages.kt` · 61196 B
 - 入口：`SettingsScreen` 的 `when` 逐页分发；每页接收设置快照、`SettingsActions` 与返回回调，只做取值与呈现，副标题与分组标题都取自资源。
 - 流程：列表页顶部复用 `ThemePreview`，布局组设 `ViewMode`、`UiDensity`（走 `setUiDensity`）与文件名换行，文件组管隐藏文件、扩展名、文件夹优先、`SortBy` 与降序，其后是缩略图/APK 图标组与日期、大小、`DateStyle`、`SizeUnits`、24 小时制组；行为页给启动位置入口（跳 `StartLocationPage`）、窗格模式步进卡、双击返回退出、点图标即选中与任务期间常亮。
 - 流程：操作页设 `ConflictChoice`（ASK/KEEP_BOTH/OVERWRITE/SKIP，对话框里带 `photo (1).jpg` 式示例）、保留修改时间、默认进回收站、自动清理天数（0 为从不）、打开回收站链接，以及备份开关与时间戳；阅读器只设 `ReaderTheme`、阅读常亮，并把“忘记阅读位置”做成一次性动作，触发后原地换成已完成的说明；编辑器主题从 `assets/textmate/themes.json` 解析且首项为跟随应用，清单只在进页时读一次、解析失败就退化为只有跟随应用，字号滑杆外还有行号、固定行号、当前行、括号、缩进参考与空白符，输入组管 `EditorPrefs.TAB_WIDTHS`、自动缩进、自动闭合、换行与符号栏，滚动组管粘性滚动、双指缩放、光标动画与常亮，字号与 Tab 宽度都按整数提交。
 - 流程：应用页用 `InstallAccess.probe` 与 `policyOf(...).resolve` 算各后端可用性与生效策略，`InstallBackend.Root`/`Shizuku`/`Dhizuku` 先授权成功才落盘，后端可用性随相关开关与优先级变化重新探测，优先级列表用上下按钮重排并即时落盘，第三方安装器带包名，APK 提取目录与命名模板各用一个单行对话框；权限页的 root 开关先经 `RootManager.request` 再决定落盘，失败即回滚，Shizuku 与 Dhizuku 走各自 `ensurePermission`；打开方式页把 `OpenTarget.BuiltIn`/`App` 按扩展名列出并逐条删除，无扩展名单独一行，无记录时给空态说明；备份页用 `BackupLocations.exportFolder` 选目录（活动目录或 `DIRECTORY_DOWNLOADS`），以 UTF-8 文本导出、列出最近若干份、经文件选择器导入（限 `MAX_BYTES`）且二次确认，重置全部设置同样确认，读取失败换成错误提示。
-- 产出：关于页给版本、AGPL 许可、设备与组件清单，底部挂 `ContributorsSection` 展示贡献者，应用图标按 192 像素取一次，安装后端的标签、图标与未启用提示都由同一处扩展函数提供；`TextSettingDialog`（单行输入）与 `PriorityList`（带上下箭头的排序卡）补齐剩余交互，空列表与空摘要都有对应文案，这些页合起来覆盖了除外观、工具栏、安全、支持之外的全部设置项。
+- 产出：关于页给版本、AGPL 许可、设备与组件清单（组件清单含 LocalSend / Apache-2.0 致谢），底部挂 `ContributorsSection` 展示贡献者，应用图标按 192 像素取一次，安装后端的标签、图标与未启用提示都由同一处扩展函数提供；`TextSettingDialog`（单行输入）与 `PriorityList`（带上下箭头的排序卡）补齐剩余交互，空列表与空摘要都有对应文案，这些页合起来覆盖了除外观、工具栏、安全、支持之外的全部设置项。
 
 ## 50.3 外观、工具栏与分区编辑
 
